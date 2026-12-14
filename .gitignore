@@ -1,0 +1,24 @@
+# video, giọng, nhạc: không đưa lên repo
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg
+
+# bản đóng gói tạo lại được
+*-tu-chua.html
+
+# bí mật, cài đặt riêng máy
+.env
+*.key
+*.pem
+.claude/settings.local.json
+
+# rác
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phác thảo nhân vật mới – mẫu (Bàn Lịch Sử)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #271A11; color: #FBEFD6; font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; }
+  header { padding: 24px 32px 8px; }
+  h1 { margin: 0; font-size: 32px; }
+  h1 small { font-size: 17px; font-weight: 600; color: #E3BD63; margin-left: 12px; }
+  h2 { margin: 26px 32px 10px; font-size: 22px; color: #E3BD63; border-bottom: 2px solid #5A3A26; padding-bottom: 6px; }
+  h3 { margin: 14px 32px 8px; font-size: 16px; color: #C9B48A; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 32px; }
+  .cell { background: #3A2618; border: 2px solid #5A3A26; border-radius: 10px; padding: 6px 6px 4px; text-align: center; }
+  .cell svg { display: block; background: #E9DCC0; border-radius: 6px; }
+  .cell .lb { font-size: 14px; font-weight: 600; padding-top: 4px; }
+  .cell .lb2 { font-size: 12px; color: #C9B48A; }
+  .note { padding: 0 32px; font-size: 14px; color: #C9B48A; max-width: 1200px; }
+  .err { margin: 16px 32px; padding: 12px; background: #7A2418; color: #fff; border-radius: 8px; }
+</style>
+</head>
+<body>
+<header><h1>Phác thảo nhân vật mới <small>mẫu · 2 nhân vật của tập "Vị khách trên lầu"</small></h1></header>
+<p class="note">Cách dùng: chép trang này vào thư mục tập (đặt tên <code>phac-thao-nhan-vat.html</code>), sửa hai đường dẫn script cho đúng chỗ đặt <code>characters.js</code> và tệp nhân vật mới, rồi khai báo nhân vật trong mảng <code>MOI</code>. Không sửa <code>characters.js</code>. Mỗi nhân vật có: bản gốc cạnh bản mới, các biểu cảm, các tư thế, và cảnh thử 1080×1920 đứng cạnh người dẫn để so cỡ.</p>
+<div id="app"></div>
+<script src="../characters.js"></script>
+<script src="nhan-vat-moi.js"></script>
+<script>
+// ============ KHAI BÁO NHÂN VẬT MỚI Ở ĐÂY ============
+// ten: tên hiện trên trang; ve(o): hàm vẽ (trả SVG đơn vị R); goc(o): nhân vật thư viện dùng làm gốc (để so)
+// cach: ghi chú cách dựng; bieuCam, tuThe: danh sách cần xem; o: tuỳ chọn mặc định cho mọi ô
+const MOI = [
+  { ten: 'Ông Râu', ve: o => BLS_MOI.ongRau(o), goc: o => BLS.dan(Object.assign({ kind: 'cong_nhan' }, o)),
+    cach: 'BLS.dan kind cong_nhan, prop:false → đổi màu RAU_COL (xanh → nâu sẫm) → thêm ria mép to',
+    bieuCam: ['serious', 'smile', 'happy', 'shy', 'thinking', 'shocked', 'surprised', 'worried'], tuThe: ['stand', 'wave', 'surprised', 'point'] },
+  { ten: 'Bảo vệ thời Việt Bắc', ve: o => BLS_MOI.baoVe(o), goc: o => BLS.dan(Object.assign({ kind: 'bo_doi' }, o)),
+    cach: 'BLS.dan kind bo_doi → đổi màu LINH_COL (xanh rêu → ka-ki nâu); giữ mũ nan lá ngụy trang; prop:true để khoác súng',
+    bieuCam: ['neutral', 'serious', 'smile', 'confused', 'surprised', 'shocked'], tuThe: ['stand', 'wave', 'surprised', 'point'], o: { prop: true } }
+];
+// cảnh thử: dựng lại bố cục một cảnh của tập (Bác, Ông Râu, bảo vệ cùng khung)
+const CANH_THU = () =>
+  BLS.place(BLS_MOI.baoVe({ expr: 'serious', prop: true }), { x: 220, y: 1110, h: 520 }) +
+  BLS.place(BLS.bac_ho({ variant: 'tran', pose: 'behind', expr: 'calm' }), { x: 470, y: 1175, h: 680 }) +
+  BLS.place(BLS_MOI.ongRau({ expr: 'serious' }), { x: 770, y: 1150, h: 620 });
+// =====================================================
+
+try {
+  const VB_BUST = '-2.0 -5.15 4.0 3.25', VB_FULL = '-2.7 -6.3 6.0 6.45';
+  const svg = (inner, vb, w, h) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  const cell = (inner, lb, lb2 = '') => `<div class="cell">${inner}<div class="lb">${lb}</div>${lb2 ? `<div class="lb2">${lb2}</div>` : ''}</div>`;
+  const full = (s, lb, lb2) => cell(svg(s, VB_FULL, 200, 215), lb, lb2);
+  const bust = (s, lb, lb2) => cell(svg(s, VB_BUST, 160, 130), lb, lb2);
+  const row = cells => `<div class="row">${cells.join('')}</div>`;
+  const L = k => BLS.EXPR_LABELS[k] || k;
+  const W = 1080, H = 1920;
+  const nen = `<rect width="${W}" height="${H}" fill="#CFE0E6"/><rect y="1180" width="${W}" height="740" fill="#B8A070"/>` +
+    `<defs><linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#271A11" stop-opacity="0"/><stop offset="1" stop-color="#271A11" stop-opacity="0.95"/></linearGradient></defs>`;
+  const khung = inner => svg(nen + inner + `<rect y="1344" width="${W}" height="576" fill="url(#bot)"/>`, `0 0 ${W} ${H}`, 216, 384);
+
+  let html = '';
+  MOI.forEach((M, i) => {
+    const o = M.o || {};
+    html += `<h2>${i + 1}. ${M.ten}</h2><p class="note">${M.cach}</p>`;
+    html += '<h3>Gốc → mới · ánh sáng trái / phải · lật ngang</h3>' + row([
+      full(M.goc(Object.assign({}, o, { expr: 'smile' })), 'gốc trong thư viện'),
+      full(M.ve(Object.assign({}, o, { expr: 'smile' })), 'bản mới'),
+      full(M.ve(Object.assign({}, o, { expr: 'smile', light: 'right' })), 'light: right'),
+      full(`<g transform="scale(-1 1)">${M.ve(Object.assign({}, o, { expr: 'smile' }))}</g>`, 'flip (quay sang trái)'),
+      full(BLS.host({ pose: 'stand', expr: 'neutral' }) , 'người dẫn Nhân', 'để so tỉ lệ, cùng cỡ')
+    ]);
+    html += '<h3>Biểu cảm</h3>' + row(M.bieuCam.map(e => bust(M.ve(Object.assign({}, o, { expr: e })), L(e), e)));
+    html += '<h3>Tư thế</h3>' + row(M.tuThe.map(p => full(M.ve(Object.assign({}, o, { pose: p, expr: p === 'surprised' ? 'surprised' : 'smile' })), p)));
+    html += '<h3>Cảnh thử 1080×1920 (cạnh người dẫn)</h3>' + row([
+      cell(khung(BLS.place(BLS.host({ pose: 'explain', expr: 'happy' }), { x: 300, y: 1500, h: 820 }) + BLS.place(M.ve(Object.assign({}, o, { expr: 'smile' })), { x: 780, y: 1480, h: 700, flip: true })), 'đứng cạnh Nhân', 'Nhân h=820, nhân vật h=700'),
+      cell(khung(BLS.place(M.ve(Object.assign({}, o, { expr: 'serious' })), { x: 540, y: 1720, h: 1500 })), 'cận cảnh', 'h=1500')
+    ]);
+  });
+  html += '<h2>Cảnh thử nhiều nhân vật (bố cục một cảnh trong tập)</h2>' + row([cell(khung(CANH_THU()), 'Bác · Ông Râu · bảo vệ', 'toạ độ lấy từ video.html của tập')]);
+  document.getElementById('app').innerHTML = html;
+  document.title += ' · xong';
+} catch (e) {
+  document.getElementById('app').innerHTML = '<div class="err">Lỗi khi vẽ: ' + e.message + '</div>';
+  throw e;
+}
+</script>
+</body>
+</html>

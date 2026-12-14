@@ -1,1 +1,66 @@
 # video_studio
+
+Bộ công cụ dựng hình cho kênh YouTube **Bàn Lịch Sử** (@banlichsu): video lịch sử Việt Nam dạng hoạt hình vector 2D, vẽ hoàn toàn bằng code. Mỗi tập là một trang `video.html` vẽ SVG theo thời gian, xuất video bằng Edge headless + ffmpeg.
+
+Hiện repo có **skill vẽ nhân vật** (`ve-nhan-vat`): thư viện `characters.js` (biến toàn cục `BLS`) vẽ người dẫn chuyện Nhân, Chủ tịch Hồ Chí Minh, Trần Thủ Độ, Gia Long, Nguyễn Ánh, Lý Thường Kiệt, lính, dân..., kèm hướng dẫn để AI tự làm phác thảo nhân vật mới đúng nét kênh (kiểu Short Gia Long).
+
+![Bảng nhân vật](.claude/skills/ve-nhan-vat/anh/xem-truoc.png)
+
+## Trong repo có gì
+
+```
+video_studio/
+├── README.md                     tệp này
+├── AGENTS.md                     chỉ đường cho AI khác (Codex, Cursor...)
+└── .claude/skills/
+    ├── ve-nhan-vat/              skill chính
+    │   ├── SKILL.md              khi nào dùng, quy trình làm phác thảo nhân vật mới, tự soát
+    │   ├── tham-khao.md          danh mục hàm, toạ độ, mã màu đổi được, nhóm SVG
+    │   ├── characters.js         thư viện nhân vật (bản nét 3)
+    │   ├── xem-truoc.html        bảng mọi nhân vật, biểu cảm, tư thế
+    │   ├── vi-du/
+    │   │   ├── nhan-vat-moi.js   công cụ đổi màu, thay bộ phận + mẫu Ông Râu, bảo vệ
+    │   │   └── phac-thao-mau.html  trang phác thảo mẫu để chép sang tập mới
+    │   ├── cong-cu/
+    │   │   ├── chup.py           chụp ảnh trang bằng Edge/Chrome headless
+    │   │   └── dong-goi.py       gộp script vào trang thành một tệp
+    │   └── anh/                  ảnh chụp sẵn của hai trang trên
+    ├── luat-kenh/SKILL.md        luật hình bắt buộc của kênh
+    └── nguoi-dan-nhan/SKILL.md   những gì không được đổi ở người dẫn Nhân
+```
+
+## Cần cài gì
+
+- **git** để kéo repo về.
+- **Microsoft Edge hoặc Google Chrome** để xem trang và chụp ảnh. Windows có sẵn Edge.
+- **Python 3** (không cần thư viện thêm) để chạy `chup.py`, `dong-goi.py`. Không có Python vẫn xem trang được, và gọi thẳng trình duyệt để chụp (lệnh trong `SKILL.md`).
+- Mạng để tải font Be Vietnam Pro từ Google Fonts. Không có mạng thì chữ nhãn đổi sang Segoe UI/Arial, hình nhân vật vẫn đúng.
+- Không cần Node, không cần build.
+
+## Kéo về và xem thử
+
+```bash
+git clone https://github.com/nhann6304/video_studio.git
+cd video_studio/.claude/skills/ve-nhan-vat
+python cong-cu/chup.py xem-truoc.html thu.png --rong 1500 --cao 5800 --ti-le 0.5
+```
+
+Hoặc mở thẳng `xem-truoc.html` bằng trình duyệt.
+
+## AI ở máy khác dùng thế nào
+
+**Claude Code:** mở thư mục repo rồi chạy `claude`. Claude Code tự nạp các skill trong `.claude/skills/`. Nói việc cần làm, ví dụ:
+
+> Làm phác thảo nhân vật cho tập "…": kịch bản ở `<đường dẫn>/kich-ban.md`, thư mục tập là `<đường dẫn>`.
+
+Claude sẽ dùng skill `ve-nhan-vat`: liệt kê nhân vật, dựng nhân vật mới từ `BLS.dan`/`BLS.host`/`BLS.bac_ho`, làm trang `phac-thao-nhan-vat.html` trong thư mục tập, chụp ảnh bằng Edge headless rồi báo lại. Làm việc ở thư mục khác thì có hai cách: chép ba thư mục trong `.claude/skills/` vào `~/.claude/skills/` để dùng ở mọi dự án, hoặc thêm repo vào phiên (`/add-dir <đường dẫn repo>`) rồi bảo Claude đọc `.claude/skills/ve-nhan-vat/SKILL.md`.
+
+**AI khác (Codex, Cursor, ChatGPT, Gemini...):** AI chạy trong thư mục repo thường tự đọc `AGENTS.md`. AI chỉ chat được thì gửi kèm `SKILL.md`, `tham-khao.md`, `characters.js`, `vi-du/nhan-vat-moi.js`, `vi-du/phac-thao-mau.html`, rồi dặn: "chỉ dùng thư viện này để vẽ nhân vật, không vẽ lại, không đổi ngoại hình nhân vật có sẵn".
+
+## Cập nhật thư viện
+
+Bản gốc của `characters.js` nằm trong thư mục làm việc của chủ kênh (`thu-vien-nhan-vat/`). Khi bản gốc đổi: chép đè vào `.claude/skills/ve-nhan-vat/characters.js`, chụp lại hai ảnh trong `anh/` (lệnh ở `SKILL.md`), xem ảnh, rồi commit.
+
+## Không đưa lên repo
+
+Video, tệp giọng, nhạc, ảnh chụp từ video YouTube, khoá API, mật khẩu, cookie. `.gitignore` đã chặn các đuôi video, âm thanh và tệp bí mật thường gặp; ảnh xem trước nhỏ tự chụp từ trang trong repo thì được.
