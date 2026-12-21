@@ -18,6 +18,7 @@ Tóm từ mục 0.1 và mục 1 của `banlichsu_prompt.md` (nguồn: `D:\ban-li
 ## Bản đồ
 - Khung nào có bờ biển Việt Nam phải ghi tiếng Việt "Quần đảo Hoàng Sa", "Quần đảo Trường Sa", "Biển Đông" và các đảo Phú Quốc, Côn Đảo, Bạch Long Vĩ, Lý Sơn, Phú Quý, Cồn Cỏ.
 - Không dùng tên tiếng Anh, tiếng Trung; không vẽ đường yêu sách; không tô màu phe lên các đảo.
+- Hoàng Sa, Trường Sa vẽ đủ đảo, to rõ, có nhãn "(VIỆT NAM)" ngay dưới tên quần đảo; không cần khung đỏ khoanh nữa (chủ kênh, 21/12/2026). Ảnh nền có khung đỏ in sẵn thì phủ màu biển che đi (xem `daoVN()` trong `tap/tran-phu/canh.js`).
 - Sa bàn: mỗi phe một màu cố định có chú giải; mỗi lần chỉ di chuyển 1 đạo quân; chỉ ghi địa danh được nhắc tới.
 
 ## Chữ, cờ, chuyển động

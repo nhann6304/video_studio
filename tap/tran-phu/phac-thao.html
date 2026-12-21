@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&family=Lora:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet"></head><body style="margin:0;background:#000"><div id="s"></div>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/tran-phu.js"></script>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/nhan.js"></script><script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/tay-truoc.js"></script><script src="../../.claude/skills/ban-do/ban-do.js"></script><script src="canh.js"></script><script>
+// Xem phác thảo: phac-thao.html?kb=3&c=<số cảnh nháp 3>&t=<giây>  (bỏ kb=3: cảnh gốc theo số cũ)
+const q=new URLSearchParams(location.search), c=+(q.get('c')||0), t=parseFloat(q.get('t')||'2.5');
+document.fonts.ready.then(()=>{ document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">${BD.defs()}${q.get('kb')==='3' ? CANH_TRAN_PHU.KB3[c][0](t, CANH_TRAN_PHU.KB3[c][1] ?? undefined) : CANH_TRAN_PHU.CANH[c](t)}</svg>`; });
+</script></body></html>

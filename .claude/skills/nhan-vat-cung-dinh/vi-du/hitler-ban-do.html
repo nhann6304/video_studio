@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@600;700&display=swap" rel="stylesheet"></head><body style="margin:0"><div id="s"></div><script src="../nguoi/hitler.js"></script><script src="../../ban-do/ban-do.js"></script><script src="../nv.js"></script><script>
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@600;700&display=swap" rel="stylesheet"></head><body style="margin:0"><div id="s"></div><script src="../nguoi/hitler.js"></script><script src="../../ban-do/ban-do.js"></script><script src="../nguoi/tay-truoc.js"></script><script src="../nv.js"></script><script>
 const t=parseFloat(new URLSearchParams(location.search).get('t')||'1'); const W=1080,H=1920; let s='';
 s+=`<defs><linearGradient id="tuong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2622"/><stop offset="1" stop-color="#4a4036"/></linearGradient>
 <linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset="1" stop-color="#3a2212"/></linearGradient>
@@ -12,7 +12,7 @@ s+=NV.rem(-60,1,300,1200,t,['#2a2a2e','#4a4a52','#6a6a74','#3a3a40','#56565e','#
 // đèn bàn
 s+=`<circle cx="160" cy="980" r="260" fill="url(#den)"/>`;
 // nhân vật (sau bàn)
-s+=`<g transform="translate(560 770) scale(1.55)">${NV_HITLER.ve({tt:'lanh',nhin:0.3,tay:'chi',chi:{x:30,y:300},tayRieng:true,t})}</g>`;
+s+=`<g transform="translate(560 770) scale(1.55)">${NV_HITLER.ve({tt:'lanh',nhin:0.3,tay:'chi',chi:{x:-30,y:300},tayRieng:true,t})}</g>`;
 // bàn + bản đồ châu Âu giấy cũ
 s+=`<path d="M30,1060 L1050,1060 L1080,1460 L0,1460 Z" fill="url(#go)" stroke="#1e130d" stroke-width="8"/>`;
 const mapD='M120,1080 L960,1080 L1010,1400 L70,1400 Z';
@@ -20,7 +20,7 @@ const coast=BD.etch([[150,1120],[260,1100],[360,1140],[420,1110],[520,1130],[600
 s+=`<clipPath id="mc"><path d="${mapD}"/></clipPath><g clip-path="url(#mc)"><path d="${mapD}" fill="#9cbac4"/>${(()=>{const L=BD.dat(coast,'#e6d6ac');return L.duoi+L.tren;})()}${BD.vung(BD.etch([[420,1150],[560,1140],[620,1200],[580,1280],[460,1290],[400,1220]],5,0.3),'#8a8a92',{ke:'#3a3a40'})}${BD.muiTen([[520,1240],[640,1250],[790,1230]],Math.min(1,t/2),{mau:BD.MAU_TEN.nau,w:26})}${BD.giay(1080,1920,{vet:0.25,tho:0.2,chay:0,dom:60})}</g>`;
 s+=`<path d="${mapD}" fill="none" stroke="#1e130d" stroke-width="6"/>`;
 s+=`<path d="M0,1400 L1080,1400 L1080,1470 L0,1470 Z" fill="#2a1a0e" stroke="#1e130d" stroke-width="6"/>`;
-s+=`<g transform="translate(560 770) scale(1.55)">${NV_HITLER.tay('chi',{chi:{x:30,y:300}})}</g>`;
+s+=`<g transform="translate(560 770) scale(1.55)">${NV_HITLER.tay('chi',{chi:{x:-30,y:300}})}</g>`;
 s+=BD.chu('ĐỨC',500,1180,'vung',{co:34})+BD.chu('BA LAN',720,1190,'vung',{co:30})+BD.chu('Biển Baltic',560,1110,'nuoc',{co:24});
 s+=BD.giayNam(540,140,'NĂM 1939',1);
 s+=BD.giay(W,H,{vet:0.15,tho:0.1,chay:0.5,dom:80});

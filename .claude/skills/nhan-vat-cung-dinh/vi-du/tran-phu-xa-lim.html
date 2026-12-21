@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@600;700&display=swap" rel="stylesheet"></head><body style="margin:0"><div id="s"></div><script src="../nguoi/tran-phu.js"></script><script src="../../ban-do/ban-do.js"></script><script>
+// Cảnh 15b · xà lim Khám Lớn Sài Gòn, 1931. Lạnh, chật, đếm ngày; người vẫn ngẩng lên phía ô cửa.
+const t=parseFloat(new URLSearchParams(location.search).get('t')||'1'); const W=1080,H=1920; let s='';
+const SUB=(a,b)=>[a,b].filter(Boolean).map((x,i)=>`<text x="540" y="${1400+i*78}" font-family="Be Vietnam Pro" font-weight="800" font-size="58" fill="#FFD54A" stroke="#120B08" stroke-width="13" paint-order="stroke" text-anchor="middle">${x}</text>`).join('');
+s+=`<defs><linearGradient id="da" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23282e"/><stop offset="1" stop-color="#3a4046"/></linearGradient>
+<linearGradient id="tia" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2ff" stop-opacity="0.5"/><stop offset="1" stop-color="#cfe2ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="san" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2e32"/><stop offset="1" stop-color="#16191c"/></linearGradient></defs>`;
+s+=`<rect width="${W}" height="${H}" fill="url(#da)"/>`;
+// tường khối đá lớn
+for(let r=0;r<10;r++)for(let c=-1;c<5;c++){const x=c*260+(r%2)*130,y=r*112; s+=`<rect x="${x+4}" y="${y+4}" width="252" height="104" rx="10" fill="${['#30363c','#2c3238','#343a40'][(r+c+9)%3]}" stroke="#121518" stroke-width="5"/>`;}
+// sàn
+s+=`<path d="M0,1120 H1080 V1920 H0Z" fill="url(#san)"/><path d="M0,1120 H1080" stroke="#0c0e10" stroke-width="8"/>`;
+// ô cửa sổ cao có song sắt, tia trăng lạnh chiếu xuống
+s+=`<rect x="720" y="210" width="220" height="170" fill="#9fb8d8" stroke="#0c0e10" stroke-width="10"/>`+[0,1,2,3].map(i=>`<rect x="${748+i*50}" y="210" width="14" height="170" fill="#14181c"/>`).join('')+`<rect x="720" y="290" width="220" height="12" fill="#14181c"/>`;
+s+=`<path d="M720,380 L940,380 L620,1180 L180,1180Z" fill="url(#tia)"/>`;
+s+=[0,1,2,3].map(i=>`<path d="M${755+i*50},380 L${769+i*50},380 L${470+i*40},1180 L${440+i*40},1180Z" fill="#0c0e10" opacity="0.22"/>`).join('');
+// vạch đếm ngày khắc trên tường
+for(let g=0;g<5;g++){const x0=90+(g%3)*120,y0=420+Math.floor(g/3)*110; for(let k=0;k<4;k++) s+=`<path d="M${x0+k*18},${y0} l2,70" stroke="#8a9098" stroke-width="5" stroke-linecap="round" opacity="0.75"/>`; s+=`<path d="M${x0-8},${y0+52} l84,-34" stroke="#8a9098" stroke-width="5" stroke-linecap="round" opacity="0.75"/>`;}
+// vòng sắt + xích bỏ không trên tường
+s+=`<circle cx="230" cy="760" r="20" fill="none" stroke="#5a6068" stroke-width="9"/>`+Array.from({length:7},(_,i)=>`<ellipse cx="${232+i*3}" cy="${790+i*28}" rx="${i%2?6:11}" ry="${i%2?14:12}" fill="none" stroke="#5a6068" stroke-width="7"/>`).join('');
+// bục gỗ
+s+=`<path d="M260,1000 H1000 V1060 H260Z" fill="#4a3a2a" stroke="#120b06" stroke-width="7"/><path d="M280,1060 V1160 M980,1060 V1160" stroke="#2a1e14" stroke-width="22"/>`;
+// nhân vật ngồi trên bục, ngẩng nhìn ô cửa
+s+=`<g transform="translate(600 640) scale(1.5)">${NV_TRAN_PHU.ve({tu:true,ngoi:true,tt:'nghi',nhin:0.8,nghieng:-8,t})}</g>`;
+// bát sắt + ca nước trên sàn
+s+=`<path d="M140,1180 h110 q-8,44 -55,44 q-47,0 -55,-44z" fill="#6a7078" stroke="#0c0e10" stroke-width="5"/><ellipse cx="195" cy="1180" rx="55" ry="10" fill="#3a3e44" stroke="#0c0e10" stroke-width="4"/>`;
+s+=`<rect x="280" y="1150" width="50" height="66" rx="6" fill="#6a7078" stroke="#0c0e10" stroke-width="5"/>`;
+// bóng lính canh đi ngang ngoài song (trượt theo t)
+const gx=-260+((t*160)%1600);
+s+=`<g transform="translate(${gx} 0)" opacity="0.5"><path d="M0,1900 L30,1260 Q40,1180 90,1160 Q90,1110 130,1104 Q170,1110 170,1160 Q220,1180 230,1260 L260,1900Z" fill="#06080a"/></g>`;
+// song sắt cửa xà lim tiền cảnh: người xem đứng ngoài
+s+=[0,1,2].map(i=>`<rect x="${-10+i*120}" y="0" width="34" height="1920" fill="#14181c" stroke="#000" stroke-width="4"/><rect x="${-2+i*120}" y="0" width="8" height="1920" fill="#4a525a" opacity="0.6"/>`).join('');
+s+=`<rect x="-10" y="560" width="290" height="30" fill="#14181c" stroke="#000" stroke-width="4"/>`;
+s+=BD.giayNam(540,140,'1931 · KHÁM LỚN SÀI GÒN',0.9);
+s+=BD.giay(W,H,{vet:0.12,tho:0.1,chay:0.6,dom:60});
+s+=SUB('Sức khoẻ suy kiệt dần,','ông vẫn không cúi đầu.');
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${BD.defs()}${s}</svg>`;
+</script></body></html>

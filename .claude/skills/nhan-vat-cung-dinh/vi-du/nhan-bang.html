@@ -1,0 +1,4 @@
+<!doctype html><html><body style="margin:0;background:#3a2616"><script src="../nguoi/nhan.js"></script><script>
+const L=[['vui','vay'],['binh','xuoi'],['ngac','hai'],['cuoi','giai'],['tram','xuoi']];
+document.body.innerHTML='<svg width="2000" height="760" viewBox="0 0 2000 760">'+L.map(([tt,tay],i)=>'<g transform="translate('+(200+i*400)+' 330) scale(0.95)">'+NV_NHAN.ve({tt,tay,chan:true,t:0.3})+'</g><text x="'+(200+i*400)+'" y="740" font-family="sans-serif" font-size="30" fill="#f2dfaf" text-anchor="middle">'+tt+' · '+tay+'</text>').join('')+'</svg>';
+</script></body></html>

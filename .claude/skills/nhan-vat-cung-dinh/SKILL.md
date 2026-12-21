@@ -59,3 +59,20 @@ Chụp từng trạng thái và một cảnh. Phóng to vùng mặt và vùng ta
 - `nv.js`: bộ ráp cũ, rèm nhung, tay.
 - `vi-du/hitler-ban-do.html`: cảnh mẫu, cần `../../ban-do/ban-do.js`.
 - `vi-du/canh-cung-dinh.html`, `vi-du/bang-nhan-vat.html`: bản thử nét ráp ban đầu.
+
+## Cập nhật 21/12/2026: người dẫn Nhân, quay đầu, ảnh thật (dùng trong tập Trần Phú)
+
+- **Nhân nét mới** `nguoi/nhan.js` (biến `NV_NHAN`): giữ nhận diện Nhân cũ (tóc xoăn bồng có vệt bóng cong, áo đỏ nâu mở, sơ mi trắng,
+  huy chương vàng ruột đỏ bên ngực trái, 2 cúc vàng). `NV_NHAN.ve({ tt, tay, chan, quay, cui, nhin, t })`
+  - `tt`: `vui` | `binh` | `ngac` | `cuoi` | `tram`; `tay`: `xuoi` | `vay` (vẫy) | `giai` (ngửa tay như đang nói) | `hai` (hai tay giơ).
+  - Bảng: `vi-du/nhan-bang.html`, ảnh `anh/nhan-bang.jpg`.
+- **Quay đầu, cúi, ngẩng** (Trần Phú và Nhân): `quay: 1` (3/4 sang phải, mặc định) | `0` (nhìn thẳng ống kính) | `-1` (3/4 sang trái, lật cả đầu);
+  `cui: 1` cúi nhìn xuống, `-1` ngẩng lên; `nhinY` liếc lên xuống. Mắt, mày, mũi, miệng dời theo; nhìn thẳng thì hiện hai tai và mũi giữa mặt.
+  Có thể cho quay dần trong cảnh (vd. hỏi cung: `quay: 1 - 0.85 * eo(pr(t, 1.6, 2.4))` = quay mặt nhìn thẳng ống kính khi nói câu đanh thép).
+  Bảng: `vi-du/quay-dau.html`, ảnh `anh/quay-dau.jpg`.
+- **Ảnh thật trong khung vàng**: xem `theAnh()` trong `tap/tran-phu/canh.js`. Ảnh nhúng base64 trong một tệp .js (`tai-nguyen/anh-that/*.js`)
+  và được giải mã trước trong `preloadImages()` để khung chụp không thiếu ảnh. Ảnh có giấy phép CC BY-SA phải ghi nguồn ngay dưới khung (hai dòng, không tràn khung).
+- **Biểu cảm: bài học** (chủ kênh chê 21/12/2026): bộ 29 biểu cảm kiểu emoji (giọt mồ hôi, dấu hỏi, mắt ><, gân giận, nước mắt chảy dòng, gạch má)
+  bị chê "biến tướng, xấu". Không làm lại kiểu đó. Lần sau làm biểu cảm theo cách skill `banlichsu-nhan-vat-v5` đã duyệt: tham số số
+  (chân mày trong/ngoài, độ vồng, độ mở mí, mí nghiêng cắt bằng clipPath, liếc, khoé miệng, mở miệng, nhếch, má hồng, nếp nhăn),
+  6 tâm trạng trầm / ngầu lạnh / ngầu hét / bình thản / tự hào / đau xót, trộn mượt bằng hàm trộn. Gửi bảng biểu cảm cho chủ kênh duyệt trước khi đưa vào tập.

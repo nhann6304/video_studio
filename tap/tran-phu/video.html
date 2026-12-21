@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Short · Trần Phú, Tổng Bí thư đầu tiên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Lora:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  #mapimg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; transform: translate(97px, -150px) scale(0.82); display: none; }
+  #lop { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><img id="mapimg" src="tai-nguyen/ban_do_nen.png" alt=""><div id="lop"></div></div>
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script>window.MAP_LAYER = true;</script>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/tran-phu.js"></script>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/tay-truoc.js"></script>
+<script src="../../.claude/skills/ban-do/ban-do.js"></script>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/nhan.js"></script>
+<script src="tai-nguyen/anh-that/tran-phu.js"></script>
+<script src="canh.js"></script>
+<script>
+/*
+ * Short "Chí khí 27 tuổi" (Trần Phú, Tổng Bí thư đầu tiên) – kịch bản nháp 3 (duyệt 21/12/2026).
+ * Hình từng cảnh ở canh.js (KB3). seek(t) vẽ khung tại giây t. ?t=12.3 để xem 1 khung; ?play=1 để chạy thử.
+ * Mốc CAP là ƯỚC TÍNH, sinh bằng tao_loi.py (đừng sửa tay); có giọng thật thì render.py --giong dãn theo tệp đó.
+ * Luật kênh: không máu, không vết thương, không vẽ nhục hình; đảo Hoàng Sa, Trường Sa vẽ rõ, ghi (VIỆT NAM), không khoanh đỏ.
+ * Còn chờ: nét người dẫn Nhân (cảnh 28 và thẻ kết đang để chỗ trống), số ngày (đang 10).
+ */
+const W = 1080, H = 1920;
+let DUR = 120.0, WARP = null;
+const warp = t => { if (!WARP || t < WARP[0][0]) return t; for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1) return b0 + (b1 - b0) * (t - a0) / (a1 - a0); } const [a, b] = WARP[WARP.length - 1]; return b + (t - a); };
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_SERIF = "'Lora',Georgia,serif";
+const DAY = '10';   // tạm, chờ chủ kênh chốt
+const f1 = v => (+v).toFixed(1), f3 = v => (+v).toFixed(3);
+const cl = v => Math.max(0, Math.min(1, v)), pr = (t, a, b) => cl((t - a) / (b - a)), eo = k => 1 - Math.pow(1 - k, 3);
+const popS = (t, a, d = 0.4) => { const k = pr(t, a, a + d); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 0.18 * Math.sin(k * Math.PI) * (1 - k) + (eo(k) - 1); };
+const G = (s, tr = '', ex = '') => `<g${tr ? ` transform="${tr}"` : ''} ${ex}>${s}</g>`;
+const R = (x, y, w, h, r, fill, sw = 0, st = '#1E130D', ex = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${r}" fill="${fill}"${sw ? ` stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''}>${s}</text>`;
+const bui = (t, n, seed) => { let s = '', r = seed * 9301 + 49297; const rn = () => (r = (r * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const x = rn() * W, sp = 12 + rn() * 18, y = ((rn() * H - t * sp) % H + H) % H; s += `<circle cx="${f1(x + 10 * Math.sin(t * 0.8 + i))}" cy="${f1(y)}" r="${f1(1.4 + rn() * 2.2)}" fill="#FFF0C8" opacity="${f3(0.12 + 0.2 * rn())}"/>`; } return s; };   // bụi sáng bay chung
+const dark = k => R(0, 0, W, H, 0, '#000', 0, '', `opacity="${f3(cl(k))}"`);
+
+// ---------- phụ đề (sinh bằng tao_loi.py) ----------
+const CAP = [
+  [0.30, 3.28, 'Tổng Bí thư đầu tiên của Đảng Cộng sản Việt Nam là ai?'],
+  [3.76, 6.24, 'Nhiều bạn sẽ trả lời ngay: Bác Hồ.'],
+  [6.42, 8.02, 'Bác là người sáng lập Đảng.'],
+  [8.22, 10.72, 'Còn Tổng Bí thư đầu tiên là một người khác.'],
+  [11.00, 14.08, 'Khi nhận trọng trách ấy, ông mới hai mươi sáu tuổi.'],
+  [14.26, 18.48, 'Và chưa đầy sáu tháng sau, ông đã nằm trong nhà tù của thực dân Pháp.'],
+  [18.72, 20.92, 'Người thanh niên ấy tên là Trần Phú.'],
+  [21.08, 25.48, 'Ông sinh năm 1904 ở Phú Yên, quê gốc Đức Thọ, Hà Tĩnh.'],
+  [25.66, 28.40, 'Tuổi thơ của ông bắt đầu bằng mất mát.'],
+  [28.42, 32.90, 'Năm ông lên bốn, cha ông, một vị tri huyện, mất ngay tại công đường,'],
+  [32.92, 35.88, 'vì không chịu nổi sự chèn ép của viên công sứ Pháp.'],
+  [36.02, 38.56, 'Hai năm sau, mẹ ông cũng qua đời.'],
+  [38.72, 41.80, 'Cậu bé mồ côi được người thân cưu mang, nuôi cho ăn học.'],
+  [42.20, 45.10, 'Không cha, không mẹ, cậu vẫn học giỏi.'],
+  [45.28, 49.60, 'Mười tám tuổi, cậu đỗ đầu kỳ thi Thành chung, rồi về Vinh làm thầy giáo.'],
+  [49.78, 54.06, 'Nhưng đứng trên bục giảng, ông không yên lòng khi nước nhà còn trong tay thực dân.'],
+  [54.26, 57.92, 'Năm 1925, ông cùng bạn bè lập một hội yêu nước.'],
+  [57.94, 62.06, 'Năm 1927, Nguyễn Ái Quốc cử ông sang Liên Xô,'],
+  [62.08, 63.68, 'học ở Trường Đại học Phương Đông.'],
+  [63.84, 66.62, 'Tháng 4 năm 1930, ông trở về.'],
+  [66.88, 70.64, 'Trong một căn nhà nhỏ ở Hà Nội, ông ngồi viết Luận cương chính trị.'],
+  [70.80, 74.20, 'Văn kiện ấy chỉ rõ: phải đánh đổ đế quốc và phong kiến,'],
+  [74.48, 77.60, 'giành độc lập cho dân tộc, trả ruộng đất về tay người cày.'],
+  [77.70, 82.48, 'Tháng 10 năm 1930, tại Hương Cảng, ông được bầu làm Tổng Bí thư.'],
+  [82.72, 84.86, 'Nhưng những ngày ấy không kéo dài.'],
+  [84.88, 86.28, 'Vì sao ông bị bắt?'],
+  [86.46, 88.02, 'Vì có kẻ phản bội.'],
+  [88.30, 94.50, 'Ngày 18 tháng 4 năm 1931, mật thám Pháp ập vào ngôi nhà số 66 ở Sài Gòn.'],
+  [94.60, 96.90, 'Trước viên bồi thẩm, ông không hề nao núng.'],
+  [97.10, 100.62, 'Ông nói thẳng: “Với ta, các người đừng giở cái trò hề ấy ra.”'],
+  [100.94, 103.54, 'Chúng dùng nhục hình, ngày này qua ngày khác,'],
+  [103.78, 104.98, 'hành hạ cả đôi chân ông.'],
+  [105.30, 108.52, 'Nhưng đến cuối cùng, chúng không moi được một lời khai.'],
+  [108.70, 111.94, 'Bốn tháng rưỡi trong Khám Lớn, thân thể ông kiệt dần,'],
+  [112.16, 113.80, 'nhưng ông chưa một lần cúi đầu.'],
+  [113.82, 116.30, 'Những ngày cuối, ông dặn các bạn tù:'],
+  [116.42, 120.38, '“Trước sau tôi chỉ mong anh chị em hãy giữ vững chí khí chiến đấu.”'],
+  [120.46, 126.22, 'Ngày 6 tháng 9 năm 1931, ông trút hơi thở cuối cùng tại nhà thương Chợ Quán.'],
+  [126.38, 128.84, 'Năm ấy, ông mới hai mươi bảy tuổi.'],
+  [129.00, 132.52, 'Gần bảy mươi năm sau, ông mới được về với quê hương Hà Tĩnh.'],
+  [132.68, 135.42, 'Trước mộ ông, người ta khắc đúng lời dặn ấy.'],
+  [135.64, 138.78, 'Trong Khám Lớn, các bạn tù đã làm thơ khóc ông:'],
+  [139.08, 141.18, '“Thân anh tuy thác, gương còn rạng.”'],
+  [141.84, 144.42, 'Ba mươi năm sau, nhà thơ Tố Hữu viết:'],
+  [144.52, 149.48, '“Những hồn Trần Phú vô danh, sóng xanh biển cả, cây xanh núi ngàn.”'],
+  [149.64, 152.38, 'Từ đó, Trần Phú không chỉ là tên một người,'],
+  [152.64, 155.76, 'mà còn là cách gọi những người đã hy sinh, không ai biết tên.'],
+  [156.18, 159.48, 'Hai mươi sáu tuổi, nhiều người còn đang loay hoay tìm hướng đi.'],
+  [160.00, 163.50, 'Ông đã chọn con đường giành độc lập cho dân tộc, và đi đến cùng.'],
+  [163.98, 168.62, 'Ông không được chọn hoàn cảnh: mồ côi từ nhỏ, tù đày khi còn rất trẻ.'],
+  [168.64, 172.54, 'Nhưng đứng thẳng hay cúi đầu, là điều ông tự chọn.'],
+  [172.74, 173.66, 'Và bạn cũng vậy.'],
+  [173.92, 176.40, 'Lý tưởng không đo bằng lời nói lúc thuận lợi,'],
+  [176.48, 178.88, 'mà bằng điều ta giữ được lúc khó khăn nhất.'],
+  [179.22, 182.24, 'Còn bạn, tuổi trẻ hôm nay cần giữ vững điều gì nhất?'],
+  [182.52, 184.64, 'Để lại bình luận, và theo dõi Bàn Lịch Sử nhé!']
+];
+const CANH_O = [0, 2, 5, 6, 7, 8, 11, 13, 15, 17, 19, 21, 23, 24, 25, 28, 30, 32, 33, 35, 37, 39, 41, 43, 45, 47, 49, 52, 54];   // câu CAP mở đầu mỗi cảnh KB3
+const cs = i => CAP[i][0], ce = i => CAP[i][1];
+DUR = ce(CAP.length - 1) + 1.2;
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size) => { cvs.font = `800 ${size}px ${F_SANS}`; return cvs.measureText(s).width; };
+// tối đa 2 dòng, chia cân hai dòng; câu dài quá thì tách đôi theo thời gian (dải Y 1200–1550)
+const subLine = (text, y0 = 1400) => {
+  const maxW = 900, words = text.split(' '); let size = 60, lines = [text];
+  if (mw(text, size) > maxW) { let best = null;
+    for (size of [60, 56, 52, 50]) { for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), wa = mw(a, size), wb = mw(b, size);
+      if (wa > maxW || wb > maxW) continue; const sc = Math.abs(wa - wb); if (!best || sc < best[0]) best = [sc, a, b]; } if (best) break; }
+    lines = best ? [best[1], best[2]] : [text]; }
+  const lh = size * 1.36, top = y0 - (lines.length - 1) * lh / 2;
+  return lines.map((li, j) => T(540, f1(top + j * lh), li, size, '#FFD54A', { stroke: '#120B08', sw: 13 })).join('');
+};
+const fits2 = s => { if (mw(s, 50) <= 900) return true; const w = s.split(' '); for (let i = 1; i < w.length; i++) if (mw(w.slice(0, i).join(' '), 50) <= 900 && mw(w.slice(i).join(' '), 50) <= 900) return true; return false; };
+const capParts = (a, b, text) => { if (fits2(text)) return [[a, b, text]]; const w = text.split(' '); let best = null;
+  for (let i = 1; i < w.length; i++) { const sc = Math.abs(i - w.length / 2) - (w[i - 1].endsWith(',') ? 3 : 0); if (!best || sc < best[0]) best = [sc, i]; }
+  const i = best[1], m = a + (b - a) * i / w.length; return [...capParts(a, m, w.slice(0, i).join(' ')), ...capParts(m + 0.05, b, w.slice(i).join(' '))]; };
+// chia câu SAU khi phông tải xong (đo bằng phông thật), tính lại một lần
+let CAPX_ = null;
+const capx = () => { if (CAPX_) return CAPX_; const x = CAP.flatMap(([a, b, c]) => capParts(a, b, c)); if (document.fonts.status === 'loaded') CAPX_ = x; return x; };
+const caption = t => { const c = capx().find(x => t >= x[0] && t < x[1] + 0.15); if (!c) return ''; const k = eo(pr(t, c[0], c[0] + 0.2)); return G(subLine(c[2]), `translate(0 ${f1(14 * (1 - k))})`, `opacity="${f3(k)}"`); };   // phụ đề trồi lên
+const subsAt = (list, t, y0) => { const c = list.find(x => t >= x[0] && t < x[1]); return c ? subLine(c[2], y0) : ''; };
+
+const defs = `<defs><linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.25" stop-color="#000" stop-opacity="0.35"/><stop offset="0.55" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></linearGradient>
+<radialGradient id="vign" cx="0.5" cy="0.45" r="0.75"><stop offset="0.65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient></defs>${BD.defs()}`;
+
+// ---------- dàn cảnh: KB3[j] bắt đầu ở câu CANH_O[j] ----------
+const KB = CANH_TRAN_PHU.KB3;
+const sceneStart = j => j === 0 ? 0 : cs(CANH_O[j]) - 0.12;
+const sceneEnd = j => j === KB.length - 1 ? DUR : sceneStart(j + 1);
+function frame(tReal) {
+  const t = warp(tReal);
+  let j = 0; for (let k = 0; k < KB.length; k++) if (t >= sceneStart(k)) j = k;
+  const tl = t - sceneStart(j), len = sceneEnd(j) - sceneStart(j);
+  window.MAP_ON = false;
+  let s = KB[j][0](tl, '');
+  const banDo = window.MAP_ON;
+  if (!banDo) {   // máy quay: cảnh vào "đáp" nhẹ, rồi đẩy vào / lia trái / lia phải luân phiên — không khung nào đứng yên
+    const vao = 0.05 * (1 - eo(pr(tl, 0, 0.7))), u = eo(pr(tl, 0, len)), m = j % 3;
+    const z = (m === 0 ? 1 + 0.04 * u : 1.05) + vao, dx = m === 1 ? -20 + 40 * u : m === 2 ? 20 - 40 * u : 0, dy = m === 0 ? 0 : 8 * Math.sin(u * Math.PI);
+    s = G(s, `translate(${f1(540 + dx)} ${f1(900 + dy)}) scale(${f3(z)}) translate(-540 -900)`);
+    s += bui(t, 14, 7 + j);
+  }
+  s += R(0, 0, W, H, 0, 'url(#vign)') + R(0, 1180, W, 740, 0, 'url(#bot)') + caption(t);
+  let black = 0;
+  for (let k = 1; k < KB.length; k++) { const d = Math.abs(t - sceneStart(k)); if (d < 0.16) black = Math.max(black, (1 - d / 0.16) * 0.85); }
+  if (black > 0) s += dark(black);
+  if (t < 0.4) s += dark(1 - t / 0.4);
+  return { svg: svgWrap(s), banDo };
+}
+
+// ---------- thẻ kết (chỗ huy hiệu Nhân để trống tới khi chủ kênh chọn nét) ----------
+let INTRO = 0, CODA = 0, OUTRO = 0, SUBS_INTRO = [], SUBS_OUTRO = [];
+const svgWrap = s => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+const outroScene = t => {
+  let s = R(0, 0, W, H, 0, '#1B0F0B');
+  s += R(56, 56, W - 112, H - 112, 28, 'none', 6, '#C9A45C') + R(76, 76, W - 152, H - 152, 20, 'none', 2, '#8A6A3C');
+  const k = eo(pr(t, 0.1, 0.7)), k2 = eo(pr(t, 0.35, 0.95));
+  s += G(T(540, 400, 'BÀN LỊCH SỬ', 118, '#F2C84B', { font: F_SERIF }) + T(540, 470, '@banlichsu', 46, '#E9D9B5', { w: 600 }), `translate(0 ${f1(24 * (1 - k))})`, `opacity="${f3(k)}"`);
+  s += G(T(540, 518, `NGÀY ${DAY}/100 · TRẦN PHÚ (1904 – 1931)`, 28, '#C9A45C', { w: 700 }) + T(540, 575, '“Hãy giữ vững chí khí chiến đấu.”', 42, '#E9D9B5', { font: F_SERIF, italic: true, w: 700 }), '', `opacity="${f3(k2)}"`);
+  s += G(CANH_TRAN_PHU.theAnh(330, 1010, 300, 380, -3, 'TRẦN PHÚ', t), '', `opacity="${f3(eo(pr(t, 0.5, 1.1)))}"`);
+  const kn = eo(pr(t, 0.7, 1.3));
+  s += G(`<ellipse cx="0" cy="356" rx="150" ry="22" fill="#000" opacity="0.3"/>` + NV_NHAN.ve({ tt: 'vui', tay: 'vay', chan: true, quay: -1, nhin: 0, t }), `translate(790 ${f1(960 + 30 * (1 - kn))}) scale(0.78)`, `opacity="${f3(kn)}"`);
+  s += G(`<path d="M-150 -46H150Q174 -46 174 -22V22Q174 46 150 46H40L10 80L4 46H-150Q-174 46-174 22V-22Q-174 -46-150 -46Z" fill="#F6EEDB" stroke="#20151e" stroke-width="5"/>` + T(0, 14, 'Cảm ơn bạn!', 40, '#20140c', { w: 800 }), `translate(780 ${f1(640)}) scale(${f3(eo(pr(t, 1.1, 1.5)))})`);
+  s += subsAt(SUBS_OUTRO, t, 1700);
+  const d = 0.4; let kk = 0; if (t < d) kk = 1 - t / d; if (t > OUTRO + 1 - d) kk = Math.max(kk, pr(t, OUTRO + 1 - d, OUTRO + 1));
+  return s + (kk > 0 ? dark(kk * 0.9) : '');
+};
+function frameAll(T0) { const t = T0 - INTRO; if (t < DUR) return frame(t); return { svg: svgWrap(outroScene(t - DUR)), banDo: false }; }
+
+// ---------- giao diện cho render.py (giống tập Baldwin IV) ----------
+const lop = document.getElementById('lop'), anh = document.getElementById('mapimg');
+const ve = f => { lop.innerHTML = f.svg; anh.style.display = f.banDo ? 'block' : 'none'; document.getElementById('stage').style.background = f.banDo ? '#B2D0DE' : '#000'; };
+window.setParts = o => { INTRO = o.intro || 0; CODA = o.coda || 0; OUTRO = o.outro || 0; SUBS_INTRO = o.subsIntro || []; SUBS_OUTRO = o.subsOutro || []; return true; };
+window.seek = t => { ve(frameAll(t)); return true; };
+window.getDur = () => INTRO + DUR + CODA + OUTRO;
+window.setWarp = (pairs, dur) => { WARP = pairs; DUR = dur; return true; };
+const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + str.length.toString(36); };
+let LAST = null;
+window.hashAt = t => { LAST = frameAll(t); return cyrb53((LAST.banDo ? 'MAP|' : '') + LAST.svg); };
+window.drawLast = () => { ve(LAST); return true; };
+window.preloadImages = () => (window.ANH_TP ? (() => { const im = new Image(); im.src = window.ANH_TP; window.__anhTP = im; return im.decode().catch(() => {}); })() : Promise.resolve()).then(() => anh.complete ? Promise.resolve() : new Promise(r => { anh.onload = r; anh.onerror = r; })).then(() => anh.decode ? anh.decode().catch(() => {}) : null).then(() => true);
+const q = new URLSearchParams(location.search);
+document.fonts.ready.then(() => seek(parseFloat(q.get('t') || '3')));
+// ?soat=1: chạy mọi mốc 0,25 giây, bắt lỗi, đếm khung bản đồ, đo phụ đề tràn 900 px; kết quả ghi vào #soat
+if (q.get('soat')) document.fonts.ready.then(() => { const loi = [], tran = []; let ban = 0, n = 0;
+  setParts({ outro: 4 });
+  for (let t = 0; t < getDur(); t += 0.25) { n++; try { const f = frameAll(t); if (f.banDo) ban++; } catch (e) { loi.push(t.toFixed(2) + ' ' + e.message); } }
+  for (const [a, b, c] of capx()) for (const sz of [60, 56, 52, 50]) { if (mw(c, sz) <= 900 || fits2(c)) break; tran.push(c); break; }
+  const d = document.createElement('pre'); d.id = 'soat'; d.textContent = JSON.stringify({ khung: n, dai: +getDur().toFixed(1), banDo: ban, loi, tran }); document.body.appendChild(d); });
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { seek((performance.now() - t0) / 1000 % DUR); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

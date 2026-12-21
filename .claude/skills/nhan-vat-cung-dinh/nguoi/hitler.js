@@ -139,5 +139,6 @@
     return s;
   }
   // tayRieng: true trong ve() thì bỏ tay; vẽ tay sau đồ vật bằng NV_HITLER.tay('chi', o)
-  root.NV_HITLER = { ve, tay, M, TT };
+  const tayMoi = (k, o) => (k === 'chi' && root.TAY_TRUOC) ? root.TAY_TRUOC.ve({ vai: [98, 132], dich: [o.chi.x, o.chi.y], mau: M.ao, mauToi: M.aoToi, kieu: 'chi', da: '#ffe6d6', soc: M.aoSang, cuc: M.khoa, cong: o.chi.cong }) : tay(k, o);
+  root.NV_HITLER = { ve, tay: tayMoi, M, TT };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,56 @@
+   0.30    3.28  4.36 ât/s  13/13  Tổng Bí thư đầu tiên của Đảng Cộng sản Việt Nam là ai?
+   3.76    6.24  3.23 ât/s   8/ 8  Nhiều bạn sẽ trả lời ngay: Bác Hồ.
+   6.42    8.02  3.75 ât/s   6/ 6  Bác là người sáng lập Đảng.
+   8.22   10.72  4.00 ât/s  10/10  Còn Tổng Bí thư đầu tiên là một người khác.
+  11.00   14.08  3.57 ât/s  11/11  Khi nhận trọng trách ấy, ông mới hai mươi sáu tuổi.
+  14.26   18.48  3.79 ât/s  16/16  Và chưa đầy sáu tháng sau, ông đã nằm trong nhà tù của thực dân Pháp.
+  18.72   20.92  3.64 ât/s   8/ 8  Người thanh niên ấy tên là Trần Phú.
+  21.08   25.48  4.09 ât/s  18/18  Ông sinh năm 1904 ở Phú Yên, quê gốc Đức Thọ, Hà Tĩnh.
+  25.66   28.40  3.28 ât/s   9/ 9  Tuổi thơ của ông bắt đầu bằng mất mát.
+  28.42   32.90  3.35 ât/s  14/15  Năm ông lên bốn, cha ông, một vị tri huyện, mất ngay tại công đường,
+  32.92   35.88  4.05 ât/s  12/12  vì không chịu nổi sự chèn ép của viên công sứ Pháp.
+  36.02   38.56  3.15 ât/s   8/ 8  Hai năm sau, mẹ ông cũng qua đời.
+  38.72   41.80  4.22 ât/s  12/13  Cậu bé mồ côi được người thân cưu mang, nuôi cho ăn học.
+  42.20   45.10  2.76 ât/s   8/ 8  Không cha, không mẹ, cậu vẫn học giỏi.
+  45.28   49.60  3.70 ât/s  15/16  Mười tám tuổi, cậu đỗ đầu kỳ thi Thành chung, rồi về Vinh làm thầy giáo.
+  49.78   54.06  3.97 ât/s  17/17  Nhưng đứng trên bục giảng, ông không yên lòng khi nước nhà còn trong tay thực dân.
+  54.26   57.92  4.64 ât/s  17/17  Năm 1925, ông cùng bạn bè lập một hội yêu nước.
+  57.94   62.06  3.88 ât/s  16/16  Năm 1927, Nguyễn Ái Quốc cử ông sang Liên Xô,
+  62.08   63.68  4.37 ât/s   7/ 7  học ở Trường Đại học Phương Đông.
+  63.84   66.62  4.32 ât/s  11/12  Tháng 4 năm 1930, ông trở về.
+  66.88   70.64  3.99 ât/s  15/15  Trong một căn nhà nhỏ ở Hà Nội, ông ngồi viết Luận cương chính trị.
+  70.80   74.20  3.82 ât/s  13/13  Văn kiện ấy chỉ rõ: phải đánh đổ đế quốc và phong kiến,
+  74.48   77.60  4.17 ât/s  13/13  giành độc lập cho dân tộc, trả ruộng đất về tay người cày.
+  77.70   82.48  3.97 ât/s  19/19  Tháng 10 năm 1930, tại Hương Cảng, ông được bầu làm Tổng Bí thư.
+  82.72   84.86  3.27 ât/s   7/ 7  Nhưng những ngày ấy không kéo dài.
+  84.88   86.28  3.57 ât/s   5/ 5  Vì sao ông bị bắt?
+  86.46   88.02  3.21 ât/s   5/ 5  Vì có kẻ phản bội.
+  88.30   94.50  4.35 ât/s  25/27  Ngày 18 tháng 4 năm 1931, mật thám Pháp ập vào ngôi nhà số 66 ở Sài Gòn.
+  94.60   96.90  3.91 ât/s   9/ 9  Trước viên bồi thẩm, ông không hề nao núng.
+  97.10  100.62  3.98 ât/s  13/14  Ông nói thẳng: “Với ta, các người đừng giở cái trò hề ấy ra.”
+ 100.94  103.54  3.46 ât/s   9/ 9  Chúng dùng nhục hình, ngày này qua ngày khác,
+ 103.78  104.98  5.00 ât/s   6/ 6  hành hạ cả đôi chân ông.
+ 105.30  108.52  3.42 ât/s  11/11  Nhưng đến cuối cùng, chúng không moi được một lời khai.
+ 108.70  111.94  3.40 ât/s  11/11  Bốn tháng rưỡi trong Khám Lớn, thân thể ông kiệt dần,
+ 112.16  113.80  4.27 ât/s   6/ 7  nhưng ông chưa một lần cúi đầu.
+ 113.82  116.30  3.23 ât/s   8/ 8  Những ngày cuối, ông dặn các bạn tù:
+ 116.42  120.38  3.79 ât/s  14/15  “Trước sau tôi chỉ mong anh chị em hãy giữ vững chí khí chiến đấu.”
+ 120.46  126.22  3.99 ât/s  22/23  Ngày 6 tháng 9 năm 1931, ông trút hơi thở cuối cùng tại nhà thương Chợ Quán.
+ 126.38  128.84  3.25 ât/s   8/ 8  Năm ấy, ông mới hai mươi bảy tuổi.
+ 129.00  132.52  3.98 ât/s  14/14  Gần bảy mươi năm sau, ông mới được về với quê hương Hà Tĩnh.
+ 132.68  135.42  3.65 ât/s  10/10  Trước mộ ông, người ta khắc đúng lời dặn ấy.
+ 135.64  138.78  3.50 ât/s  11/11  Trong Khám Lớn, các bạn tù đã làm thơ khóc ông:
+ 139.08  141.18  3.33 ât/s   5/ 7  “Thân anh tuy thác, gương còn rạng.”
+ 141.84  144.42  3.49 ât/s   8/ 9  Ba mươi năm sau, nhà thơ Tố Hữu viết:
+ 144.52  149.48  2.82 ât/s  14/14  “Những hồn Trần Phú vô danh, sóng xanh biển cả, cây xanh núi ngàn.”
+ 149.64  152.38  3.65 ât/s  10/10  Từ đó, Trần Phú không chỉ là tên một người,
+ 152.64  155.76  4.49 ât/s  14/14  mà còn là cách gọi những người đã hy sinh, không ai biết tên.
+ 156.18  159.48  3.94 ât/s  13/13  Hai mươi sáu tuổi, nhiều người còn đang loay hoay tìm hướng đi.
+ 160.00  163.50  4.29 ât/s  14/15  Ông đã chọn con đường giành độc lập cho dân tộc, và đi đến cùng.
+ 163.98  168.62  3.45 ât/s  16/16  Ông không được chọn hoàn cảnh: mồ côi từ nhỏ, tù đày khi còn rất trẻ.
+ 168.64  172.54  2.82 ât/s  11/11  Nhưng đứng thẳng hay cúi đầu, là điều ông tự chọn.
+ 172.74  173.66  4.35 ât/s   4/ 4  Và bạn cũng vậy.
+ 173.92  176.40  4.03 ât/s  10/10  Lý tưởng không đo bằng lời nói lúc thuận lợi,
+ 176.48  178.88  4.17 ât/s  10/10  mà bằng điều ta giữ được lúc khó khăn nhất.
+ 179.22  182.24  3.97 ât/s  12/12  Còn bạn, tuổi trẻ hôm nay cần giữ vững điều gì nhất?
+ 182.52  184.64  5.19 ât/s  11/11  Để lại bình luận, và theo dõi Bàn Lịch Sử nhé!

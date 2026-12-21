@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh bìa · Trần Phú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Lora:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: #000; } #stage { width: 1080px; height: 1920px; overflow: hidden; }</style>
+</head>
+<body>
+<!--
+  Ảnh bìa dọc 1080×1920 cho Short "Trần Phú" theo khuôn ảnh bìa của kênh (baldwin-iv/anh-bia.js):
+  nhãn BÀN LỊCH SỬ ở trên, hai dòng chữ lớn (kem + vàng), nhân vật cận lớn, chữ quan trọng trong vùng an toàn
+  (trái 30, phải 940, trên 160, dưới 1540: chừa nút TikTok/YouTube bên phải và chú thích dưới). Không ghi số ngày.
+    anh-bia.html?v=1  "TỔNG BÍ THƯ ĐẦU TIÊN" / "KHÔNG PHẢI BÁC HỒ?"  + ảnh thật trong khung vàng, dấu "26 TUỔI"
+    anh-bia.html?v=2  "26 TUỔI" / "LÀM TỔNG BÍ THƯ"                 + Trần Phú vẽ cận, nhìn thẳng, ảnh thật nhỏ góc
+    anh-bia.html?v=3  "4 THÁNG RƯỠI TRONG TÙ" / "KHÔNG MỘT LỜI KHAI" + Trần Phú trong xà lim, tia sáng ô cửa
+  ?safe=1 tô vùng an toàn để soát.
+-->
+<div id="stage"></div>
+<div style="position:absolute;left:-9999px;font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ <span style="font-family:Lora;font-weight:700">ẮẰ ỐỒ Ứ đ</span></div>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/tay-truoc.js"></script>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/tran-phu.js"></script>
+<script src="../../.claude/skills/nhan-vat-cung-dinh/nguoi/nhan.js"></script>
+<script src="../../.claude/skills/ban-do/ban-do.js"></script>
+<script src="tai-nguyen/anh-that/tran-phu.js"></script>
+<script src="canh.js"></script>
+<script>
+const W = 1080, H = 1920, CX = 470, SAFE = { l: 30, r: 940, t: 160, b: 1540 };
+const SANS = "'Be Vietnam Pro',Arial,sans-serif", SERIF = "'Lora',Georgia,serif", INK = '#20151e', DARK = '#1B0F0B', GOLD = '#F2C84B', GOLDL = '#C9A45C', CREAM = '#FFF4DC';
+const q = new URLSearchParams(location.search), V = +(q.get('v') || 1);
+const G = (s, tr, ex = '') => `<g transform="${tr}" ${ex}>${s}</g>`;
+const cv = document.createElement('canvas').getContext('2d');
+const rong = (s, size, font = SANS, w = 800) => { cv.font = `${w} ${size}px ${font}`; return cv.measureText(s).width; };
+const vua = (s, size, maxW, font = SANS) => Math.min(size, Math.floor(size * maxW / rong(s, size, font)));
+const defs = `<defs>
+  <linearGradient id="vang" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset="0.55" stop-color="#F2C84B"/><stop offset="1" stop-color="#D99A2B"/></linearGradient>
+  <linearGradient id="tren" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120A06" stop-opacity="0.96"/><stop offset="0.75" stop-color="#120A06" stop-opacity="0.72"/><stop offset="1" stop-color="#120A06" stop-opacity="0"/></linearGradient>
+  <radialGradient id="den"><stop offset="0" stop-color="#FFE6A8" stop-opacity="0.5"/><stop offset="1" stop-color="#FFE6A8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="toi" cx="0.5" cy="0.45" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <linearGradient id="nenAm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a10"/><stop offset="0.5" stop-color="#4a2e18"/><stop offset="1" stop-color="#1a0f08"/></linearGradient>
+</defs>`;
+function chuLon(x, y, s, size, fill) {
+  const sw = Math.round(size * 0.13), b = `x="${x}" y="${y}" font-family="${SANS}" font-weight="800" font-size="${size}" text-anchor="middle"`;
+  return `<text ${b} fill="#000" stroke="#000" stroke-width="${sw}" stroke-linejoin="round" opacity="0.4" transform="translate(${(size * 0.025).toFixed(1)} ${(size * 0.05).toFixed(1)})">${s}</text>` +
+    `<text ${b} fill="#120B08" stroke="#120B08" stroke-width="${sw}" stroke-linejoin="round">${s}</text><text ${b} fill="${fill}" class="imp">${s}</text>`;
+}
+function nhanKenh(x, y, size = 32) {
+  const w = rong('BÀN LỊCH SỬ', size, SERIF, 700) + rong('@banlichsu', size * 0.72, SANS, 600) + size * 2, h = size * 1.75;
+  return `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${DARK}" stroke="${GOLDL}" stroke-width="4" opacity="0.92"/>` +
+    `<text x="${x - w / 2 + size * 0.65}" y="${y + size * 0.35}" class="imp"><tspan font-family="${SERIF}" font-weight="700" font-size="${size}" fill="${GOLD}">BÀN LỊCH SỬ</tspan>` +
+    `<tspan font-family="${SANS}" font-weight="600" font-size="${size * 0.72}" fill="#E9D9B5" dx="${size * 0.7}">@banlichsu</tspan></text>`;
+}
+function chip(x, y, s, size, nen, chu, vien, rot = 0) {
+  const w = rong(s, size) + size * 1.6, h = size * 2;
+  return G(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${nen}" stroke="${vien}" stroke-width="5"/><text x="0" y="${(size * 0.36).toFixed(1)}" font-family="${SANS}" font-weight="800" font-size="${size}" fill="${chu}" text-anchor="middle" class="imp">${s}</text>`, `translate(${x} ${y}) rotate(${rot})`);
+}
+function dauDo(x, y, s, size, rot) {   // con dấu giấy trắng viền xanh như trong video
+  const w = rong(s, size) + size * 0.9, h = size * 1.45;
+  return G(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="#F4F1E6" stroke="#2E3A58" stroke-width="7"/><rect x="${-w / 2 + 9}" y="${-h / 2 + 9}" width="${w - 18}" height="${h - 18}" rx="6" fill="none" stroke="#2E3A58" stroke-width="2.5"/><text x="0" y="${(size * 0.36).toFixed(1)}" font-family="${SANS}" font-weight="800" font-size="${size}" fill="#2E3A58" text-anchor="middle" class="imp">${s}</text>`, `translate(${x} ${y}) rotate(${rot})`);
+}
+const tia = (x, y0, w0, w1, a = 0.22) => `<path d="M${x - w0} ${y0}H${x + w0}L${x + w1} ${H}H${x - w1}Z" fill="#FFE6A8" opacity="${a}"/>`;
+const trenToi = (h = 700) => `<rect width="${W}" height="${h}" fill="url(#tren)"/>`;
+const TP = CANH_TRAN_PHU;
+
+const PA = {
+  1: () => {
+    let s = `<rect width="${W}" height="${H}" fill="url(#nenAm)"/>` + tia(CX, 0, 140, 420) + `<circle cx="${CX}" cy="1080" r="560" fill="url(#den)"/>`;
+    s += TP.theAnh(CX, 1100, 560, 700, -2, 'TRẦN PHÚ', 6);
+    s += dauDo(700, 770, '26 TUỔI', 72, 8);
+    s += `<rect width="${W}" height="${H}" fill="url(#toi)"/>` + trenToi(720);
+    s += nhanKenh(CX, 200);
+    s += chuLon(CX, 400, 'TỔNG BÍ THƯ ĐẦU TIÊN', vua('TỔNG BÍ THƯ ĐẦU TIÊN', 120, 880), CREAM);
+    s += chuLon(CX, 560, 'KHÔNG PHẢI BÁC HỒ?', vua('KHÔNG PHẢI BÁC HỒ?', 130, 880), 'url(#vang)');
+    return s;
+  },
+  2: () => {
+    let s = `<rect width="${W}" height="${H}" fill="url(#nenAm)"/>` + tia(CX, 0, 160, 460, 0.25) + `<circle cx="${CX}" cy="1250" r="620" fill="url(#den)"/>`;
+    s += G(NV_TRAN_PHU.ve({ tt: 'quyet', quay: 0, nhin: 0, t: 0.3, chop: false }), `translate(${CX} 1260) scale(2.55)`);
+    s += TP.theAnh(800, 860, 230, 290, 7, '', 6);
+    s += `<rect width="${W}" height="${H}" fill="url(#toi)"/>` + trenToi(760);
+    s += nhanKenh(CX, 200);
+    s += chip(CX, 290, 'TỔNG BÍ THƯ ĐẦU TIÊN', 32, '#7a1f16', CREAM, GOLD);
+    s += chuLon(CX, 520, '26 TUỔI', 170, 'url(#vang)');
+    s += chuLon(CX, 660, 'LÀM TỔNG BÍ THƯ', vua('LÀM TỔNG BÍ THƯ', 110, 880), CREAM);
+    return s;
+  },
+  3: () => {
+    let s = `<rect width="${W}" height="${H}" fill="#14161c"/>` + G(TP.xaLim(4, { vach: 8, tt: 'quyet', quay: 0, nhin: 0, cui: -0.15, nghieng: -3 }), 'translate(-80 330) scale(1.15)');
+    s += `<rect width="${W}" height="330" fill="#120A06"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#toi)"/>` + trenToi(820);
+    s += nhanKenh(CX, 200);
+    s += chuLon(CX, 400, '4 THÁNG RƯỠI TRONG TÙ', vua('4 THÁNG RƯỠI TRONG TÙ', 110, 880), CREAM);
+    s += chuLon(CX, 560, 'KHÔNG MỘT LỜI KHAI', vua('KHÔNG MỘT LỜI KHAI', 130, 880), 'url(#vang)');
+    return s;
+  },
+};
+function ve() {
+  let s = PA[V]();
+  if (q.get('safe')) s += `<rect x="${SAFE.l}" y="${SAFE.t}" width="${SAFE.r - SAFE.l}" height="${SAFE.b - SAFE.t}" fill="none" stroke="#00e5ff" stroke-width="4" stroke-dasharray="20 12"/><rect x="${SAFE.r}" y="0" width="${W - SAFE.r}" height="${H}" fill="#ff004040"/><rect x="0" y="${SAFE.b}" width="${W}" height="${H - SAFE.b}" fill="#ff004040"/>`;
+  document.getElementById('stage').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+  // soát: chữ quan trọng phải nằm trong vùng an toàn
+  const loi = [...document.querySelectorAll('.imp')].map(e => e.getBBox()).filter(b => b.x < SAFE.l || b.x + b.width > SAFE.r || b.y < SAFE.t || b.y + b.height > SAFE.b);
+  document.title = 'soat:' + loi.length + ' ' + loi.map(b => [b.x, b.y, b.width, b.height].map(Math.round).join(',')).join(' | ');
+}
+document.fonts.ready.then(() => Promise.all(['800 40px "Be Vietnam Pro"', '700 40px Lora'].map(f => document.fonts.load(f, 'ẮỐĐ')))).then(ve);
+</script>
+</body>
+</html>
