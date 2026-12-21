@@ -1,0 +1,16 @@
+Lời Nhân (giọng Giang, Eleven v4, s25/sim75). Dán cả hai đoạn thành MỘT đoạn liền (xuống dòng thì ElevenLabs chỉ đọc khối đầu), rồi cắt ở chữ "Hà Nội:" để chèn giọng Bác trong clip. Câu trích cuối do Nhân đọc lại, không phát lại clip (chủ kênh dặn 17/12/2026).
+
+=== ĐOẠN 1 (trước lời Bác) ===
+[storytelling] Leo lên đỉnh núi mất cả ngày. Rơi xuống, chỉ cần một giây. [storytelling] Năm 1954, sau chiến thắng Điện Biên Phủ, Hiệp định Giơ-ne-vơ buộc quân Pháp rút khỏi miền Bắc. Ngày 5 tháng 9 năm 1954, trước khi vào tiếp quản Thủ đô, Chủ tịch Hồ Chí Minh dặn bộ đội, công an và cán bộ:
+
+=== ĐOẠN 2 (sau lời Bác) ===
+[storytelling] Chín năm kháng chiến, họ ở rừng, ăn sắn, đi dép cao su. [curious] Về thành phố, cám dỗ đến từ những thứ rất nhỏ. Bác kể: phở ngon, đồng hồ, bút máy, xe đạp. [serious] Bác giải thích: bỏ thói quen tiết kiệm thì sẽ tham ăn ngon, tham mua đồ xa hoa. Lương không đủ, người ta sẽ lấy của công, hoặc nhận chiếc đồng hồ, cây bút của kẻ buôn lậu để làm ngơ. Bác gọi đó là "đạn bọc đường": nguy hiểm hơn bom đạn, vì nó hại mình mà mình không trông thấy.
+[curious] Vì sao cái tốt lại khó? [serious] Vì phải làm đi làm lại mỗi ngày, như từng bước chân lên dốc. Còn cái xấu chỉ cần một lần dễ dãi: một lần tham, một lần lười. Chín năm rèn luyện, một cú trượt là mất hết.
+[warmly] Ngày 10 tháng 10 năm 1954, họ về tiếp quản Thủ đô, mang theo lời dặn ấy.
+[curious] Còn bạn? Ngọn núi của bạn là gì? Dậy sớm, học đều, giữ lời hứa: leo từng bước, mất cả tháng. [serious] Thức khuya lướt điện thoại, quay cóp một lần: trượt chân, chỉ một giây.
+[warmly] Với mình, cái tốt như leo núi: chậm, nhưng mỗi bước là của mình. Cái xấu như con dốc trơn: chẳng cần cố, nó cũng kéo mình xuống. Như Bác đã dặn: [serious] Học cái xấu thì dễ, như ở trên đỉnh núi trượt chân một cái là nhào xuống vực sâu.
+
+=== LỜI CHÀO (dùng lại giong/loi-chao.mp3 của tập Vị khách) ===
+Mình là Nhân, cảm ơn bạn đã xem hết video. Hẹn gặp lại bạn trên Bàn Lịch Sử nhé!
+
+(17/12/2026: đoạn bối cảnh, câu phở và đoạn đạn bọc đường thu riêng sau, ghép bằng ghep_giong.py.)

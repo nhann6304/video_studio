@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#2A1E18;font-family:'Segoe UI',sans-serif}</style></head><body>
+<script src="../../../thu-vien-nhan-vat/characters.js"></script>
+<script src="nhan-vat.js"></script>
+<script>
+const W = 1800, H = 2500;
+let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+o += `<text x="60" y="80" fill="#F3E6CC" font-size="50" font-weight="700">Nhân vật tập Nguyễn Chí Thanh · cùng kiểu bản 2</text>`;
+o += `<text x="60" y="124" fill="#CDB89A" font-size="26">Vẽ theo ảnh tư liệu: Giáp và Bác năm 1945 (Wikimedia), Phạm Văn Đồng 1972, Tố Hữu (báo Hà Tĩnh), Westmoreland 1969 (Wikipedia)</text>`;
+const panel = (x, y, w, h, vb, inner, label, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#F3EAD6" stroke="#6B5240" stroke-width="3"/>` +
+  `<svg x="${x}" y="${y}" width="${w}" height="${h - 90}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${inner}</svg>` +
+  `<text x="${x + w / 2}" y="${y + h - 48}" text-anchor="middle" fill="#2A1E18" font-size="32" font-weight="700">${label}</text>` +
+  `<text x="${x + w / 2}" y="${y + h - 14}" text-anchor="middle" fill="#6B5240" font-size="22">${sub || ''}</text>`;
+const busts = [
+  [{ ai: 'bac', expr: 'mim' }, 'Bác Hồ', 'tóc, râu bạc, áo ka-ki'],
+  [{ ai: 'giap', expr: 'cuoi' }, 'Võ Nguyên Giáp', '1945, com-lê trắng'],
+  [{ ai: 'dong', expr: 'nghiem' }, 'Phạm Văn Đồng', 'mặt dài, tóc muối tiêu'],
+  [{ ai: 'to_huu', expr: 'mim' }, 'Tố Hữu', 'tóc bồng, khăn quàng'],
+  [{ ai: 'west', expr: 'nghiem' }, 'Westmoreland', 'tư lệnh quân Mỹ, 4 sao']];
+busts.forEach(([c, l, sub], i) => { o += panel(60 + i * 340, 160, 320, 470, '-1.6 -5.25 3.2 3.75', NV.ve(c), l, sub); });
+const full = [
+  [{ ai: 'bac', expr: 'mim', pose: 'sau_lung' }, 'Bác (giàn nho, 1967)'],
+  [{ ai: 'giap', expr: 'cuoi', pose: 'chi', look: [0.6, 0] }, 'Ông Giáp chỉ tay'],
+  [{ ai: 'dong', expr: 'xuc_dong' }, 'Ông Đồng xúc động'],
+  [{ ai: 'to_huu', expr: 'nghiem', pose: 'so' }, 'Tố Hữu cầm sổ thơ'],
+  [{ ai: 'west', expr: 'nghiem', pose: 'sau_lung' }, 'Westmoreland']];
+full.forEach(([c, l], i) => { o += panel(60 + i * 340, 670, 320, 640, '-1.75 -5.3 3.5 5.5', NV.ve(c), l); });
+const thanh = [
+  [{ ai: 'nct', ao: 'ao_nau', expr: 'cuoi', gay: 1 }, 'Áo nâu, lội ruộng', 'câu 1, 5, 6'],
+  [{ ai: 'nct', ao: 'bo_doi_1951', expr: 'cuoi', gay: 1 }, '1951, cõng lính', 'câu 8–11'],
+  [{ ai: 'nct', ao: 'thuong_gia', expr: 'mim', pose: 'va_li' }, '1964, thương gia', 'câu 3'],
+  [{ ai: 'nct', ao: 'mien_nam', expr: 'nghiem', pose: 'so' }, 'Miền Nam', 'câu 12'],
+  [{ ai: 'nct', ao: 'dai_tuong', expr: 'mim' }, 'Đại tướng', 'câu 5, 13–15']];
+o += `<text x="60" y="1370" fill="#F3E6CC" font-size="36" font-weight="700">Ông Thanh (bản 2) theo từng đoạn</text>`;
+thanh.forEach(([c, l, sub], i) => { o += panel(60 + i * 340, 1400, 320, 600, '-1.75 -5.3 3.5 5.5', NV.ve(c), l, sub); });
+o += panel(60, 2040, 1680, 420, '-8.4 -5.4 16.8 5.7',
+  `<g transform="translate(-6.9 0) scale(0.96)">${BLS.host({ pose: 'wave', expr: 'happy' })}</g>` +
+  [['bac', 'mim'], ['nct', 'cuoi'], ['giap', 'cuoi'], ['dong', 'mim'], ['to_huu', 'mim'], ['west', 'nghiem']].map(([ai, e], i) => `<g transform="translate(${-4.3 + i * 2.35} 0)">${NV.ve({ ai, expr: e })}</g>`).join(''),
+  'Đứng cạnh Nhân (đúng tỉ lệ)', 'Nhân · Bác · ông Thanh · ông Giáp · ông Đồng · ông Tố Hữu · Westmoreland');
+document.body.innerHTML = o + '</svg>';
+</script></body></html>

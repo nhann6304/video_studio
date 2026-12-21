@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Short · Mẹ Trần Thị Quang Mẫn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:500">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script>
+/*
+ * Short "Người mẹ cắt tóc đi đánh giặc" (mẹ Trần Thị Quang Mẫn) – kịch bản nháp 1 (16/12/2026).
+ * seek(t) vẽ khung tại giây t. ?t=12.3 để xem 1 khung; ?play=1 để chạy thử.
+ * Mốc CAP là ƯỚC TÍNH; có giọng thật thì render.py --giong dãn theo tệp đó.
+ * Nâng cấp so với các tập trước: bảng màu theo giai đoạn, tia nắng có bụi, mưa nhiều lớp, đom đóm, khói, sương,
+ * cảnh nhiều lớp trôi lệch tốc độ, chuyển cảnh khớp hình, nhân vật phụ mỗi người một kiểu.
+ */
+const W = 1080, H = 1920;
+let DUR = 81.0;
+let WARP = null;
+const warp = t => { if (!WARP || t < WARP[0][0]) return t; for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1) return b0 + (b1 - b0) * (t - a0) / (a1 - a0); } const [a, b] = WARP[WARP.length - 1]; return b + (t - a); };
+const INK = '#1E130D';
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_SERIF = "'Lora',Georgia,serif";
+const DAY = '7';   // số ngày trong chuỗi 100 nhân vật: chủ kênh điền
+
+// ---------- tiện ích ----------
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const f1 = v => (+v).toFixed(1), f3 = v => (+v).toFixed(3);
+const popS = (t, at, d = 0.35) => { const k = pr(t, at, at + d); if (k <= 0) return 0; return k < 0.7 ? lerp(0.6, 1.08, k / 0.7) : lerp(1.08, 1, (k - 0.7) / 0.3); };
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''} ${o.ex || ''}>${s}</text>`;
+const G = (inner, tr = '', ex = '') => `<g ${tr ? `transform="${tr}"` : ''} ${ex}>${inner}</g>`;
+const R = (x, y, w, h, rx, fill, sw = 6, st = INK, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const C = (x, y, r, fill, sw = 6, st = INK, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const E = (x, y, rx, ry, fill, sw = 0, st = INK, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const P = (d, fill, sw = 6, st = INK, ex = '') => `<path d="${d}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+const op = (inner, a) => a <= 0 ? '' : a >= 1 ? inner : G(inner, '', `opacity="${f3(a)}"`);
+const zoomAt = (inner, cx, cy, z, sx = 540, sy = 960) => G(inner, `translate(${sx} ${sy}) scale(${f3(z)}) translate(${f1(-cx)} ${f1(-cy)})`);
+const smooth = (a, b, t) => eio(pr(t, a, b));
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- màu, nền ----------
+const defs = `<defs>
+  <linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140C08" stop-opacity="0"/><stop offset="1" stop-color="#140C08" stop-opacity="0.9"/></linearGradient>
+  <radialGradient id="vign" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <radialGradient id="lampGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.8"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="warmGlow"><stop offset="0" stop-color="#FFE2A0" stop-opacity="0.65"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="coolGlow"><stop offset="0" stop-color="#CFE0F2" stop-opacity="0.5"/><stop offset="1" stop-color="#CFE0F2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ffGlow"><stop offset="0" stop-color="#F4F7B0" stop-opacity="0.95"/><stop offset="1" stop-color="#F4F7B0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8" stop-opacity="0.55"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></linearGradient>
+  <linearGradient id="rayCool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDEAF6" stop-opacity="0.45"/><stop offset="1" stop-color="#DDEAF6" stop-opacity="0"/></linearGradient>
+  <linearGradient id="barnWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3222"/><stop offset="1" stop-color="#2E1E14"/></linearGradient>
+  <linearGradient id="duskMT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C3A6A"/><stop offset="0.45" stop-color="#9C7A9A"/><stop offset="0.75" stop-color="#E8A878"/><stop offset="1" stop-color="#F6D29A"/></linearGradient>
+  <linearGradient id="nightBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1630"/><stop offset="1" stop-color="#28385A"/></linearGradient>
+  <linearGradient id="dawnGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8C8D8"/><stop offset="0.6" stop-color="#E8E2C0"/><stop offset="1" stop-color="#F4E2B0"/></linearGradient>
+  <linearGradient id="noon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB0D6"/><stop offset="1" stop-color="#E4F0EE"/></linearGradient>
+  <linearGradient id="rainSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5866"/><stop offset="1" stop-color="#7A8A94"/></linearGradient>
+  <linearGradient id="hutIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E3024"/><stop offset="1" stop-color="#2A2018"/></linearGradient>
+  <linearGradient id="cellWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36404E"/><stop offset="1" stop-color="#1C222C"/></linearGradient>
+  <linearGradient id="mistBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F4F2" stop-opacity="0"/><stop offset="0.5" stop-color="#F2F4F2" stop-opacity="0.5"/><stop offset="1" stop-color="#F2F4F2" stop-opacity="0"/></linearGradient>
+  <linearGradient id="morning" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8D6DC"/><stop offset="1" stop-color="#EEE8D8"/></linearGradient>
+  <linearGradient id="smoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E6660"/><stop offset="1" stop-color="#9AA096"/></linearGradient>
+  <linearGradient id="roomWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8A57E"/><stop offset="1" stop-color="#9A7A58"/></linearGradient>
+  <linearGradient id="sunsetEnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E6E96"/><stop offset="0.6" stop-color="#E4B080"/><stop offset="1" stop-color="#F4D6A0"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C89A78"/><stop offset="1" stop-color="#5E5A6E"/></linearGradient>
+  <linearGradient id="paddy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8DB25E"/><stop offset="1" stop-color="#5E8A3E"/></linearGradient>
+  <filter id="silDark" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#08080C" flood-opacity="0.95"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur18" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>`;
+
+// ---------- phụ đề ----------
+const CAP = [
+  [0.30, 5.01, 'Năm mười bảy tuổi, một cô gái miền Tây tự tay cắt đi mái tóc dài.'],
+  [5.26, 8.79, 'Cô bỏ chữ “Thị” trong tên, tập đi đứng như con trai.'],
+  [9.04, 10.51, 'Chỉ để được cầm súng.'],
+  [11.16, 14.39, 'Bà là Trần Thị Quang Mẫn, quê Giồng Riềng, Kiên Giang.'],
+  [14.64, 19.05, 'Lần đầu trốn đi bộ đội, bà bị cha bắt về, nhốt trong kho lúa.'],
+  [19.30, 24.01, 'Đầu năm 1946, chính mẹ bà lén mở cửa sau.'],
+  [24.26, 26.02, 'Bà mẹ chỉ dặn một câu:'],
+  [26.27, 28.04, '“Làm sao cho xứng thì làm.”'],
+  [28.89, 31.83, '“Anh” Mẫn đánh giỏi tới mức lên đại đội trưởng.'],
+  [32.08, 36.20, 'Không ai biết đó là con gái, cho tới khi báo đăng bài khen.'],
+  [36.45, 38.51, 'Bà nên duyên với anh Mười Bé.'],
+  [38.76, 42.29, 'Ngày cưới, cô dâu và chú rể đều mặc đồ bộ đội.'],
+  [42.94, 48.82, 'Năm 1952, đúng những ngày bà sinh con trai, anh Mười Bé hy sinh.'],
+  [49.07, 53.77, 'Năm 1958, bà một mình tìm đến tên tỉnh trưởng'],
+  [54.02, 56.08, 'mà bà nói đã gi*t chồng mình.'],
+  [56.33, 60.16, 'Bà bị bắt, qua tám nhà tù, rồi bị đày ra Côn Đảo.'],
+  [60.71, 65.12, 'Trong tù, bà bị tra khảo nhiều lần, nhưng nhất quyết không khai một lời.'],
+  [65.37, 68.60, 'Mười lần bị nhốt biệt giam, bà vẫn không cúi đầu.'],
+  [69.35, 72.35, 'Có lần, con trai bà vào tù thăm mẹ.'],
+  [72.60, 75.60, 'Bà nhìn mãi... mà không nhận ra con mình.'],
+  [75.85, 78.52, 'Bà tưởng đó là con của em gái.'],
+  [79.47, 83.00, 'Cuối năm 1966, bà ra tù.'],
+  [83.25, 86.19, 'Năm sau, đứa con trai duy nhất ấy hy sinh,'],
+  [86.44, 88.20, 'khi vừa tròn mười lăm tuổi.'],
+  [89.15, 92.68, 'Cũng năm ấy, bà được phong Anh hùng Lực lượng vũ trang,'],
+  [92.93, 94.99, 'được ra Hà Nội gặp Bác Hồ.'],
+  [95.64, 98.29, 'Những năm cuối chiến tranh, giữa một trận bom,'],
+  [98.54, 100.60, 'bà gặp một người mẹ vừa mất.'],
+  [100.85, 102.91, 'Đứa bé trong bụng vẫn còn sống.'],
+  [103.16, 104.63, 'Bà đã cứu được bé.'],
+  [105.48, 108.71, 'Bà đặt tên bé là Ngọc Hân, nuôi như con ruột.'],
+  [108.96, 113.08, 'Về già, bà bán cả nhà ở quê, lên thành phố lo cho con.'],
+  [113.73, 116.06, 'Mất chồng, mất đứa con duy nhất,'],
+  [116.31, 119.98, 'mẹ vẫn dành cả phần đời còn lại để làm mẹ.'],
+  [120.83, 125.16, 'Năm 2021, mẹ Mẫn ra đi.'],
+  [125.41, 130.08, 'Cô gái cắt tóc năm ấy đã sống trọn một đời cho đất nước.'],
+  [131.13, 134.07, 'Còn bạn? Mẹ Mẫn để lại cho mình ba điều.'],
+  [134.62, 137.86, 'Một: muốn làm điều đúng, có khi phải dám khác người.'],
+  [138.41, 141.35, 'Hai: mất mát không làm trái tim mình chai cứng.'],
+  [141.60, 145.42, 'Mất cả chồng lẫn con, mẹ vẫn cứu một đứa trẻ không quen.'],
+  [145.97, 148.33, 'Ba: làm việc gì, cũng làm cho xứng.'],
+  [148.58, 151.22, 'Như lời bà mẹ năm ấy dặn con gái:'],
+  [151.47, 153.47, 'Làm sao cho xứng thì làm.']
+];
+const cs = i => CAP[i][0], ce = i => CAP[i][1];
+const at = (i, f) => lerp(cs(i), ce(i), f);
+const atR = (i, j, f) => lerp(cs(i), ce(j), f);
+DUR = ce(CAP.length - 1) + 1.2;
+const QUOTE = [7, 42];
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size, font = F_SANS, italic = false, weight = 800) => { cvs.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; return cvs.measureText(s).width; };
+const subLine = (text, y0 = 1330, quote = false) => {
+  const size = quote ? 66 : 62, maxW = 900, font = quote ? F_SERIF : F_SANS;
+  cvs.font = `${quote ? 'italic 600' : '800'} ${size}px ${font}`;
+  const lines = [[]]; let w = 0;
+  text.split(' ').forEach(x => { const ww = cvs.measureText(x + ' ').width; if (w + ww > maxW && lines[lines.length - 1].length) { lines.push([]); w = 0; } lines[lines.length - 1].push(x); w += ww; });
+  const top = y0 - (lines.length - 1) * 43;
+  return lines.map((li, j) => quote
+    ? T(540, top + j * 86, li.join(' '), size, '#F6E7C1', { font: F_SERIF, italic: true, w: 600, stroke: '#120B08', sw: 12 })
+    : T(540, top + j * 86, li.join(' '), size, '#FFD54A', { stroke: '#120B08', sw: 12 })).join('');
+};
+const caption = t => { const i = CAP.findIndex(x => t >= x[0] && t < x[1] + 0.15); return i >= 0 ? subLine(CAP[i][2], 1330, QUOTE.includes(i)) : ''; };
+const subsAt = (list, t, y0) => { const c = list.find(x => t >= x[0] && t < x[1]); return c ? subLine(c[2], y0) : ''; };
+const chip = (text, k, x = 540, y = 150) => { if (k <= 0) return ''; const w = mw(text, 40) + 70;
+  return G(R(-w / 2, -46, w, 92, 46, '#1B0F0B', 4, '#C9A45C', 'opacity="0.9"') + T(0, 14, text, 40, '#F2E3BF'), `translate(${x} ${y}) scale(${f3(k)})`); };
+
+// ---------- nhân vật ----------
+let NOW = 0;
+const mt = (v, x, y, h, o = {}) => BLS.place(BLS.mien_tay(Object.assign({ variant: v, t: NOW }, o)), { x, y, h, flip: !!o.flip });
+const host = (x, y, h, pose, expr, o = {}) => BLS.place(BLS.host(Object.assign({ pose, expr }, o)), { x, y, h, flip: !!o.flip });
+// chân dung tròn / vuông: nhân vật đặt sao cho đầu nằm giữa khung
+const bust = (svg, cx, cy, r, shape = 'circle', bg = '#E9DCC0', id = 'b') => {
+  const s = r * 0.82, y0 = cy + 0.12 * r + 3.45 * s;
+  const clip = shape === 'circle' ? `<circle cx="${cx}" cy="${cy}" r="${r}"/>` : `<rect x="${cx - r * 0.8}" y="${cy - r}" width="${r * 1.6}" height="${r * 2}"/>`;
+  const frame = shape === 'circle' ? C(cx, cy, r, 'none', 8) : R(cx - r * 0.8, cy - r, r * 1.6, r * 2, 0, 'none', 8);
+  return `<clipPath id="${id}">${clip}</clipPath><g clip-path="url(#${id})">${shape === 'circle' ? C(cx, cy, r, bg, 0) : R(cx - r * 0.8, cy - r, r * 1.6, r * 2, 0, bg, 0)}${BLS.place(svg, { x: cx, y: y0, h: 5.2 * s })}</g>` + frame;
+};
+
+// ---------- hiệu ứng ánh sáng, hạt ----------
+const dustIn = (t, n, x0, x1, y0, y1, seed = 1, col = '#FFF0C0') => { let s = ''; for (let i = 0; i < n; i++) { const a = rnd(i + seed * 50), b = rnd(i * 3 + seed * 70);
+  const x = x0 + a * (x1 - x0) + Math.sin(t * 0.6 + i) * 18, y = y0 + ((b * (y1 - y0) - t * (8 + (i % 4) * 5)) % (y1 - y0) + (y1 - y0)) % (y1 - y0);
+  s += C(f1(x), f1(y), 2 + (i % 3) * 1.4, col, 0, '', `opacity="${f3(0.25 + 0.35 * Math.abs(Math.sin(t * 1.3 + i)))}"`); } return s; };
+const rays = (pts, t, fill = 'url(#ray)', fl = 1) => pts.map(([x, y, w, len, ang], i) => G(`<polygon points="${-w / 2},0 ${w / 2},0 ${w * 1.8},${len} ${-w * 1.8},${len}" fill="${fill}" opacity="${f3((0.55 + 0.25 * Math.sin(t * 0.9 + i * 1.7)) * fl)}"/>`, `translate(${x} ${y}) rotate(${ang})`)).join('');
+const rain = (t, n = 90, seed = 3, col = '#C8D6E2', slant = -0.18, speed = 1500, a = 0.55) => { let s = ''; for (let i = 0; i < n; i++) { const x0 = rnd(i + seed * 9) * 1300 - 100, L = 40 + rnd(i * 7) * 50, sp = speed * (0.8 + rnd(i * 5) * 0.5);
+  const y = ((rnd(i * 11 + seed) * 2100 + t * sp) % 2100) - 100, x = x0 + y * slant; s += P(`M${f1(x)},${f1(y)} l${f1(L * slant)},${f1(L)}`, 'none', 2.4, col, `opacity="${f3(a * (0.5 + rnd(i) * 0.5))}"`); } return s; };
+const fireflies = (t, n, x0, x1, y0, y1, seed = 2) => { let s = ''; for (let i = 0; i < n; i++) { const x = x0 + rnd(i + seed) * (x1 - x0) + Math.sin(t * 0.7 + i * 2) * 30, y = y0 + rnd(i * 5 + seed) * (y1 - y0) + Math.cos(t * 0.5 + i) * 24;
+  const a = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 + i * 1.9)); s += C(f1(x), f1(y), 22, 'url(#ffGlow)', 0, '', `opacity="${f3(a)}"`) + C(f1(x), f1(y), 3.5, '#FAFDD0', 0, '', `opacity="${f3(a)}"`); } return s; };
+const petals = (t, n, seed = 4, cols = ['#F6EFD8', '#F2D36A', '#FFFFFF']) => { let s = ''; for (let i = 0; i < n; i++) { const x = rnd(i + seed) * 1080 + Math.sin(t * 1.2 + i) * 40, y = ((rnd(i * 3 + seed) * 2000 + t * (120 + rnd(i) * 80)) % 2000) - 60;
+  s += E(f1(x), f1(y), 9, 5, cols[i % cols.length], 0, '', `transform="rotate(${f1(t * 90 + i * 40)} ${f1(x)} ${f1(y)})" opacity="0.9"`); } return s; };
+const mist = (y, t, h = 260, a = 1, sp = 14) => op(R(-200 + Math.sin(t * 0.2) * 60, y - h / 2, 1480, h, 0, 'url(#mistBand)', 0), a);
+const smokeBlobs = (t, n, y0, col = '#6E746E', a = 0.55, seed = 6) => { let s = ''; for (let i = 0; i < n; i++) { const x = ((rnd(i + seed) * 1400 + t * (12 + i % 4 * 6)) % 1500) - 200, y = y0 + rnd(i * 4 + seed) * 500 - Math.sin(t * 0.3 + i) * 30;
+  s += C(f1(x), f1(y), 120 + rnd(i * 9) * 140, col, 0, '', `opacity="${f3(a * (0.5 + rnd(i * 2) * 0.5))}" filter="url(#blur18)"`); } return s; };
+const embers = (t, n, seed = 8) => { let s = ''; for (let i = 0; i < n; i++) { const x = rnd(i + seed) * 1080 + Math.sin(t + i) * 30, y = 1500 - ((rnd(i * 3 + seed) * 1500 + t * (60 + rnd(i) * 60)) % 1500);
+  s += C(f1(x), f1(y), 2.5 + rnd(i) * 2, '#F4E0A0', 0, '', `opacity="${f3(0.3 + 0.5 * rnd(i * 7))}"`); } return s; };
+const flash = a => a <= 0 ? '' : R(0, 0, W, H, 0, '#FFFDF4', 0, '', `opacity="${f3(a)}"`);
+const dark = a => a <= 0 ? '' : R(0, 0, W, H, 0, '#000', 0, '', `opacity="${f3(a)}"`);
+
+// ---------- cảnh vật miền Tây ----------
+const coconut = (x, y, h, t, col = '#2E3A2A', lean = 40, ph = 0, frond = null) => {
+  const tx = x + lean, ty = y - h, sw = Math.sin(t * 0.9 + ph) * 4;
+  let s = P(`M${x - 14},${y} Q${x + lean * 0.2},${y - h * 0.5} ${tx - 7},${ty} L${tx + 7},${ty} Q${x + lean * 0.2 + 18},${y - h * 0.5} ${x + 14},${y} Z`, col, 0);
+  const fc = frond || col;
+  [-160, -125, -95, -60, -25, 10, 40].forEach((a0, i) => { const a = (a0 + sw + (i % 2 ? 3 : -3) * Math.sin(t * 1.3 + i + ph)) * Math.PI / 180, L = h * 0.42;
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.7 + L * 0.28, mx = tx + Math.cos(a) * L * 0.5, my = ty + Math.sin(a) * L * 0.35 - 18;
+    s += P(`M${f1(tx)},${f1(ty)} Q${f1(mx)},${f1(my - 16)} ${f1(ex)},${f1(ey)} Q${f1(mx)},${f1(my + 14)} ${f1(tx)},${f1(ty)} Z`, fc, 0); });
+  return s + C(tx, ty + 8, 12, col, 0);
+};
+const xuong = (x, y, s, col = '#4A3626') => G(P('M-150,0 Q0,40 150,0 L130,-18 Q0,10 -130,-18 Z', col, 5, '#1E140C') + P('M-120,-12 Q0,14 120,-12', 'none', 4, '#7A5A3E'), `translate(${x} ${y}) scale(${s})`);
+const waterLines = (y0, y1, t, col = '#F6D6A6', a = 0.5, seed = 1) => { let s = ''; for (let i = 0; i < 18; i++) { const y = y0 + rnd(i + seed) * (y1 - y0), x = ((rnd(i * 3 + seed) * 1200 + t * 20 * (i % 2 ? 1 : -1)) % 1300) - 110, w = 40 + rnd(i * 5) * 120;
+  s += P(`M${f1(x)},${f1(y)} l${f1(w)},0`, 'none', 4, col, `opacity="${f3(a * (0.4 + rnd(i * 2) * 0.6))}"`); } return s; };
+const hutShape = (x, y, s, wall = '#7A5E3E', roof = '#A88A5A', door = '#2A1E14') => G(
+  P('M-260,-170 L0,-330 L260,-170 Z', roof, 6) + [-180, -100, -20, 60, 140].map(xx => P(`M${xx},${-170 - (xx + 180) * 0.0} l40,-60`, 'none', 3, '#8A6E44')).join('') +
+  R(-210, -170, 420, 170, 0, wall, 6) + R(-50, -130, 100, 130, 0, door, 5) + R(110, -130, 70, 60, 0, '#3A2A1C', 4), `translate(${x} ${y}) scale(${s})`);
+const riceTufts = (y0, y1, t, col = '#4E7A32', n = 60, seed = 3) => { let s = ''; for (let i = 0; i < n; i++) { const y = y0 + rnd(i + seed) ** 1.6 * (y1 - y0), sc = 0.5 + (y - y0) / (y1 - y0), x = rnd(i * 7 + seed) * 1100 - 10, sw = Math.sin(t * 1.4 + i) * 4 * sc;
+  s += P(`M${f1(x)},${f1(y)} q${f1(-6 * sc + sw)},${f1(-22 * sc)} ${f1(-14 * sc + sw * 2)},${f1(-38 * sc)} M${f1(x)},${f1(y)} q${f1(2 + sw)},${f1(-24 * sc)} ${f1(4 + sw * 2)},${f1(-44 * sc)} M${f1(x)},${f1(y)} q${f1(8 * sc + sw)},${f1(-20 * sc)} ${f1(16 * sc + sw * 2)},${f1(-34 * sc)}`, 'none', 3.2 * sc, col); } return s; };
+
+// ======================================================================
+// 0 · MÓC CÂU: kho lúa, mái tóc (CAP 0–2)
+// ======================================================================
+const barn = (t, glow = 1) => {
+  let s = R(0, 0, W, H, 0, 'url(#barnWall)', 0);
+  for (let i = 0; i < 9; i++) { const x = i * 124; s += R(x, 0, 120, 1500, 0, i % 2 ? '#47301F' : '#4E3524', 0) + P(`M${x + 120},0 L${x + 120},1500`, 'none', 4, '#24160E'); }
+  // khe ván: tia nắng xiên
+  s += [[232, 0], [480, 0], [728, 0]].map(([x]) => R(x + 116, 0, 8, 1500, 0, '#FFE7A8', 0, '', `opacity="${f3(0.5 * glow)}"`)).join('');
+  s += rays([[352, 0, 26, 1700, 18], [600, 0, 30, 1700, 18], [850, 0, 22, 1700, 18]], t, 'url(#ray)', glow);
+  // đống thóc + bao lúa
+  s += R(0, 1420, W, 500, 0, '#3A281A', 0) + P('M-40,1560 Q200,1300 520,1380 Q800,1290 1120,1520 L1120,1920 L-40,1920 Z', '#C99A4A', 0) + P('M60,1520 Q300,1380 520,1420 Q760,1360 1000,1500', 'none', 6, '#E3B866', 'opacity="0.6"');
+  s += dustIn(t, 46, 120, 1000, 100, 1500, 3);
+  return s;
+};
+const hairLocks = (k, t) => { if (k <= 0 || k >= 1.6) return ''; let s = ''; for (let i = 0; i < 6; i++) { const y = 700 + k * (650 + i * 40), x = 420 + i * 40 + Math.sin(k * 6 + i) * 30;
+  s += P(`M${f1(x)},${f1(y)} q${f1(20 + i * 3)},40 ${f1(-6)},90 q-20,40 10,80`, 'none', 9, '#231914', `opacity="${f3(1 - pr(k, 1.2, 1.6))}"`); } return s; };
+const nameStrike = (t, k, kThi) => { if (k <= 0) return ''; const a = 1 - kThi;
+  const w1 = mw('Trần ', 64, F_SERIF, false, 700), w2 = mw('Thị ', 64, F_SERIF, false, 700), w3 = mw('Quang Mẫn', 64, F_SERIF, false, 700);
+  const tot = w1 + w2 * a + w3, x0 = 540 - tot / 2;
+  return G(R(-380, -70, 760, 120, 26, '#FBF1DC', 6, '#3A2A1C', 'opacity="0.94"') +
+    T(x0 - 540, 12, 'Trần', 64, INK, { font: F_SERIF, a: 'start' }) + G(T(x0 - 540 + w1, 12, 'Thị', 64, '#8A3A2A', { font: F_SERIF, a: 'start' }), `translate(0 ${f1(-120 * kThi)}) rotate(${f1(-14 * kThi)})`, `opacity="${f3(a)}"`) +
+    T(x0 - 540 + w1 + w2 * a, 12, 'Quang Mẫn', 64, INK, { font: F_SERIF, a: 'start' }), `translate(540 360) scale(${f3(k)})`);
+};
+const sHook = t => {
+  const cut = at(0, 0.62), sw = at(1, 0.05);
+  if (t < sw) {
+    const z = lerp(1.18, 1.0, smooth(0, cs(1), t));
+    const cutK = pr(t, cut, cut + 0.12);
+    let s = barn(t);
+    const short = t >= cut + 0.06;
+    s += mt('man_17', 540, 1560, 1180, { pose: t < cut + 0.6 ? 'cut' : 'stand', expr: short ? 'teary' : 'determined', hair: short ? 'boy' : 'long', wind: short ? 0 : 0.25, scissors: true });
+    s += hairLocks(pr(t, cut, cut + 1.8) * 1.6, t) + flash(0.35 * (1 - pr(t, cut, cut + 0.25)) * (t > cut ? 1 : 0));
+    return zoomAt(s, 540, 1000, z, 540, 1000);
+  }
+  // khớp hình: quay lại đã thành "anh" Mẫn, khăn rằn; chữ "Thị" bay mất; câu 2: cầm súng
+  const gun = t > cs(2) - 0.1;
+  let s = barn(t, 0.7) + R(0, 0, W, H, 0, '#3A2A50', 0, '', 'opacity="0.18"');
+  const z = gun ? lerp(1.0, 1.25, smooth(cs(2), ce(2) + 0.3, t)) : 1.0;
+  s += zoomAt(mt('man_linh', 540, 1560, 1180, { pose: 'stand', expr: gun ? 'determined' : 'serious', gun, nonTaiBeo: gun }), 540, 900, z, 540, 900 + (z - 1) * 300);
+  s += flash(0.5 * (1 - pr(t, sw, sw + 0.3)));
+  s += nameStrike(t, popS(t, at(1, 0.08), 0.4) * (1 - pr(t, ce(1), ce(1) + 0.2)), smooth(at(1, 0.25), at(1, 0.6), t));
+  return s;
+};
+
+// ======================================================================
+// 1 · BÀ LÀ AI: bờ kênh lúc chiều (CAP 3), kho lúa đêm (CAP 4)
+// ======================================================================
+const canal = (t, px = 0) => {
+  let s = R(0, 0, W, H, 0, 'url(#duskMT)', 0) + C(760, 720, 260, 'url(#warmGlow)', 0) + C(760, 720, 74, '#FFE6B0', 0, '', 'opacity="0.95"');
+  s += G(P('M-100,960 Q200,900 520,930 Q820,900 1200,950 L1200,1010 L-100,1010 Z', '#6A5A7A', 0) + coconut(80, 990, 380, t, '#4A4060', 30, 1) + coconut(940, 990, 420, t, '#4A4060', -40, 2), `translate(${f1(-px * 0.3)} 0)`);
+  s += R(0, 990, W, 930, 0, 'url(#water)', 0) + E(760, 1080, 60, 150, '#FFE6B0', 0, '', 'opacity="0.35"') + waterLines(1010, 1600, t, '#FFE0B0', 0.55);
+  s += G(coconut(-40, 1180, 760, t, '#22202E', 70, 3) + coconut(1150, 1200, 820, t, '#22202E', -90, 4) + P('M-60,1180 Q300,1120 540,1160 Q800,1120 1140,1190 L1140,1300 L-60,1300 Z', '#2A2634', 0), `translate(${f1(-px)} 0)`);
+  s += xuong(lerp(980, 700, pr(t, 0, 120) * 6 % 1), 1110, 0.6, '#2A2230');
+  s += fireflies(t, 12, 60, 1020, 900, 1250, 5);
+  return s;
+};
+const portraitCard = (x, y, k, svg, name, years, id) => k <= 0 ? '' : G(R(-210, -280, 420, 560, 18, '#F3E7CC', 7, '#3A2A1C') + R(-192, -262, 384, 524, 12, 'none', 3, '#8A6A44') +
+  bust(svg, 0, -100, 140, 'circle', '#E3D2AE', id) + T(0, 120, name, 44, INK, { font: F_SERIF }) + T(0, 182, years, 38, '#5A4632', { font: F_SERIF }), `translate(${x} ${y}) scale(${f3(k)})`);
+const sIntro = t => {
+  if (t < cs(4) - 0.1) {
+    let s = canal(t, (t - cs(3)) * 6);
+    s += portraitCard(300, 520, popS(t, cs(3) + 0.1, 0.45) * 0.9, BLS.mien_tay({ variant: 'man_17', expr: 'smile' }), 'Trần Thị Quang Mẫn', '1926 – 2021', 'pc1');
+    s += host(820, 1240, 620, 'point_left', 'happy');
+    s += chip('GIỒNG RIỀNG · KIÊN GIANG', popS(t, at(3, 0.55), 0.4), 540, 150);
+    return s;
+  }
+  // đêm, kho lúa khóa cửa: cha đứng ngoài, cô gái bên trong qua khe ván
+  let s = barn(t, 0.25) + R(0, 0, W, H, 0, '#14183A', 0, '', 'opacity="0.55"');
+  s += rays([[600, 0, 18, 1600, 10]], t, 'url(#rayCool)');
+  s += mt('man_17', 360, 1500, 900, { expr: 'sad', hair: 'long' });
+  s += [0, 1, 2, 3, 4, 5, 6].map(i => R(600 + i * 70, 300, 46, 1300, 4, '#3A2618', 5, '#1A0F08')).join('');
+  s += BLS.place(BLS.nho_si({ variant: 'cha_man', expr: 'stern', pose: 'command' }), { x: 830, y: 1560, h: 920, flip: true });
+  s += C(860, 1000, 380, 'url(#lampGlow)', 0, '', 'opacity="0.35"');
+  return s;
+};
+
+// ======================================================================
+// 2 · CÁNH CỬA SAU (CAP 5–7): đêm, mẹ cầm đèn dầu mở cửa
+// ======================================================================
+const backDoor = (t, open) => {
+  let s = R(0, 0, W, H, 0, 'url(#nightBlue)', 0);
+  for (let i = 0; i < 30; i++) s += C(f1(rnd(i) * 1080), f1(rnd(i * 3) * 620), 2.2, '#F4F0D8', 0, '', `opacity="${f3(0.3 + 0.6 * Math.abs(Math.sin(t + i)))}"`);
+  s += C(860, 260, 54, '#F4ECD0', 0, '', 'opacity="0.9"') + C(860, 260, 160, 'url(#coolGlow)', 0);
+  s += R(0, 520, W, 1000, 0, '#3A3446', 0) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => P(`M${i * 140},520 L${i * 140},1520`, 'none', 4, '#2A2434')).join('');
+  s += P('M-60,560 L540,380 L1140,560 Z', '#2E2A36', 6, '#18141E');
+  // khung cửa: trong nhà ánh đèn ấm
+  s += R(380, 760, 320, 700, 0, '#5A3A22', 0) + R(380, 760, 320, 700, 0, 'url(#lampGlow)', 0, '', 'opacity="0.0"');
+  s += C(540, 1100, 340, 'url(#lampGlow)', 0, '', `opacity="${f3(0.6 * open)}"`);
+  const dw = 320 * (1 - open * 0.82);
+  s += P(`M380,760 L${f1(380 + dw)},${f1(760 + open * 30)} L${f1(380 + dw)},${f1(1460 - open * 30)} L380,1460 Z`, '#4A3424', 6, '#1E140C');
+  s += R(366, 746, 348, 728, 0, 'none', 14, '#2A1C12');
+  s += R(0, 1460, W, 460, 0, '#26222E', 0);
+  return s;
+};
+const sDoor = t => {
+  if (t < cs(7) - 0.1) {
+    const open = smooth(at(5, 0.35), at(5, 0.85), t);
+    let s = backDoor(t, open);
+    s += mt('me_ba', 560, 1480, 700, { pose: 'lamp', expr: t < cs(6) ? 'sad' : 'teary' });
+    s += C(f1(560 + 0.25 * 700 / 5.2 * 1.32 * 5.2 / 5.2 * 1), 0, 0, 'none', 0);
+    const run = smooth(at(6, 0.2), ce(6) + 0.2, t);
+    s += mt('tram', lerp(1000, 1400, run), 1500, 600, { expr: 'worried', flip: run > 0 });
+    s += mt('man_17', lerp(860, 1300, run), 1520, 720, { expr: 'determined', hair: 'boy', flip: run > 0 });
+    s += fireflies(t, 8, 0, 1080, 1200, 1500, 9);
+    return s + chip('ĐẦU NĂM 1946', popS(t, cs(5), 0.4), 540, 150);
+  }
+  // câu dặn: cận mặt mẹ dưới ánh đèn
+  const z = lerp(1.0, 1.12, smooth(cs(7), ce(7) + 0.6, t));
+  let s = R(0, 0, W, H, 0, '#1A1420', 0) + C(560, 900, 600, 'url(#lampGlow)', 0, '', 'opacity="0.7"');
+  s += zoomAt(mt('me_ba', 540, 2100, 1700, { pose: 'lamp', expr: 'teary' }), 540, 900, z, 540, 900);
+  return s;
+};
+
+// ======================================================================
+// 3 · ĐẠI ĐỘI TRƯỞNG (CAP 8–9): ruộng nước buổi sớm
+// ======================================================================
+const paddyScene = (t, px = 0) => {
+  let s = R(0, 0, W, H, 0, 'url(#dawnGreen)', 0) + C(240, 600, 300, 'url(#warmGlow)', 0) + C(240, 600, 70, '#FFF2C8', 0);
+  s += G(coconut(700, 900, 300, t, '#7A9A7A', 20, 1) + coconut(820, 905, 260, t, '#7A9A7A', -20, 2) + coconut(980, 900, 330, t, '#7A9A7A', 10, 3) + P('M-100,900 L1200,900 L1200,940 L-100,940 Z', '#88A88A', 0), `translate(${f1(-px * 0.2)} 0)`);
+  s += R(0, 930, W, 990, 0, 'url(#paddy)', 0) + [1020, 1140, 1300, 1500].map((y, i) => P(`M-50,${y} Q540,${y - 20 - i * 6} 1130,${y}`, 'none', 8 + i * 3, '#B9D08E', 'opacity="0.5"')).join('');
+  s += riceTufts(950, 1700, t) + mist(960, t, 180, 0.8);
+  return s;
+};
+const newspaper = (k, rot = -6) => k <= 0 ? '' : G(R(-280, -360, 560, 720, 6, '#F4ECDA', 6, '#3A2A1C') + T(0, -270, 'BÁO KHÁNG CHIẾN', 50, INK, { font: F_SERIF }) + P('M-240,-240 L240,-240 M-240,-230 L240,-230', 'none', 4, '#3A2A1C') +
+  T(0, -170, 'Gương chiến đấu: “anh” Mẫn', 34, '#3A2A1C', { font: F_SERIF, italic: true, w: 600 }) + bust(BLS.mien_tay({ variant: 'man_linh', expr: 'smile' }), -110, -20, 110, 'rect', '#D9CFB8', 'np1') +
+  [-110, -70, -30, 10, 50].map(y => R(20, y, 220, 14, 4, '#C9BFA8', 0)).join('') + [130, 170, 210, 250, 290].map((y, i) => R(-240, y, i === 4 ? 260 : 480, 14, 4, '#C9BFA8', 0)).join(''),
+  `translate(540 720) rotate(${rot}) scale(${f3(k)})`);
+const sCaptain = t => {
+  const px = (t - cs(8)) * 30;
+  let s = paddyScene(t, px);
+  const bob = Math.sin(t * 7) * 6;
+  s += mt('dong_doi_2', lerp(140, 200, pr(t, cs(8), ce(9))), 1380 + bob * 0.5, 520, { expr: 'determined', gun: true, nonTaiBeo: true });
+  s += mt('dong_doi_3', lerp(880, 940, pr(t, cs(8), ce(9))), 1390, 540, { expr: 'happy', flip: true, gun: true, nonTaiBeo: true });
+  s += mt('dong_doi_1', lerp(300, 360, pr(t, cs(8), ce(9))), 1470, 600, { expr: 'determined', gun: true, nonTaiBeo: true });
+  const ranks = ['TIỂU ĐỘI TRƯỞNG', 'TRUNG ĐỘI TRƯỞNG', 'ĐẠI ĐỘI TRƯỞNG'], ri = Math.min(2, Math.floor(pr(t, cs(8), ce(8)) * 3));
+  const news = popS(t, at(9, 0.45), 0.5);
+  s += mt('man_linh', 600, 1560 + bob, 820, { pose: t < cs(9) ? 'point' : 'surprised', expr: t < cs(9) ? 'determined' : 'surprised', nonTaiBeo: true });
+  s += chip(ranks[ri], popS(t, cs(8) + ri * (ce(8) - cs(8)) / 3, 0.3), 540, 150);
+  if (t > cs(9)) s += mark(220, 1000, '?', popS(t, at(9, 0.2), 0.3)) + mark(900, 980, '?', popS(t, at(9, 0.3), 0.3));
+  if (news > 0) s += dark(0.3 * Math.min(1, news)) + newspaper(news, lerp(-30, -6, Math.min(1, news)));
+  return s;
+};
+const mark = (x, y, ch, k, size = 100) => k <= 0 ? '' : G(T(0, 0, ch, size, '#F2C84B', { font: F_SERIF, stroke: INK, sw: 10 }), `translate(${x} ${y}) scale(${f3(k)})`);
+
+// ======================================================================
+// 4 · ĐÁM CƯỚI ÁO LÍNH (CAP 10–11)
+// ======================================================================
+const sWedding = t => {
+  let s = R(0, 0, W, H, 0, 'url(#dawnGreen)', 0) + C(540, 560, 420, 'url(#warmGlow)', 0);
+  s += coconut(120, 1300, 900, t, '#3E5A3A', 60, 1, '#4E6E44') + coconut(980, 1300, 960, t, '#3E5A3A', -80, 2, '#4E6E44');
+  s += R(0, 1250, W, 670, 0, '#7FA35E', 0) + P('M0,1250 Q540,1220 1080,1250', 'none', 6, '#5E8442');
+  // dây cờ hoa giấy (vàng, trắng, xanh)
+  s += P('M60,560 Q540,700 1020,560', 'none', 4, '#3A2A1C') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const u = (i + 0.5) / 9, x = lerp(60, 1020, u), y = 560 + 4 * 140 * u * (1 - u); return P(`M${f1(x - 22)},${f1(y)} L${f1(x + 22)},${f1(y)} L${f1(x)},${f1(y + 44)} Z`, ['#F2D36A', '#F6EFD8', '#8FC0D8'][i % 3], 3, '#3A2A1C'); }).join('');
+  const k = smooth(cs(10), cs(10) + 0.8, t);
+  s += mt('dong_doi_1', 200, 1330, 420, { expr: 'happy', pose: 'surprised' }) + mt('dong_doi_3', 880, 1330, 420, { expr: 'laugh', flip: true, pose: 'surprised' });
+  s += mt('dong_doi_4', 90, 1420, 500, { expr: 'laugh', pose: 'wave' }) + mt('tram', 990, 1420, 480, { expr: 'happy', pose: 'wave', flip: true });
+  s += mt('muoi_be', lerp(820, 700, k), 1640, 780, { expr: 'shy', flip: true, pose: t > cs(11) ? 'stand' : 'stand' });
+  s += mt('man_linh', lerp(260, 380, k), 1640, 760, { expr: t > cs(11) ? 'smile' : 'shy' });
+  s += petals(t, 40) + (t > cs(11) ? T(540, 600, '♥', 90, '#F6D06A', { stroke: INK, sw: 8, ex: `opacity="${f3(popS(t, cs(11), 0.4) > 0 ? 0.9 : 0)}"` }) : '');
+  return s;
+};
+
+// ======================================================================
+// 5 · NĂM 1952 (CAP 12): mưa, mái lá, tin dữ
+// ======================================================================
+const sRain = t => {
+  const news = t > at(12, 0.55);
+  let s = R(0, 0, W, H, 0, 'url(#hutIn)', 0);
+  s += R(620, 420, 360, 760, 0, 'url(#rainSky)', 0) + rain(t, 40, 2, '#DDE6EE', -0.08, 1300, 0.6).replace(/<path/g, '<path clip-path="url(#doorClip)"');
+  s = `<clipPath id="doorClip"><rect x="620" y="420" width="360" height="760"/></clipPath>` + s;
+  s += R(606, 406, 388, 788, 0, 'none', 18, '#1E160E');
+  s += P('M-40,0 L1120,0 L1120,260 Q540,380 -40,260 Z', '#8A6E44', 0) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => P(`M${i * 110},250 l-20,90`, 'none', 5, '#6E5434')).join('');
+  s += R(0, 1440, W, 480, 0, '#3A2E22', 0) + R(80, 1300, 520, 40, 8, '#6E5434', 5) + R(110, 1340, 22, 140, 4, '#5A4228', 4) + R(550, 1340, 22, 140, 4, '#5A4228', 4);
+  s += C(200, 1150, 300, 'url(#lampGlow)', 0, '', 'opacity="0.45"');
+  if (news) s += mt('dong_doi_2', 800, 1500, 760, { pose: 'clasp', expr: 'sad', flip: true, light: 'right' });
+  s += mt('man_32', 360, 1420, 860, { pose: 'cradle', baby: true, expr: news ? (t > at(12, 0.8) ? 'grief' : 'teary') : 'tender' });
+  s += rain(t, 70, 5, '#AFC0CE', -0.12, 1700, 0.22);
+  return s + chip('NĂM 1952', popS(t, cs(12), 0.4), 540, 150);
+};
+
+// ======================================================================
+// 6 · NĂM 1958, TÙ ĐÀY (CAP 13–15)
+// ======================================================================
+const villagePath = t => {
+  let s = R(0, 0, W, H, 0, 'url(#morning)', 0) + coconut(120, 1000, 420, t, '#6E8A6A', 20, 1) + coconut(960, 1000, 460, t, '#6E8A6A', -30, 2) + hutShape(700, 1010, 0.8, '#9A7E5E', '#B89A6A');
+  s += R(0, 1000, W, 920, 0, '#B8A07A', 0) + P('M300,1000 L780,1000 L1180,1920 L-100,1920 Z', '#CDB892', 0);
+  return s;
+};
+const barsDrop = (k, t) => { if (k <= 0) return ''; const y = lerp(-1950, 0, eo(Math.min(1, k)));
+  return G([60, 230, 400, 570, 740, 910].map(x => R(x, -20, 44, H + 40, 8, '#24201C', 5, '#0A0807') + R(x + 8, -20, 8, H + 40, 3, '#5A544E', 0)).join('') + R(0, 600, W, 34, 4, '#24201C', 5, '#0A0807'), `translate(0 ${f1(y)})`); };
+const sPrison = t => {
+  if (t < cs(15) - 0.1) {
+    const dk = smooth(at(14, 0.2), ce(14), t);
+    let s = villagePath(t);
+    s += mt('dong_doi_4', 170, 1500, 600, { expr: 'calm', cloth: ['#8A7E6E', '#6E6456', '#A69A88'] }) + mt('ban_tu_nu_2', 900, 1490, 560, { expr: 'smile', flip: true, cloth: ['#7E6A8A', '#62506E', '#9A86A6'] });
+    s += mt('han', 760, 1440, 480, { expr: 'smile', flip: true, cloth: ['#C8A878', '#A88A5E', '#E0C496'] });
+    s += mt('man_32', lerp(420, 560, pr(t, cs(13), ce(14))), 1640, 860, { expr: 'determined' });
+    s += dark(0.75 * dk);
+    return s + chip('NĂM 1958', popS(t, cs(13), 0.4), 540, 150);
+  }
+  // song sắt sập xuống, đếm 8 nhà tù, tàu ra Côn Đảo
+  const kb = pr(t, cs(15), cs(15) + 0.35), cnt = Math.max(1, Math.min(8, Math.ceil(pr(t, at(15, 0.1), at(15, 0.6)) * 8)));
+  if (t < at(15, 0.68)) {
+    let s = R(0, 0, W, H, 0, 'url(#cellWall)', 0) + rays([[540, 0, 40, 1600, 0]], t, 'url(#rayCool)');
+    s += mt('man_tu', 540, 1540, 960, { expr: 'determined' }) + barsDrop(kb, t);
+    s += G(C(0, 0, 120, '#1B0F0B', 6, '#C9A45C', 'opacity="0.92"') + T(0, 30, String(cnt), 100, '#F2C84B', { font: F_SERIF }) + T(0, 92, 'NHÀ TÙ', 26, '#E9D9B5'), `translate(540 360) scale(${f3(popS(t, at(15, 0.1), 0.3))})`);
+    return s;
+  }
+  const k = smooth(at(15, 0.68), ce(15) + 0.4, t);
+  let s = R(0, 0, W, H, 0, 'url(#nightBlue)', 0) + C(800, 300, 60, '#F4ECD0', 0) + C(800, 300, 200, 'url(#coolGlow)', 0);
+  s += P(`M${f1(lerp(-100, -300, k))},980 L${f1(lerp(260, 80, k))},900 L${f1(lerp(500, 300, k))},980 Z`, '#2A3248', 0) + R(0, 980, W, 940, 0, '#1E2C44', 0) + waterLines(1000, 1700, t, '#9AB4CC', 0.5);
+  s += G(P('M-300,0 L300,0 L240,90 L-260,90 Z', '#14181E', 6, '#05070A') + R(-200, -60, 300, 60, 6, '#2A3038', 5, '#05070A') + R(120, -170, 46, 120, 4, '#2A3038', 5, '#05070A') + C(150, -200, 24, '#8A94A0', 0, '', 'opacity="0.4"'), `translate(${f1(lerp(760, 420, k))} 1120) scale(0.9)`);
+  return s + chip('CÔN ĐẢO', popS(t, at(15, 0.72), 0.4), 540, 150);
+};
+
+// ======================================================================
+// 6b · TRA KHẢO, BIỆT GIAM (CAP 16–17): không khai một lời, không cúi đầu
+// ======================================================================
+const silhouette = (svg, x, y, h, flip = false) => G(BLS.place(svg, { x, y, h, flip }), '', 'filter="url(#silDark)"');
+const sTorture = t => {
+  if (t < cs(17) - 0.1) {
+    const sw = Math.sin(t * 1.6) * 10, bx = 540 + sw * 6;
+    const shake = t > at(16, 0.2) && t < at(16, 0.55) ? Math.sin(t * 40) * 5 : 0;
+    let s = R(0, 0, W, H, 0, '#2C303C', 0) + R(0, 1400, W, 520, 0, '#1C1F26', 0);
+    s += P(`M540,0 L${f1(bx)},300`, 'none', 4, '#3A3A3A') + `<polygon points="${f1(bx - 30)},310 ${f1(bx + 30)},310 ${f1(bx + 420)},1500 ${f1(bx - 420)},1500" fill="#F4E6B0" opacity="0.16"/>` +
+      C(f1(bx), 316, 22, '#FFF2C0', 4) + C(f1(bx), 316, 150, 'url(#lampGlow)', 0) + E(f1(bx), 1500, 380, 60, '#F4E6B0', 0, '', 'opacity="0.12"');
+    s += G(mt('man_tu', 540, 1560, 900, { expr: t < at(16, 0.55) ? 'determined' : 'cold', pose: 'clasp' }), `translate(${f1(shake)} 0)`);
+    s += silhouette(BLS.nho_si({ variant: 'ban_tu', pose: 'point_finger', expr: 'angry' }), 120, 1900, 1500) + silhouette(BLS.nho_si({ variant: 'ban_tu', pose: 'stand' }), 980, 1900, 1450, true);
+    const kb = popS(t, at(16, 0.1), 0.3) * (1 - pr(t, at(16, 0.5), at(16, 0.6)));
+    if (kb > 0) s += G(E(0, 0, 150, 80, '#FBF1DC', 6) + P('M-60,70 L-110,120 L-10,74 Z', '#FBF1DC', 6) + T(0, 20, 'Khai đi!', 50, INK, { font: F_SERIF }), `translate(300 620) scale(${f3(kb)})`);
+    s += chip('KHÔNG KHAI MỘT LỜI', popS(t, at(16, 0.6), 0.4), 540, 150);
+    return s;
+  }
+  // biệt giam: phòng hẹp, ô cửa nhỏ trên cao, vạch đếm trên tường tới 10
+  const n = Math.min(10, Math.floor(pr(t, cs(17), at(17, 0.85)) * 10) + 1);
+  let s = R(0, 0, W, H, 0, 'url(#cellWall)', 0) + R(0, 1440, W, 480, 0, '#1A1E26', 0);
+  s += R(470, 260, 140, 90, 4, '#9AB4CC', 6, '#0E1014') + [505, 540, 575].map(x => R(x - 5, 260, 10, 90, 2, '#2A2622', 0)).join('') + rays([[540, 350, 70, 1300, 0]], t, 'url(#rayCool)') + dustIn(t, 16, 300, 780, 350, 1400, 15, '#DDE8F4');
+  let tally = ''; for (let i = 0; i < n; i++) { const g5 = Math.floor(i / 5), k = i % 5, x = 130 + g5 * 130 + k * 22;
+    tally += k < 4 ? P(`M${x},560 l4,110`, 'none', 7, '#B8C4D0', 'opacity="0.8"') : P(`M${130 + g5 * 130 - 12},640 l100,-60`, 'none', 7, '#B8C4D0', 'opacity="0.8"'); }
+  s += tally + T(220, 760, `${n} LẦN BIỆT GIAM`, 34, '#B8C4D0', { ex: 'opacity="0.85"' });
+  s += mt('man_tu', 620, 1560, 900, { expr: 'determined' });
+  return s;
+};
+
+// ======================================================================
+// 7 · KHÔNG NHẬN RA CON (CAP 16–18)
+// ======================================================================
+const sVisit = t => {
+  const z = lerp(1.0, 1.7, smooth(cs(19), ce(20) + 0.5, t));
+  let s = R(0, 0, W, H, 0, 'url(#cellWall)', 0) + R(0, 1380, W, 540, 0, '#20252E', 0);
+  s += rays([[300, 0, 30, 1500, 6], [780, 0, 30, 1500, -6]], t, 'url(#rayCool)', 0.7) + dustIn(t, 24, 100, 1000, 100, 1400, 7, '#DDE8F4');
+  s += mt('man_tu', 270, 1560, 900, { pose: t > cs(20) ? 'clasp' : 'stand', expr: t < cs(20) ? 'tender' : 'smile' });
+  s += mt('hung_nho', 800, 1560, 700, { expr: t > at(19, 0.5) ? 'teary' : 'sad', flip: true, light: 'right' });
+  s += [500, 545, 590].map(x => R(x - 12, 300, 24, 1300, 6, '#2A2622', 5, '#0E0C0A') + R(x - 4, 300, 6, 1300, 3, '#5A544E', 0)).join('') + R(470, 820, 150, 26, 4, '#2A2622', 5, '#0E0C0A');
+  return zoomAt(s, lerp(540, 800, (z - 1) / 0.7), 1060, z, lerp(540, 640, (z - 1) / 0.7), 1060);
+};
+
+// ======================================================================
+// 8 · MƯỜI LĂM TUỔI (CAP 19–21)
+// ======================================================================
+const sFifteen = t => {
+  if (t < cs(22) - 0.1) {   // ra tù: cổng mở, ánh sáng
+    const k = smooth(cs(21), at(21, 0.7), t);
+    let s = R(0, 0, W, H, 0, '#2A2E36', 0) + R(240, 300, 600, 1300, 0, '#F4ECD8', 0) + C(540, 900, 600, 'url(#warmGlow)', 0, '', `opacity="${f3(k)}"`);
+    s += R(240 - 300 * k, 300, 300, 1300, 0, '#3A3E46', 6, '#14161A') + R(540 + 300 * k, 300, 300, 1300, 0, '#3A3E46', 6, '#14161A');
+    s += R(0, 1600, W, 320, 0, '#1E2026', 0) + mt('man_32', 540, 1640, lerp(780, 860, k), { expr: 'calm' });
+    return s + chip('CUỐI NĂM 1966', popS(t, cs(21), 0.4), 540, 150);
+  }
+  if (t < cs(23) - 0.1) {   // Hưng chào mẹ rồi đi
+    const go = smooth(at(22, 0.45), ce(22) + 0.1, t);
+    let s = R(0, 0, W, H, 0, 'url(#morning)', 0) + coconut(140, 1020, 520, t, '#6E8A6A', 30, 1) + coconut(940, 1020, 480, t, '#6E8A6A', -20, 2);
+    s += R(0, 1000, W, 920, 0, '#8AA66A', 0) + mist(1050, t, 220, 0.9);
+    s += mt('man_32', 300, 1600, 820, { expr: go > 0.3 ? 'teary' : 'tender', pose: go > 0.2 ? 'reach' : 'stand' });
+    s += mt('hung_linh', lerp(740, 1300, go), 1600 - 80 * go, lerp(720, 520, go), { pose: go < 0.15 ? 'salute' : 'stand', expr: 'smile', flip: go > 0.15, gun: true });
+    return s;
+  }
+  // chiếc nón tai bèo trên cỏ, sương sớm
+  const z = lerp(1.0, 1.1, smooth(cs(23), ce(23) + 0.8, t));
+  let s = R(0, 0, W, H, 0, 'url(#morning)', 0) + R(0, 900, W, 1020, 0, '#7E9A66', 0) + P('M0,1100 Q540,1060 1080,1120 L1080,1300 Q540,1240 0,1300 Z', '#A9C4CC', 0, '', 'opacity="0.8"');
+  s += riceTufts(1300, 1800, t, '#5E7E46', 50, 9);
+  s += G(P('M-200,40 Q-170,-20 -110,-30 L110,-30 Q170,-20 200,40 Q100,10 0,12 Q-100,10 -200,40 Z', '#7A8656', 6) + P('M-110,-30 Q-115,-120 0,-125 Q115,-120 110,-30 Z', '#6F7A4C', 6) + R(-112, -52, 224, 22, 4, '#56603A', 4), 'translate(560 1420) rotate(-8)');
+  s += mist(1250, t, 300, 1) + dustIn(t, 18, 0, 1080, 900, 1600, 11, '#FFFFFF');
+  return zoomAt(s, 560, 1300, z, 560, 1300);
+};
+
+// ======================================================================
+// 9 · GẶP BÁC (CAP 22–23)
+// ======================================================================
+const goldStar = (x, y, r) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p.push(`${f1(x + Math.cos(a) * rr)},${f1(y + Math.sin(a) * rr)}`); } return `<polygon points="${p.join(' ')}" fill="#F2C84B" stroke="${INK}" stroke-width="4"/>`; };
+const sBac = t => {
+  let s = R(0, 0, W, H, 0, 'url(#noon)', 0) + C(880, 260, 240, 'url(#warmGlow)', 0);
+  s += R(60, 560, 960, 520, 0, '#E8C870', 6, '#7A6438') + P('M30,580 L540,420 L1050,580 Z', '#6E5A48', 6) + [140, 300, 460, 620, 780, 940].map(x => R(x - 22, 640, 44, 440, 6, '#F6EEDC', 4, '#7A6438')).join('');
+  s += [[60, 1120], [1020, 1120], [-20, 1200], [1100, 1200]].map(([x, y], i) => P(`M${x - 8},${y} L${x - 4},${y - 560} L${x + 4},${y - 560} L${x + 8},${y} Z`, '#8A8470', 0) + coconut(x, y - 560, 1, t, '#4E7A44', 0, i, '#5E8E4E').replace(/^/, '')).join('');
+  s += R(0, 1080, W, 840, 0, '#C9B48A', 0) + P('M380,1080 L700,1080 L1000,1920 L80,1920 Z', '#DCCBA4', 0);
+  const k = smooth(cs(24), at(24, 0.5), t);
+  s += BLS.place(BLS.bac_ho({ variant: 'tran', pose: 'read', expr: 'smile' }), { x: lerp(820, 700, k), y: 1580, h: 860, flip: true });
+  s += mt('man_32', lerp(260, 380, k), 1580, 800, { pose: 'clasp', expr: 'teary', cloth: ['#2E2B28', '#1E1C1A', '#4E4A45'] });
+  const ks = popS(t, at(24, 0.55), 0.45);
+  if (ks > 0) s += G(C(0, 0, 70, 'url(#warmGlow)', 0) + goldStar(0, 0, 26), `translate(${f1(lerp(260, 380, k) + 40)} 1240) scale(${f3(ks)})`);
+  return s + chip('HÀ NỘI · 1967', popS(t, cs(24), 0.4), 540, 150);
+};
+
+// ======================================================================
+// 10 · ĐỨA CON NHẶT GIỮA BOM (CAP 24–27)
+// ======================================================================
+const mangrove = (t, smokeA = 1) => {
+  let s = R(0, 0, W, H, 0, 'url(#smoke)', 0) + rays([[300, -100, 60, 2000, 14], [620, -100, 50, 2000, 14], [880, -100, 40, 2000, 14]], t, 'url(#ray)', 0.8);
+  for (let i = 0; i < 6; i++) { const x = 60 + i * 190; s += P(`M${x},1100 L${x + 10},500 L${x + 26},500 L${x + 36},1100 Z`, '#3A4038', 0) + [-80, -40, 40, 80].map(d => P(`M${x + 18},1000 Q${x + 18 + d},1050 ${x + 18 + d * 1.6},1180`, 'none', 8, '#3A4038')).join('') + C(x + 18, 480, 110, '#4A5646', 0, '', 'opacity="0.9"'); }
+  s += R(0, 1150, W, 770, 0, '#4E5444', 0) + P('M0,1150 Q540,1110 1080,1160', 'none', 6, '#3A4034');
+  s += smokeBlobs(t, 10, 500, '#7A7E76', 0.55 * smokeA) + embers(t, 30);
+  return s;
+};
+const sBomb = t => {
+  let s = mangrove(t);
+  const baby = t > cs(28) + 0.45;
+  if (!baby) {
+    s += G(P('M-280,40 Q-260,-60 -120,-80 Q40,-110 180,-70 Q280,-40 290,40 Z', '#8A8C84', 6, '#2A2C28') + P('M-200,-40 Q0,-90 200,-40', 'none', 4, '#6E706A'), 'translate(540 1520)');
+    s += mt('man_linh', 540, 1460, 860, { expr: t > cs(27) ? 'grief' : 'sad', light: 'right' });
+  } else s += mt('man_linh', 540, 1420, 880, { pose: 'cradle', baby: t > cs(29) ? 'cry' : true, expr: t > at(29, 0.3) ? 'teary' : 'surprised' });
+  const fa = cs(28) + 0.2; s += flash(0.95 * pr(t, fa, fa + 0.15) * (1 - pr(t, fa + 0.25, fa + 1.1)));
+  if (baby && t > cs(29)) s += G(T(0, 0, '“Oa… oa…”', 54, '#FBF1DC', { font: F_SERIF, italic: true, w: 600, stroke: INK, sw: 8 }), `translate(780 900) scale(${f3(popS(t, cs(29), 0.4))})`);
+  return s;
+};
+
+// ======================================================================
+// 11 · NGỌC HÂN (CAP 28–29): ghép thời gian, rời quê
+// ======================================================================
+const panel = (x, y, w, h, inner, k, id, bg = '#F4E6C8') => k <= 0 ? '' : G(`<clipPath id="${id}"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="16"/></clipPath>` + R(-w / 2, -h / 2, w, h, 16, bg, 0) + `<g clip-path="url(#${id})">${inner}</g>` + R(-w / 2, -h / 2, w, h, 16, 'none', 8, '#3A2A1C'), `translate(${x} ${y}) scale(${f3(k)})`);
+const scroll = () => G(R(-60, -14, 120, 28, 12, '#F6EEDC', 4) + R(-8, -16, 16, 32, 3, '#C9564A', 0), 'rotate(-20)');
+const sHan = t => {
+  if (t < cs(31) - 0.1) {
+    let s = R(0, 0, W, H, 0, '#E9D2A6', 0) + dustIn(t, 30, 0, 1080, 0, 1920, 12, '#FFFFFF');
+    const k1 = popS(t, cs(30), 0.4), k2 = popS(t, at(30, 0.33), 0.4), k3 = popS(t, at(30, 0.66), 0.4);
+    s += panel(540, 330, 760, 420, mt('man_linh', 0, 420, 720, { pose: 'cradle', baby: true, expr: 'tender' }), k1, 'p1', '#CFE0C4');
+    s += panel(540, 780, 760, 420, mt('man_32', -120, 340, 520, { expr: 'tender', hair: 'bun', cloth: ['#8A7A64', '#6E604E', '#A69680'] }) + mt('han_nho', 140, 340, 400, { expr: 'happy', pose: 'wave' }), k2, 'p2', '#F2DCC0');
+    s += panel(540, 1230, 760, 420, mt('man_gia', -130, 340, 520, { expr: 'tender', cane: true }) + mt('han', 140, 340, 500, { expr: 'laugh', pose: 'wave' }) + G(scroll(), 'translate(230 -40)'), k3, 'p3', '#DCE6F0');
+    return s + T(540, 1610, 'NGỌC HÂN', 60, '#3A2A1C', { font: F_SERIF, ex: `opacity="${f3(pr(t, cs(30) + 0.3, cs(30) + 0.8))}"` });
+  }
+  // khóa cửa nhà quê, xách giỏ lên xe
+  const k = smooth(at(31, 0.35), ce(31) + 0.3, t);
+  let s = R(0, 0, W, H, 0, 'url(#dawnGreen)', 0) + coconut(980, 1100, 640, t, '#4E6A4A', -60, 1, '#5E7E52') + hutShape(380, 1180, 1.1, '#8A6E4E', '#B39A6A');
+  s += R(0, 1170, W, 750, 0, '#A89068', 0);
+  s += G(R(-210, -150, 420, 150, 18, '#C8D4CC', 6) + R(-180, -130, 100, 70, 6, '#8AA2B0', 4) + R(-60, -130, 100, 70, 6, '#8AA2B0', 4) + R(60, -130, 100, 70, 6, '#8AA2B0', 4) + C(-130, 0, 30, '#2A2622', 5) + C(130, 0, 30, '#2A2622', 5), `translate(${f1(lerp(1300, 900, Math.min(1, k * 1.6)))} 1560)`);
+  const bx = lerp(420, 760, k);
+  s += mt('man_gia', bx, 1620, 820, { expr: k > 0.2 ? 'teary' : 'calm', pose: 'stand', cane: true });
+  s += G(P('M-60,0 L60,0 L48,70 L-48,70 Z', '#B8925A', 5) + P('M-40,0 Q0,-60 40,0', 'none', 6, '#7A5A34'), `translate(${f1(bx - 150)} 1380)`);
+  return s;
+};
+
+// ======================================================================
+// 12 · BÀN THỜ NHỎ (CAP 30–31)
+// ======================================================================
+const altar = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#roomWarm)', 0);
+  s += R(700, 220, 300, 460, 6, '#F6E2B0', 12, '#6E5034') + P('M850,220 L850,680 M700,450 L1000,450', 'none', 10, '#6E5034');
+  s += rays([[850, 300, 120, 1500, 28]], t, 'url(#ray)', 0.9);
+  s += R(80, 880, 640, 30, 6, '#5A3A22', 5) + R(100, 910, 600, 360, 6, '#6E4A2E', 5);
+  s += bust(BLS.mien_tay({ variant: 'muoi_be', expr: 'smile' }), 250, 740, 110, 'rect', '#E9DCC0', 'alt1') + bust(BLS.mien_tay({ variant: 'hung_linh', expr: 'smile', nonTaiBeo: false }), 550, 740, 110, 'rect', '#E9DCC0', 'alt2');
+  s += R(380, 800, 40, 80, 6, '#B8925A', 4) + [-10, 0, 10].map((d, i) => P(`M${400 + d},800 l${d / 2},-120`, 'none', 3, '#7A4A2E') + P(`M${400 + d * 1.5},${680} q${f1(20 * Math.sin(t + i))},-60 ${f1(-10 + 20 * Math.sin(t * 0.7 + i))},-140 q${f1(-20 * Math.sin(t * 0.8 + i))},-60 ${f1(10)},-140`, 'none', 4, '#F2ECE0', `opacity="${f3(0.35 + 0.15 * Math.sin(t + i))}"`)).join('');
+  s += R(110, 820, 50, 60, 6, '#3A5A7A', 4) + [0, 1, 2].map(i => C(122 + i * 14, 800 - i * 6, 18, '#F2C84B', 3)).join('') + R(640, 820, 50, 60, 6, '#3A5A7A', 4) + [0, 1, 2].map(i => C(652 + i * 14, 800 - i * 6, 18, '#F2C84B', 3)).join('');
+  s += R(0, 1440, W, 480, 0, '#7A5A3E', 0) + dustIn(t, 30, 600, 1080, 300, 1500, 13);
+  return s;
+};
+const sAltar = t => {
+  let s = altar(t);
+  s += mt('han', 820, 1640, 900, { pose: t > at(32, 0.4) ? 'reach' : 'stand', expr: 'tender', flip: true, light: 'right' });
+  s += mt('man_gia', 460, 1660, 920, { expr: t > cs(33) ? 'teary' : 'grief', cane: true });
+  return zoomAt(s, 540, 1100, lerp(1.0, 1.08, smooth(cs(32), ce(33), t)), 540, 1100);
+};
+
+// ======================================================================
+// 13 · LỜI KẾT (CAP 32–33)
+// ======================================================================
+const sEnd = t => {
+  let s = R(0, 0, W, H, 0, 'url(#sunsetEnd)', 0) + C(540, 900, 300, 'url(#warmGlow)', 0) + C(540, 900, 80, '#FFF0C8', 0);
+  s += coconut(60, 1200, 700, t, '#3A3046', 50, 1) + coconut(1040, 1200, 760, t, '#3A3046', -70, 2) + R(0, 1150, W, 770, 0, '#4A3E4E', 0) + waterLines(1160, 1500, t, '#FFE0B0', 0.4);
+  const flipK = pr(t, at(35, 0.1), at(35, 0.35)), sx = Math.abs(Math.cos(flipK * Math.PI));
+  const young = flipK > 0.5;
+  s += G(portraitCard(0, 0, 1, young ? BLS.mien_tay({ variant: 'man_17', expr: 'smile', wind: 0.4, t }) : BLS.mien_tay({ variant: 'man_gia', expr: 'tender' }), 'Trần Thị Quang Mẫn', '1926 – 2021', young ? 'pc3' : 'pc2'),
+    `translate(380 620) scale(${f3(Math.max(0.02, sx) * 0.95)} 0.95)`);
+  s += host(830, 1250, 620, 'stand', t > cs(35) ? 'sad' : 'serious');
+  s += fireflies(t, 10, 0, 1080, 1000, 1300, 14) + petals(t, 14, 9, ['#F6EFD8', '#F2D36A']);
+  return s;
+};
+
+// ======================================================================
+// 14 · BA ĐIỀU MẸ MẪN ĐỂ LẠI (CAP 36–42)
+// ======================================================================
+const ruleCard = (x, y, n, k, on, icon) => k <= 0 ? '' : G(R(-150, -210, 300, 420, 22, on ? '#F3E7CC' : '#BFB39A', 7, '#3A2A1C') + C(0, -150, 42, on ? '#C9A45C' : '#8A7A5A', 5, '#3A2A1C') +
+  T(0, -134, String(n), 50, INK, { font: F_SERIF }) + G(icon, 'translate(0 40)'), `translate(${x} ${y}) scale(${f3(k)})`, on ? '' : 'opacity="0.75"');
+const icHair = () => P('M-60,-90 Q-80,0 -40,90 M-30,-95 Q-50,0 -10,95 M0,-95 Q-20,0 20,90', 'none', 12, '#231914') + G(P('M0,0 L90,-8 M0,0 L90,8', 'none', 10, '#9AA2A8') + C(-16, -12, 14, 'none', 6, '#4A4642') + C(-16, 12, 14, 'none', 6, '#4A4642'), 'translate(20 10) rotate(-35)');
+const icHeart = () => P('M0,90 C-130,0 -118,-100 -44,-100 C-14,-100 0,-72 0,-56 C0,-72 14,-100 44,-100 C118,-100 130,0 0,90 Z', '#E9B949', 7, '#6E4A14') + C(0, -20, 34, '#F6E1D2', 5) + P('M-14,-24 q7,6 14,0 M2,-24 q7,6 14,0', 'none', 4, INK) + P('M-46,10 Q0,40 46,10 L40,40 Q0,64 -40,40 Z', '#2A2826', 5);
+const icLamp = () => C(0, -20, 110, 'url(#lampGlow)', 0) + E(0, 70, 70, 26, '#8C6A3C', 6) + P('M-34,60 Q-50,-40 0,-80 Q50,-40 34,60 Z', '#F4ECDA', 6, INK, 'opacity="0.9"') + P('M0,30 Q-16,0 0,-40 Q16,0 0,30 Z', '#FFC24A', 0);
+const sLesson = t => {
+  let s = R(0, 0, W, H, 0, 'url(#sunsetEnd)', 0) + C(540, 900, 300, 'url(#warmGlow)', 0) + coconut(60, 1200, 700, t, '#3A3046', 50, 1) + coconut(1040, 1200, 760, t, '#3A3046', -70, 2) + R(0, 1150, W, 770, 0, '#4A3E4E', 0) + dark(0.25);
+  if (t < cs(41) - 0.1) {
+    const on1 = t >= cs(37) - 0.1, on2 = t >= cs(38) - 0.1, on3 = t >= cs(40) - 0.1;
+    const dy = (on, a) => on ? -14 * smooth(a, a + 0.3, t) : 0;
+    s += ruleCard(190, 560 + dy(on1 && !on2, cs(37)), 1, popS(t, at(36, 0.3), 0.4), on1 && !on2, icHair());
+    s += ruleCard(540, 560 + dy(on2 && !on3, cs(38)), 2, popS(t, at(36, 0.5), 0.4), on2 && !on3, icHeart());
+    s += ruleCard(890, 560 + dy(on3, cs(40)), 3, popS(t, at(36, 0.7), 0.4), on3, icLamp());
+    s += host(540, 1250, 560, t < cs(37) ? 'explain' : 'point', t < cs(39) ? 'serious' : 'smile');
+    return s;
+  }
+  // lời dặn năm 1946: bà mẹ cầm đèn, cô Mẫn tóc ngắn quay đi trong ánh đèn
+  const k = smooth(cs(41), ce(42), t);
+  s = R(0, 0, W, H, 0, '#1A1420', 0) + C(560, 860, 640, 'url(#lampGlow)', 0, '', 'opacity="0.75"') + fireflies(t, 10, 0, 1080, 300, 1300, 21);
+  s += mt('me_ba', 320, 1560, 1000, { pose: 'lamp', expr: 'tender' }) + mt('man_17', lerp(830, 900, k), 1580, 920, { expr: 'determined', hair: 'boy', flip: true, light: 'right' });
+  return s;
+};
+
+// ---------- dàn cảnh ----------
+const SCENES = [[0, sHook], [3, sIntro], [5, sDoor], [8, sCaptain], [10, sWedding], [12, sRain], [13, sPrison], [16, sTorture], [18, sVisit], [21, sFifteen], [24, sBac], [26, sBomb], [30, sHan], [32, sAltar], [34, sEnd], [36, sLesson]];
+const sceneStart = j => j === 0 ? 0 : cs(SCENES[j][0]) - 0.12;
+function frame(tReal) {
+  const t = warp(tReal); NOW = t;
+  let j = 0; for (let k = 0; k < SCENES.length; k++) if (t >= sceneStart(k)) j = k;
+  let s = SCENES[j][1](t);
+  s += `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  s += R(0, 1150, W, 770, 0, 'url(#bot)', 0) + caption(t);
+  s += chip(`NGÀY ${DAY}/100 · 100 NHÂN VẬT`, pr(t, 0.05, 0.35) * (1 - pr(t, 2.7, 3.0)), 540, 262);
+  let black = 0;
+  for (let k = 1; k < SCENES.length; k++) { const st = sceneStart(k), d = Math.abs(t - st); if (d < 0.16) black = Math.max(black, (1 - d / 0.16) * 0.85); }
+  if (black > 0) s += dark(black);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+}
+
+// ---------- thẻ kết ----------
+let INTRO = 0, CODA = 0, OUTRO = 0, SUBS_INTRO = [], SUBS_OUTRO = [];
+const svgWrap = s => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+const dip = (t, a, b, d = 0.3) => { let k = 0; if (t < a + d) k = 1 - pr(t, a, a + d); if (t > b - d) k = Math.max(k, pr(t, b - d, b)); return k > 0 ? dark(k * 0.9) : ''; };
+const outroScene = t => {
+  let s = R(0, 0, W, H, 0, '#1B0F0B', 0) + dustIn(t, 40, 0, 1080, 0, 1920, 7, '#FFE9B0');
+  s += R(56, 56, W - 112, H - 112, 28, 'none', 6, '#C9A45C') + R(76, 76, W - 152, H - 152, 20, 'none', 2, '#8A6A3C');
+  const k = eo(pr(t, 0.1, 0.7)), k2 = eo(pr(t, 0.35, 0.95));
+  s += G(T(540, 400, 'BÀN LỊCH SỬ', 118, '#F2C84B', { font: F_SERIF }) + T(540, 470, '@banlichsu', 46, '#E9D9B5', { w: 600 }), `translate(0 ${f1(24 * (1 - k))})`, `opacity="${f3(k)}"`);
+  s += G(T(540, 560, '“Làm sao cho xứng thì làm.”', 44, '#E9D9B5', { font: F_SERIF, italic: true, w: 600 }) + T(540, 518, `NGÀY ${DAY}/100 · TRẦN THỊ QUANG MẪN (1926 – 2021)`, 28, '#C9A45C', { w: 700 }), '', `opacity="${f3(k2)}"`);
+  const wink = (t > 1.25 && t < 1.7) || (t > 3.9 && t < 4.35) || t > OUTRO - 0.7;
+  const b = BLS.place(BLS.badge({ pose: 'wave', expr: wink ? 'wink' : 'happy', text: 'Mình là Nhân · Cảm ơn bạn!' }), { x: 0, y: 0, h: 790 });
+  const pop = popS(t, 0.45, 0.45), sway = Math.sin(t * 3.2) * 3;
+  if (pop > 0) s += G(b, `translate(540 1440) rotate(${f3(sway)} 0 -444) scale(${f3(pop)})`);
+  s += subsAt(SUBS_OUTRO, t, 1600);
+  return s + dip(t, 0, OUTRO + 1, 0.4);
+};
+function frameAll(T0) { const t = T0 - INTRO; if (t < DUR) return frame(t); return svgWrap(outroScene(t - DUR)); }
+window.setParts = o => { INTRO = o.intro || 0; CODA = o.coda || 0; OUTRO = o.outro || 0; SUBS_INTRO = o.subsIntro || []; SUBS_OUTRO = o.subsOutro || []; return true; };
+const stage = document.getElementById('stage');
+window.seek = t => { stage.innerHTML = frameAll(t); return true; };
+window.getDur = () => INTRO + DUR + CODA + OUTRO;
+window.setWarp = (pairs, dur) => { WARP = pairs; DUR = dur; return true; };
+const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + str.length.toString(36); };
+let LAST = '';
+window.hashAt = t => { LAST = frameAll(t); return cyrb53(LAST); };
+window.drawLast = () => { stage.innerHTML = LAST; return true; };
+window.preloadImages = () => Promise.resolve(true);
+const q = new URLSearchParams(location.search);
+seek(parseFloat(q.get('t') || '3'));
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { seek((performance.now() - t0) / 1000 % DUR); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

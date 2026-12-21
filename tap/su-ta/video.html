@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Short · Dân ta phải biết sử ta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+  #ctl { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 14px sans-serif; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<!-- nạp sẵn mọi kiểu font có dấu tiếng Việt trước khi chụp khung -->
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:500">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script src="../../thu-vien-nhan-vat/nguoi.js"></script>
+<script>
+/*
+ * Short "Dân ta phải biết sử ta" (Lịch sử nước ta · Hồ Chí Minh) – kịch bản bản 2 (16/12/2026): nhân vật nhiều gương mặt (nguoi.js), có hoạt hình.
+ * seek(t) vẽ khung tại giây t. ?t=12.3 để xem 1 khung; ?play=1 để chạy thử.
+ * Tệp giọng Nhân liền một mạch; render.py --giong dãn theo tệp đó (mảng CAP).
+ */
+const W = 1080, H = 1920;
+let DUR = 81.0;
+// WARP: các cặp [giây thật, giây kịch bản] cho Phần 2 khi đã có giọng ElevenLabs (render.py --nhan tự tính)
+let WARP = null;
+const warp = t => { if (!WARP || t < WARP[0][0]) return t; for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1) return b0 + (b1 - b0) * (t - a0) / (a1 - a0); } const [a, b] = WARP[WARP.length - 1]; return b + (t - a); };
+const INK = '#1E130D', CREAM = '#FBEFD6', RED = '#6B4A2E', GOLD = '#C9A96A';
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_HAND = "'Lora',Georgia,serif", F_SERIF = "'Lora',Georgia,serif";
+
+// ---------- tiện ích ----------
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const popS = (t, at, d = 0.35) => { const k = pr(t, at, at + d); if (k <= 0) return 0; return k < 0.7 ? lerp(0.6, 1.08, k / 0.7) : lerp(1.08, 1, (k - 0.7) / 0.3); };
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''} ${o.ex || ''}>${s}</text>`;
+const G = (inner, tr = '', ex = '') => `<g ${tr ? `transform="${tr}"` : ''} ${ex}>${inner}</g>`;
+const R = (x, y, w, h, rx, fill, sw = 6, st = INK, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const C = (x, y, r, fill, sw = 6, st = INK, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const P = (d, fill, sw = 6, st = INK, ex = '') => `<path d="${d}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+const pill = (x, y, text, bg, fg, size = 30, ex = '') => { const w = text.length * size * 0.62 + 56; return G(R(x - w / 2, y - size * 0.95, w, size * 1.9, size * 0.95, bg, 5) + T(x, y + size * 0.36, text, size, fg), '', ex); };
+const dust = (t, n = 36, seed = 1, col = '#FFE9B0') => { let s = ''; for (let i = 0; i < n; i++) { const a = (i * 97.3 + seed * 13) % 1080, b = (i * 211.7 + seed * 31) % 1920; const y = (b - t * (12 + (i % 5) * 6) + 1920) % 1920, x = a + Math.sin(t * 0.7 + i) * 14; s += C(x.toFixed(1), y.toFixed(1), 2 + (i % 4), col, 0, '', `opacity="${(0.25 + (i % 3) * 0.12).toFixed(2)}"`); } return s; };
+const defs = `<defs>
+  <radialGradient id="lampGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B2E"/><stop offset="1" stop-color="#2E3B57"/></linearGradient>
+  <linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#271A11" stop-opacity="0"/><stop offset="1" stop-color="#271A11" stop-opacity="0.92"/></linearGradient>
+  <radialGradient id="vign" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5534"/><stop offset="1" stop-color="#4E3320"/></linearGradient>
+  <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E93A6"/><stop offset="1" stop-color="#E8C9A0"/></linearGradient>
+  <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5A3C"/><stop offset="1" stop-color="#4A3524"/></linearGradient>
+  <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A6A44"/><stop offset="1" stop-color="#5E4630"/></linearGradient>
+  <linearGradient id="classwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDE6D3"/><stop offset="1" stop-color="#D9CFB8"/></linearGradient>
+  <linearGradient id="rain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F5A63"/><stop offset="1" stop-color="#2E353B"/></linearGradient>
+  <linearGradient id="feastBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3A22"/><stop offset="1" stop-color="#3A2416"/></linearGradient>
+  <radialGradient id="warmGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.6"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <filter id="sil" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#2B2522"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="silWarm" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#2A1A10" flood-opacity="0.85"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="silCool" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#3A4050"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1526"/><stop offset="1" stop-color="#26324C"/></linearGradient>
+  <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2C44"/><stop offset="0.7" stop-color="#8A6A5A"/><stop offset="1" stop-color="#C9905E"/></linearGradient>
+  <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E4230"/><stop offset="1" stop-color="#3A281C"/></linearGradient>
+  <radialGradient id="moonGlow"><stop offset="0" stop-color="#E9E3C8" stop-opacity="0.45"/><stop offset="1" stop-color="#E9E3C8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="winGlow"><stop offset="0" stop-color="#FFC86A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFC86A" stop-opacity="0"/></radialGradient>
+  <pattern id="phen" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#A88E5E"/><path d="M0,9 L36,9 M0,27 L36,27" stroke="#8E7548" stroke-width="7"/><path d="M9,0 L9,18 M27,18 L27,36" stroke="#C2A874" stroke-width="7"/></pattern>
+  <pattern id="chieu" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#D9C08A"/><path d="M0,6 L24,6 M0,18 L24,18" stroke="#C4A86E" stroke-width="5"/></pattern>
+  <linearGradient id="noonSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8DB2CC"/><stop offset="1" stop-color="#E9EFEA"/></linearGradient>
+  <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE4EE" stop-opacity="0"/><stop offset="0.5" stop-color="#DDE4EE" stop-opacity="0.22"/><stop offset="1" stop-color="#DDE4EE" stop-opacity="0"/></linearGradient>
+  <filter id="gray" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0.23 0.23 0.23 0 0.02  0.23 0.23 0.23 0 0.02  0.23 0.23 0.23 0 0.02  0 0 0 1 0"/></filter>
+  <filter id="sepia" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0.39 0.77 0.19 0 0  0.35 0.69 0.17 0 0  0.27 0.53 0.13 0 0  0 0 0 1 0"/></filter>
+  <filter id="blur8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>`;
+
+// đo chữ
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size, font = F_HAND, italic = true, weight = 600) => { cvs.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; return cvs.measureText(s).width; };
+// ======================================================================
+// TẬP "DÂN TA PHẢI BIẾT SỬ TA" · kịch bản bản 2 (16/12/2026)
+// Mốc CAP: ƯỚC TÍNH theo nhịp giọng Giang (~3,4 âm tiết/giây, thơ 2,5). Có giọng thật thì render.py --giong dãn theo tệp.
+// Bạn trẻ hôm nay mở tập thơ (mở đầu) và quay lại ở cuối; người thường dùng BLS.nguoi (mỗi người một gương mặt).
+// ======================================================================
+const CAP = [
+  [0.30, 4.71, 'Bạn có tin, có một tập thơ đã ghi trước năm nước ta độc lập?'],
+  [4.99, 10.29, 'Cuối năm 1941, ở Cao Bằng, Bác Hồ viết tập thơ ấy.'],
+  [10.57, 14.68, 'Trang cuối ghi: 1945, Việt Nam độc lập.'],
+  [14.96, 16.73, 'Bấy giờ, nhiều người lắc đầu.'],
+  [17.01, 19.07, 'Tập thơ ấy mở đầu thế này:'],
+  [19.52, 21.92, 'Dân ta phải biết sử ta,'],
+  [22.37, 25.57, 'Cho tường gốc tích nước nhà Việt Nam.'],
+  [26.02, 28.42, 'Kể năm hơn bốn ngàn năm,'],
+  [28.87, 32.07, 'Tổ tiên rực rỡ, anh em thuận hoà.'],
+  [32.52, 36.05, 'Hồi ấy, cứ mười người thì hơn chín người không biết chữ.'],
+  [36.33, 39.86, 'Nên Bác viết bằng thơ lục bát, nghe vài lần là thuộc.'],
+  [40.14, 42.19, 'Người này thuộc, kể cho người kia.'],
+  [42.47, 44.83, 'Cứ thế, sử ta đi khắp bản làng.'],
+  [45.11, 49.11, 'Hai trăm linh tám câu thơ, đi qua hơn bốn ngàn năm:'],
+  [49.39, 52.72, 'Hùng Vương, Hai Bà Trưng, Ngô Quyền, Lý Thường Kiệt,'],
+  [53.00, 55.33, 'Trần Hưng Đạo, Lê Lợi, Quang Trung.'],
+  [55.61, 57.38, 'Vì sao phải biết sử ta?'],
+  [57.66, 60.01, 'Cây có gốc mới đứng vững trước bão.'],
+  [60.29, 63.53, 'Người quên mình từ đâu đến, rất dễ bị dắt đi.'],
+  [63.81, 66.16, 'Và để giữ nước, Bác dặn một chữ:'],
+  [66.61, 69.01, 'Dân ta xin nhớ chữ đồng:'],
+  [69.46, 72.66, 'Đồng tình, đồng sức, đồng lòng, đồng minh.'],
+  [73.11, 76.64, 'Còn dòng 1945 ở trang cuối?'],
+  [76.92, 81.33, 'Ngày 2 tháng 9 năm ấy, ở Ba Đình, Bác đọc Tuyên ngôn Độc lập.'],
+  [81.61, 84.26, 'Lời ghi trong tập thơ đã thành sự thật.'],
+  [84.54, 88.07, 'Hôm nay, trên mạng, sử ta vẫn có lúc bị kể sai.'],
+  [88.35, 91.58, 'Gặp chuyện lạ, hãy mở sách, tìm nguồn trước khi tin.'],
+  [91.86, 95.10, 'Biết mình từ đâu đến, mới biết mình nên đi đâu.']
+];
+const cs = i => CAP[i][0], ce = i => CAP[i][1];
+const at = (i, f) => lerp(cs(i), ce(i), f);
+const END2 = ce(CAP.length - 1) + 0.9;
+DUR = END2;
+const bell = (t, a, d = 0.5) => { const k = pr(t, a, a + d); return k > 0 && k < 1 ? Math.sin(k * Math.PI) : 0; };
+const QUOTE = [5, 6, 7, 8, 20, 21];            // câu thơ
+const isQuote = i => QUOTE.includes(i);
+
+// ---------- phụ đề ----------
+const subLine = (text, y0 = 1330, quote = false) => {
+  const size = quote ? 64 : 62, maxW = 900, font = quote ? F_SERIF : F_SANS;
+  cvs.font = `${quote ? 'italic 600' : '800'} ${size}px ${font}`;
+  const lines = [[]]; let w = 0;
+  text.split(' ').forEach(x => { const ww = cvs.measureText(x + ' ').width; if (w + ww > maxW && lines[lines.length - 1].length) { lines.push([]); w = 0; } lines[lines.length - 1].push(x); w += ww; });
+  const top = y0 - (lines.length - 1) * 43;
+  return lines.map((li, j) => quote
+    ? T(540, top + j * 86, li.join(' '), size, '#F6E7C1', { font: F_SERIF, italic: true, w: 600, stroke: '#120B08', sw: 12 })
+    : T(540, top + j * 86, li.join(' '), size, '#FFD54A', { stroke: '#120B08', sw: 12 })).join('');
+};
+const caption = (t) => { const i = CAP.findIndex(x => t >= x[0] && t < x[1] + 0.15); return i >= 0 ? subLine(CAP[i][2], 1330, isQuote(i)) : ''; };
+const subsAt = (list, t, y0) => { const c = list.find(x => t >= x[0] && t < x[1]); return c ? subLine(c[2], y0) : ''; };
+const bottomBand = () => R(0, 1150, W, 770, 0, 'url(#bot)', 0);
+
+// ---------- đồ dùng chung ----------
+const HAND = '#F7F5F1', HAND_D = '#DCD8D2', KAKI = '#BFAE7E', KAKI_D = '#9E8C5C';
+const zoomAt = (inner, cx, cy, z, sx = 540, sy = 600) => G(inner, `translate(${sx} ${sy}) scale(${z.toFixed(3)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`);
+const stars = (t, n = 34, seed = 3, y1 = 760, x0 = 0, xw = 1080) => { let s = ''; for (let i = 0; i < n; i++) { const x = x0 + (i * 97.3 + seed * 31) % xw, y = 40 + (i * 151.7 + seed * 17) % y1; s += C(x.toFixed(1), y.toFixed(1), 2.6, '#FFF6D8', 0, '', `opacity="${(0.35 + 0.35 * Math.sin(t * 2 + i)).toFixed(2)}"`); } return s; };
+const lampGlowAt = (x, y, t, r = 360) => { const f = 1 + 0.04 * Math.sin(t * 9) + 0.03 * Math.sin(t * 23); return `<ellipse cx="${x}" cy="${y}" rx="${(r * f).toFixed(1)}" ry="${(r * f).toFixed(1)}" fill="url(#lampGlow)"/>`; };
+const qBubble = (x, y, k, r = 1) => k <= 0 ? '' : G(`<ellipse cx="0" cy="0" rx="150" ry="130" fill="#FBF6EA" stroke="${INK}" stroke-width="7"/>` + T(0, 62, '?', 190, INK, { font: F_SERIF }), `translate(${x} ${y}) scale(${(k * r).toFixed(3)})`);
+const mark = (x, y, ch, k, size = 90) => k <= 0 ? '' : G(T(0, 0, ch, size, '#F2C84B', { font: F_SERIF, stroke: INK, sw: 10 }), `translate(${x} ${y}) scale(${k.toFixed(3)})`);
+const woodTag = (x, y, text, k = 1, rot = 0, size = 54) => { if (k <= 0) return ''; const w = mw(text, size, F_SERIF, false, 700) + size * 1.7;
+  return G(R(-w / 2, -size * 1.1, w, size * 2.2, 12, '#EFE3C5', 6, '#3A2A1C') + R(-w / 2 + 12, -size * 1.1 + 12, w - 24, size * 2.2 - 24, 7, 'none', 2, '#8A6A44') + T(0, size * 0.35, text, size, '#2A1E14', { font: F_SERIF }),
+    `translate(${x} ${y}) rotate(${rot}) scale(${k.toFixed(3)})`); };
+const coTree = (x, y, h, col) => { const tx = x + 4, ty = y - h; let s = P(`M${x},${y} Q${x + 14},${(y - h * 0.5).toFixed(1)} ${tx},${ty}`, 'none', 12, col);
+  for (let i = 0; i < 11; i++) { const a = Math.PI * (1.05 + i * 0.09), r = h * 0.34; s += P(`M${tx},${ty} Q${(tx + Math.cos(a) * r * 0.6).toFixed(1)},${(ty + Math.sin(a) * r * 0.6 - 18).toFixed(1)} ${(tx + Math.cos(a) * r).toFixed(1)},${(ty + Math.sin(a) * r * 0.55 + r * 0.25).toFixed(1)}`, 'none', 10, col); }
+  return s; };
+// núi đá vôi Cao Bằng
+const karst = (t, day = true) => {
+  let s = R(0, 0, W, H, 0, day ? 'url(#noonSky)' : 'url(#nightSky)', 0) + (day ? '' : stars(t, 40, 5, 520));
+  const m = day ? ['#93A9A6', '#71907A', '#5C7C5A', '#4A6A44'] : ['#2C3756', '#232D47', '#1B2338', '#121826'];
+  s += P('M0,760 Q40,520 110,560 Q150,380 230,420 Q260,600 330,600 Q370,360 450,380 Q500,560 560,600 Q610,330 700,350 Q740,560 800,580 Q860,400 930,420 Q980,600 1080,560 L1080,1300 L0,1300 Z', m[0], 0);
+  s += P('M0,880 Q60,700 140,720 Q190,600 270,640 Q320,800 400,800 Q460,640 540,660 Q600,820 680,820 Q740,660 830,690 Q890,840 1080,800 L1080,1300 L0,1300 Z', m[1], 0);
+  s += R(0, 800, W, 200, 0, 'url(#mist)', 0);
+  s += P('M0,1000 Q240,940 520,980 Q800,1020 1080,960 L1080,1920 L0,1920 Z', m[2], 0);
+  return s;
+};
+const lampOil = (x, y, t) => lampGlowAt(x, y - 80, t, 420) + R(x - 40, y - 16, 80, 22, 8, '#6E5130', 5) +
+  P(`M${x - 34},${y - 16} Q${x - 50},${y - 80} ${x - 22},${y - 130} L${x + 22},${y - 130} Q${x + 50},${y - 80} ${x + 34},${y - 16} Z`, '#F3EEDF', 6, INK, 'opacity="0.85"') +
+  P(`M${x},${y - 52} Q${x - 12},${y - 80} ${x},${(y - 106 - 4 * Math.sin(t * 9)).toFixed(1)} Q${x + 12},${y - 80} ${x},${y - 52} Z`, '#F2A23A', 3, '#C2611A');
+// trống đồng (mặt trống nhìn thẳng)
+const drumFace = (x, y, r, a = 1) => { let s = C(0, 0, r, '#B48942', 6, '#5A4020') + C(0, 0, r * 0.93, 'none', 3, '#6E5126');
+  [0.82, 0.62, 0.42, 0.24].forEach(k => { s += C(0, 0, r * k, 'none', 4, '#6E5126'); });
+  for (let i = 0; i < 14; i++) { const ang = i * Math.PI * 2 / 14; s += P(`M${(Math.cos(ang - 0.12) * r * 0.06).toFixed(1)},${(Math.sin(ang - 0.12) * r * 0.06).toFixed(1)} L${(Math.cos(ang) * r * 0.22).toFixed(1)},${(Math.sin(ang) * r * 0.22).toFixed(1)} L${(Math.cos(ang + 0.12) * r * 0.06).toFixed(1)},${(Math.sin(ang + 0.12) * r * 0.06).toFixed(1)} Z`, '#E2C27E', 0); }
+  for (let i = 0; i < 18; i++) { const ang = i * Math.PI * 2 / 18, rr = r * 0.72; const bx = Math.cos(ang) * rr, by = Math.sin(ang) * rr;
+    s += P(`M${(bx - r * 0.05).toFixed(1)},${(by + r * 0.02).toFixed(1)} Q${bx.toFixed(1)},${(by - r * 0.05).toFixed(1)} ${(bx + r * 0.07).toFixed(1)},${(by - r * 0.01).toFixed(1)}`, 'none', 4, '#6E5126', `transform="rotate(${(ang * 57.3 + 90).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})"`); }
+  for (let i = 0; i < 36; i++) { const ang = i * Math.PI * 2 / 36; s += C((Math.cos(ang) * r * 0.52).toFixed(1), (Math.sin(ang) * r * 0.52).toFixed(1), Math.max(2, r * 0.02).toFixed(1), '#6E5126', 0); }
+  return G(s, `translate(${x} ${y})`, `opacity="${a.toFixed(2)}"`); };
+const chip = (text, k, y = 120) => { if (k <= 0) return ''; const w = mw(text, 34, F_SANS, false, 800) + 64; const x0 = W - 60 - w; return G(R(x0, y - 42, w, 84, 42, '#1B0F0B', 4, '#C9A45C', 'opacity="0.88"') + T(x0 + w / 2, y + 12, text, 34, '#F2E3BF', { w: 800 }), '', `opacity="${k.toFixed(2)}"`); };
+
+
+// ---------- trang "Những năm quan trọng" ----------
+const yearPage = (t, i) => {
+  let s = R(0, 0, W, H, 0, 'url(#wood)', 0) + lampGlowAt(880, 220, t, 560) + `<ellipse cx="540" cy="700" rx="470" ry="420" fill="#000" opacity="0.2"/>`;
+  s += G(R(-380, -470, 760, 940, 8, '#EFE3C5', 6, '#3A2A1C') + R(-356, -446, 712, 892, 4, 'none', 2, '#B9A57A') +
+    T(0, -360, 'NHỮNG NĂM QUAN TRỌNG', 46, '#2A1E14', { font: F_SERIF }) + P('M-240,-330 L240,-330', 'none', 3, '#8A6A44') +
+    [0, 1, 2, 3, 4, 5, 6, 7].map(k => R(-300, -270 + k * 72, 90, 18, 9, '#BFAE8A', 0) + R(-180, -270 + k * 72, 260 + (k * 53) % 200, 18, 9, '#CFC0A0', 0)).join(''), 'translate(540 640) rotate(-1.5)');
+  const k = eo(pr(t, cs(i) + 0.3, cs(i) + 1.2));
+  const y = 640 + 330;
+  s += G(R(-330, -54, 660 * k, 80, 10, '#F2D35A', 0, '', 'opacity="0.75"'), `translate(540 ${y}) rotate(-1.5)`);
+  s += G(T(-300, 0, '1945', 58, '#1E130D', { font: F_SERIF, a: 'start' }) + T(-140, 0, '– Việt Nam độc lập', 54, '#1E130D', { font: F_SERIF, a: 'start', italic: true, w: 600 }), `translate(540 ${y}) rotate(-1.5)`);
+  const z = lerp(1.0, 1.25, eo(pr(t, cs(i), ce(i) + 0.3)));
+  return zoomAt(s, 540, lerp(640, 900, eo(pr(t, cs(i), ce(i)))), z, 540, 700);
+};
+const book = (x, y, s = 1, rot = 0) => G(R(-60, -80, 120, 160, 6, '#D9C79E', 5, '#3A2A1C') + R(-46, -56, 92, 30, 4, '#B8A06E', 0) + P('M-60,-80 L-60,80', 'none', 8, '#8A6A44'), `translate(${x} ${y}) rotate(${rot}) scale(${s})`);
+// ---------- 3 · bìa sách ----------
+const sCover = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#wood)', 0) + lampGlowAt(860, 260, t, 560);
+  const k = eo(pr(t, cs(4), ce(4) + 0.4)), open = eo(pr(t, at(4, 0.55), ce(4) + 0.35));
+  s += G(R(-330, -440, 660, 880, 10, '#3A2A1C', 0, '', 'opacity="0.35" transform="translate(16 22)"') +
+    R(-330, -440, 660, 880, 10, '#E3D3AC', 7, '#3A2A1C') + R(-300, -410, 600, 820, 6, 'none', 3, '#8A6A44') +
+    T(0, -170, 'LỊCH SỬ', 96, '#2A1E14', { font: F_SERIF }) + T(0, -50, 'NƯỚC TA', 96, '#2A1E14', { font: F_SERIF }) +
+    drumFace(0, 170, 110, 0.9) + T(0, 360, 'Việt Minh tuyên truyền bộ · 1942', 34, '#5A4632', { font: F_SERIF, italic: true, w: 600 }),
+    `translate(${(540 - 330 * open).toFixed(1)} ${lerp(700, 660, k).toFixed(1)}) scale(${(1 - 0.85 * open).toFixed(3)} 1) translate(${(330 * open).toFixed(1)} 0)`);
+  return s;
+};
+// ---------- 4–7 · bốn câu thơ trên trang giấy ----------
+const penHand = (x, y, t = 0) => { const w = Math.sin(t * 14) * 1.5;
+  return G(
+  `<ellipse cx="230" cy="250" rx="230" ry="60" fill="#000" opacity="0.13" transform="rotate(42 230 250)"/>` +
+  P('M140,150 Q196,92 252,118 L560,420 Q500,500 420,490 L120,200 Z', '#66654A', 6) + P('M252,118 L560,420 Q540,450 510,470 L230,150 Z', '#4F4E38', 0, '', 'opacity="0.7"') +
+  P('M132,170 Q186,110 254,124 L276,150 Q206,136 152,196 Z', '#4F4E38', 5) +
+  P('M38,16 Q92,-12 150,22 Q198,54 188,112 Q174,160 116,156 Q60,148 40,102 Q24,54 38,16 Z', HAND, 6) + P('M150,24 Q196,56 186,112 Q172,156 118,156 Q160,120 156,70 Q154,44 150,24 Z', HAND_D, 0) +
+  P('M0,0 L18,6 L8,16 Z', '#D9B45A', 3) + P('M18,6 L132,104 L120,118 L8,16 Z', '#3A2A1C', 4) +
+  P('M24,20 Q28,4 46,8 L94,40 Q104,54 90,60 L40,38 Q22,32 24,20 Z', HAND, 5) +
+  P('M14,40 Q10,22 28,22 Q50,28 70,52 Q76,68 60,68 Q34,62 14,40 Z', HAND, 5) +
+  P('M50,96 Q48,122 72,130 Q98,136 112,120', 'none', 5, INK),
+  `translate(${x} ${y}) rotate(${w.toFixed(2)})`); };
+const QLINES = [[5, 'Dân ta phải biết sử ta,'], [6, 'Cho tường gốc tích nước nhà Việt Nam.'], [7, 'Kể năm hơn bốn ngàn năm,'], [8, 'Tổ tiên rực rỡ, anh em thuận hoà.']];
+const poemPaper = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#wood)', 0) + lampGlowAt(900, 180, t, 540);
+  s += drumFace(540, 640, 560, 0.18 + 0.5 * eo(pr(t, cs(7), ce(8))));
+  s += `<ellipse cx="560" cy="640" rx="470" ry="380" fill="#000" opacity="0.18"/>` + R(120, 300, 840, 640, 10, '#FBF6EA', 6) + [380, 520, 660, 800].map(y => P(`M170,${y + 18} L910,${y + 18}`, 'none', 2, '#E2D8C2')).join('');
+  let pen = [700, 900];
+  QLINES.forEach(([i, txt], j) => {
+    const p = pr(t, cs(i), ce(i)); if (p <= 0) return;
+    const size = 54, w0 = mw(txt, size, F_SERIF, true, 600), sz = w0 > 760 ? size * 760 / w0 : size, w = Math.min(760, w0);
+    const indent = j % 2 === 0 ? 40 : 0, x0 = 540 - w / 2 + indent, y = 400 + j * 140;
+    s += `<clipPath id="ql${j}"><rect x="${(x0 - 10).toFixed(1)}" y="${y - 70}" width="${(w * p + 10).toFixed(1)}" height="110"/></clipPath>` +
+      `<g clip-path="url(#ql${j})">` + T(540 + indent, y, txt, sz.toFixed(1), '#2A1E14', { font: F_SERIF, italic: true, w: 600 }) + '</g>';
+    pen = p < 1 ? [x0 + w * p, y] : [x0 + w, y];
+  });
+  s += penHand(pen[0] + 6, pen[1] + 4, t);
+  return s;
+};
+const sPoem = (t) => poemPaper(t);
+const fire = (x, y, t, s = 1) => { let g = `<ellipse cx="0" cy="-60" rx="320" ry="260" fill="url(#lampGlow)"/>` + [[-60, 10], [60, 10], [0, 20]].map(([a, b]) => R(a - 70, b - 12, 140, 24, 10, '#5A3A22', 5, '#2A1B10', `transform="rotate(${a > 0 ? -18 : a < 0 ? 18 : 0} ${a} ${b})"`)).join('');
+  [[-30, 1.0, 0], [20, 1.25, 1.3], [0, 0.8, 2.1]].forEach(([dx, h, ph]) => { const f = 1 + 0.12 * Math.sin(t * 11 + ph); g += P(`M${dx - 40},0 Q${dx - 50},${(-70 * h * f).toFixed(1)} ${dx},${(-150 * h * f).toFixed(1)} Q${dx + 50},${(-70 * h * f).toFixed(1)} ${dx + 40},0 Z`, '#F2A23A', 4, '#C2611A') + P(`M${dx - 18},0 Q${dx - 20},${(-40 * h * f).toFixed(1)} ${dx},${(-80 * h * f).toFixed(1)} Q${dx + 20},${(-40 * h * f).toFixed(1)} ${dx + 18},0 Z`, '#FBE08A', 0); });
+  return G(g, `translate(${x} ${y}) scale(${s})`); };
+// ---------- 10–12 · cuộn tranh bốn ngàn năm ----------
+const elephant = (s = 1) => G(`<ellipse cx="0" cy="0" rx="120" ry="78" fill="#9A958E" stroke="${INK}" stroke-width="6"/>` + [-70, -30, 40, 80].map(x => R(x - 18, 40, 36, 80, 10, '#8A857E', 6)).join('') +
+  C(110, -30, 60, '#9A958E', 6) + P('M150,-10 Q190,40 170,110 Q160,120 150,108 Q164,50 130,10 Z', '#9A958E', 6) + P('M80,-60 Q60,-10 92,20 Q120,-10 110,-60 Z', '#8A857E', 5) + C(124, -46, 6, INK, 0) + P('M146,14 Q170,20 186,4', 'none', 6, '#F3EEDF') +
+  R(-70, -110, 110, 50, 8, '#8A5A34', 6) + P('M-15,-110 L-15,-190', 'none', 6, '#5A3A22') + P('M-15,-190 L50,-170 L-15,-150 Z', '#E2C27E', 5), `scale(${s})`);
+const stakes = (s = 1) => G(R(-170, 20, 340, 140, 0, '#5B87A6', 0) + [0, 1, 2].map(k => P(`M-170,${40 + k * 34} q42,-14 85,0 t85,0 t85,0 t85,0`, 'none', 5, '#C9E0EC')).join('') +
+  [-110, -60, -10, 40, 90].map((x, k) => P(`M${x},${-60 + (k % 2) * 20} L${x + 14},90 L${x - 14},90 Z`, '#7A5534', 5)).join(''), `scale(${s})`);
+const sword = (s = 1, rot = 0) => G(P('M-12,-150 L12,-150 L10,60 L-10,60 Z', '#DDE2E6', 5) + P('M0,-170 L12,-150 L-12,-150 Z', '#DDE2E6', 5) + R(-50, 60, 100, 20, 6, '#C9A15A', 5) + R(-12, 80, 24, 70, 6, '#5A3A22', 5) + C(0, 156, 14, '#C9A15A', 5), `rotate(${rot}) scale(${s})`);
+const horse = (s = 1, t = 0) => { const ph = Math.sin(t * 12) * 0.35; let g = '';
+  [[-70, 1], [-40, -1], [50, 1], [80, -1]].forEach(([lx, d]) => { g += P(`M${lx},20 L${(lx + 22 * ph * d).toFixed(1)},110`, 'none', 26, INK) + P(`M${lx},20 L${(lx + 22 * ph * d).toFixed(1)},110`, 'none', 16, '#7A4E2C'); });
+  g += `<ellipse cx="0" cy="0" rx="115" ry="55" fill="#7A4E2C" stroke="${INK}" stroke-width="6"/>` + P('M70,-20 Q110,-90 130,-120 L165,-100 Q140,-60 110,0 Z', '#7A4E2C', 6) +
+    `<ellipse cx="170" cy="-104" rx="46" ry="26" fill="#7A4E2C" stroke="${INK}" stroke-width="6" transform="rotate(25 170 -104)"/>` + C(160, -116, 5, INK, 0) + P('M85,-40 Q100,-110 128,-140 Q112,-100 100,-40 Z', '#2A1E16', 0) +
+    P(`M-110,-10 Q-170,${(10 + 20 * ph).toFixed(1)} -160,70`, 'none', 16, '#2A1E16') + P('M-20,-70 L-20,-200', 'none', 6, '#5A3A22') + P('M-20,-200 L60,-180 L-20,-160 Z', '#E2C27E', 5);
+  return G(g, `scale(${s})`); };
+const lake = (s = 1) => G(`<ellipse cx="0" cy="80" rx="150" ry="46" fill="#5B87A6" stroke="${INK}" stroke-width="5"/>` + P('M-70,80 q35,-12 70,0 t70,0', 'none', 4, '#C9E0EC') + G(sword(0.7), 'translate(0 -40)'), `scale(${s})`);
+const ERAS = [
+  ['Hùng Vương', () => drumFace(0, 0, 130)], ['Hai Bà Trưng', () => elephant(0.95)], ['Ngô Quyền', () => stakes(0.95)],
+  ['Lý Thường Kiệt', () => BLS.place(BLS.ly_thuong_kiet({ expr: 'determined' }), { x: 0, y: 360, h: 560 })],
+  ['Trần Hưng Đạo', () => G(stakes(0.9), 'translate(0 40)') + sword(0.75, 15)], ['Lê Lợi', () => lake(1.0)], ['Quang Trung', (t) => horse(0.85, t)]];
+const ERA_T = () => [at(13, 0.7), at(14, 0.12), at(14, 0.45), at(14, 0.8), at(15, 0.2), at(15, 0.55), at(15, 0.88)];
+const sScroll = (t) => {
+  let s = karst(t, true) + R(0, 0, W, H, 0, '#2A2018', 0, '', 'opacity="0.55"');
+  const tt = ERA_T(); let p = 0;
+  if (t <= tt[0]) p = lerp(-0.8, 0, eo(pr(t, cs(13), tt[0])));
+  else { for (let i = 0; i < tt.length - 1; i++) if (t > tt[i]) p = i + eo(pr(t, tt[i], tt[i + 1] - 0.05)); if (t > tt[tt.length - 1]) p = tt.length - 1; }
+  s += R(-20, 380, W + 40, 680, 0, '#E9DCB8', 8, '#5A4020') + R(-20, 410, W + 40, 620, 0, 'none', 3, '#B9A57A');
+  s += `<clipPath id="scr"><rect x="0" y="384" width="${W}" height="672"/></clipPath><g clip-path="url(#scr)">`;
+  ERAS.forEach(([name, ico], i) => { const x = 540 + (i - p) * 430; if (Math.abs(x - 540) > 760) return;
+    const cur = Math.max(0, 1 - Math.abs(i - p)), sc = 0.85 + 0.2 * cur;
+    s += G(`<clipPath id="ei${i}"><circle cx="0" cy="0" r="170"/></clipPath>` + C(0, 0, 176, '#F6EEDA', 7, '#5A4020') + `<g clip-path="url(#ei${i})">${ico(t)}</g>` + C(0, 0, 170, 'none', 3, '#B9A57A') +
+      T(0, 262, name, 50, '#2A1E14', { font: F_SERIF }), `translate(${x.toFixed(1)} 620) scale(${sc.toFixed(3)})`, `opacity="${(0.55 + 0.45 * cur).toFixed(2)}"`);
+  });
+  s += '</g>' + R(-10, 360, 40, 720, 16, '#7A5534', 6, '#3A2A1C') + R(1050, 360, 40, 720, 16, '#7A5534', 6, '#3A2A1C');
+  s += T(540, 300, 'HƠN BỐN NGÀN NĂM', 56, '#F2E3BF', { font: F_SERIF, stroke: '#1B0F0B', sw: 10 });
+  return s;
+};
+const study = (t) => {
+  let s = R(0, 0, W, H, 0, '#3A2618', 0) + R(0, 0, W, 900, 0, '#4E3322', 0);
+  s += R(628, 166, 344, 588, 10, '#6B4A2E', 8) + `<image href="tai-nguyen/ban_do_nen.png" x="645" y="183" width="310" height="551"/>` + R(645, 183, 310, 551, 4, 'none', 4, '#3A2616');
+  s += R(60, 160, 480, 700, 10, '#5A3A26', 8) + [330, 500, 670].map(y => R(60, y, 480, 16, 0, '#3A2618', 0)).join('') + [[90, '#7A5A3A'], [150, '#2E4A7A'], [210, '#C9A15A'], [300, '#5C6B3E'], [360, '#8C6A3C'], [420, '#6B5034']].map(([x, c], i) => R(x, 200 + (i % 2) * 170, 44, 120, 4, c, 4)).join('');
+  s += G(R(-200, -46, 400, 92, 10, '#6B4A2E', 6) + T(0, 18, 'BÀN LỊCH SỬ', 46, CREAM, { font: F_SERIF }), 'translate(300 110)');
+  return s + dust(t, 22, 19);
+};
+// ---------- 14–15 · cây có gốc ----------
+const banyan = (x, y, s, t, roots, op = 1) => { const sway = Math.sin(t * 2.2) * 2; let g = '';
+  const rc = roots > 0 ? '#E2C27E' : '#5A3F26';
+  [[-40, 0, -260, 200], [-10, 0, -120, 260], [20, 0, 90, 250], [40, 0, 250, 190], [0, 0, 0, 300], [-30, 0, -200, 330], [30, 0, 200, 320]].forEach(([a, b, c, d]) => { g += P(`M${a},${b} Q${(a + c) / 2},${d * 0.4} ${c},${d}`, 'none', 22, '#2A1B10') + P(`M${a},${b} Q${(a + c) / 2},${d * 0.4} ${c},${d}`, 'none', 14, rc, `opacity="${(0.5 + 0.5 * roots).toFixed(2)}"`); });
+  g += P('M-70,0 Q-60,-200 -30,-320 L30,-320 Q60,-200 70,0 Z', '#6B4A2E', 7) + P('M-30,-300 Q-120,-360 -220,-340 M30,-300 Q120,-370 230,-350', 'none', 22, '#6B4A2E');
+  g += G([[-200, -470, 190], [0, -560, 230], [200, -470, 190], [-110, -380, 170], [120, -380, 170]].map(([cx, cy, r]) => C(cx, cy, r, '#4E7A3E', 7, '#2A3A20')).join('') + C(-40, -600, 110, '#62904E', 0, '', 'opacity="0.6"'), `rotate(${sway.toFixed(2)} 0 -300)`);
+  [-160, -80, 70, 150].forEach(xx => { g += P(`M${xx},-340 Q${xx + 6},-200 ${xx + 2},-20`, 'none', 5, '#5A3F26', 'opacity="0.8"'); });
+  return G(g, `translate(${x} ${y}) scale(${s})`, op < 1 ? `opacity="${op}"` : ''); };
+const smallTree = (x, y, rot) => G(P('M0,0 L0,-140', 'none', 12, '#6B4A2E') + C(0, -190, 70, '#8FB060', 6, '#2A3A20'), `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+const sTree = (t) => {
+  let s = R(0, 0, W, 1060, 0, 'url(#rain)', 0) + R(0, 1060, W, H, 0, '#4A3524', 0) + R(0, 1050, W, 24, 0, '#6E8A4A', 0);
+  for (let i = 0; i < 14; i++) { const y = 120 + (i * 137) % 900, x = ((t * 900 + i * 260) % 1500) - 300; s += P(`M${x.toFixed(1)},${y} l180,-10`, 'none', 5, '#D9E2E8', 'opacity="0.45"'); }
+  const rk = eo(pr(t, at(17, 0.3), ce(17)));
+  s += banyan(380, 1060, 1.0, t, rk);
+  if (t >= cs(18) - 0.1) { const k = eo(pr(t, cs(18), ce(18) + 0.3)); s += smallTree(lerp(820, 1240, k), lerp(1050, 760, k), 70 * k); }
+  else s += smallTree(820, 1050, 4 * Math.sin(t * 5));
+  return s;
+};
+const star = (x, y, r, fill) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; p.push(`${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr).toFixed(1)}`); } return `<polygon points="${p.join(' ')}" fill="${fill}"/>`; };
+const flagVN = (x, y, s, t, ph = 0) => { const w = Math.sin(t * 4 + ph) * 8; return G(P('M0,0 L0,260', 'none', 7, '#5A3F26') + P(`M0,0 Q60,${w.toFixed(1)} 120,0 Q180,${(-w).toFixed(1)} 240,0 L240,160 Q180,${(160 - w).toFixed(1)} 120,160 Q60,${(160 + w).toFixed(1)} 0,160 Z`, '#C8322A', 4, '#5A1A14') + star(120, 80, 42, '#F6D04D'), `translate(${x} ${y}) scale(${s})`); };
+const phone = (x, y, s, screen) => G(R(-220, -400, 440, 800, 56, '#2B2B33', 8) + R(-196, -360, 392, 690, 18, '#F4EFE4', 0) + R(-60, -384, 120, 14, 7, '#14141A', 0) + screen, `translate(${x} ${y}) scale(${s})`);
+const room = (t) => R(0, 0, W, H, 0, '#2E2A33', 0) + lampGlowAt(860, 300, t, 620) + R(0, 1200, W, H, 0, '#3A2E26', 0) + R(80, 220, 300, 380, 8, '#1C2238', 6, '#1E1A22') + stars(t, 8, 9, 300, 90, 280) + P('M80,410 L380,410 M230,220 L230,600', 'none', 8, '#3A3542');
+const magnifier = (x, y, s) => G(C(0, 0, 70, '#DCE6EA', 10, '#3A2A1C', 'fill-opacity="0.3"') + P('M50,50 L130,130', 'none', 22, '#3A2A1C') + P('M-30,-30 Q-10,-50 20,-48', 'none', 6, '#FFFFFF'), `translate(${x} ${y}) scale(${s})`);
+const openBook = (x, y, s) => G(P('M0,0 Q-140,-30 -280,0 L-280,200 Q-140,170 0,200 Z', '#F3EBD6', 6, '#3A2A1C') + P('M0,0 Q140,-30 280,0 L280,200 Q140,170 0,200 Z', '#F3EBD6', 6, '#3A2A1C') +
+  [40, 80, 120, 160].map(yy => P(`M-240,${yy} Q-140,${yy - 20} -40,${yy}`, 'none', 4, '#C9BFA8') + P(`M40,${yy} Q140,${yy - 20} 240,${yy}`, 'none', 4, '#C9BFA8')).join(''), `translate(${x} ${y}) scale(${s})`);
+// ---------- nhân vật sống động (thư viện nguoi.js: mỗi người một gương mặt) ----------
+const NG = BLS.NGUOI;
+// người thường: chớp mắt, nghiêng đầu, thở theo nhịp riêng (seed)
+const ng = (key, x, y, h, o = {}, t = 0, seed = 1) => { const L = BLS.song(t, seed);
+  return BLS.place(BLS.nguoi(Object.assign({}, NG[key], { blink: L.blink, tilt: L.tilt, nod: L.nod }, o)), { x, y, h, flip: !!o.flip }); };
+const bac = (t, x, y, h, pose = 'behind', expr = 'smile', o = {}) => { const f = () => BLS.bac_ho(Object.assign({ variant: 'tran', pose, expr }, o));
+  return BLS.place(BLS.song(t, 7).blink ? BLS.blinking(f) : f(), { x, y, h }); };
+const hostAt = (t, x, y, h, o = {}) => { const f = () => BLS.host(o); return BLS.place(BLS.song(t, 11).blink ? BLS.blinking(f) : f(), { x, y, h }); };
+// tâm đầu (đơn vị R, tính từ chân) để canh khung cận mặt
+const headY = key => { const p = NG[key]; return -3.45 + 2.5 * (1 - (p.tuoi === 'tre_em' ? 0.74 : p.tuoi === 'thieu_nien' ? 0.9 : 1)) + (p.tuoi === 'gia' ? 0.06 : 0); };
+// lắc đầu: dao động quanh 0 trong khoảng [a, a + d]
+const shake = (t, a, d = 1.4, f = 2.6) => { const k = pr(t, a, a + d); return k > 0 && k < 1 ? Math.sin((t - a) * f * 2 * Math.PI) * Math.sin(k * Math.PI) : 0; };
+const talkIn = (t, a, b, seed, amp = 1) => t >= a && t <= b ? BLS.noi(t, seed) * amp : 0;
+
+// ---------- 0 · hôm nay: một bạn trẻ mở tập thơ cũ ----------
+const shelf = (x, y, w, h) => { let s = R(x, y, w, h, 6, '#4A3020', 6, '#2A1A10'); const rh = (h - 30) / 4, cols = ['#7A4E2C', '#3E5A6E', '#8C6A3C', '#5C6B3E', '#6B4A5A', '#C9A15A', '#4A5A70'];
+  for (let r = 0; r < 4; r++) { const yb = y + 20 + (r + 1) * rh - 14; s += R(x + 10, yb, w - 20, 12, 2, '#2A1A10', 0);
+    let xx = x + 16, i = 0; while (xx < x + w - 50) { const bw = 22 + ((i * 37 + r * 13) % 22), bh = rh - 34 - ((i * 17 + r * 7) % 22);
+      s += R(xx, yb - bh, bw, bh, 3, cols[(i + r * 3) % cols.length], 3, '#1E130D'); xx += bw + 5; i++; } }
+  return s; };
+const rays = (x, y, t, k, r = 420) => { if (k <= 0) return ''; let s = '';
+  for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.28 + 0.05 * Math.sin(t * 1.3 + i), w = 0.05;
+    s += P(`M${x},${y} L${(x + Math.cos(a - w) * r).toFixed(1)},${(y + Math.sin(a - w) * r).toFixed(1)} L${(x + Math.cos(a + w) * r).toFixed(1)},${(y + Math.sin(a + w) * r).toFixed(1)} Z`, '#FFE7A8', 0, '', `opacity="${(0.16 * k).toFixed(3)}"`); }
+  return s + `<ellipse cx="${x}" cy="${y}" rx="${(260 * k).toFixed(1)}" ry="${(200 * k).toFixed(1)}" fill="url(#warmGlow)"/>`; };
+const sHook = (t) => {
+  let s = R(0, 0, W, H, 0, '#2B2230', 0) + shelf(40, 120, 1000, 880) + R(0, 0, W, H, 0, '#120C10', 0, '', 'opacity="0.4"') + lampGlowAt(860, 640, t, 520);
+  const sur = t > at(0, 0.5), glow = eo(pr(t, 0.3, at(0, 0.55)));
+  s += rays(540, 1080, t, glow);
+  s += ng('ban_tre_nu', 540, 1450, 1200, { pose: 'hold', prop: 'sach', mauProp: '#B9A26E', expr: sur ? 'surprised' : 'neutral', look: sur ? [0, 0] : [0, 1] }, t, 3);
+  s += R(-20, 1170, W + 40, 800, 0, '#5A3A26', 6, '#2A1A10') + R(-20, 1170, W + 40, 26, 0, '#7A5534', 0);
+  s += qBubble(880, 420, popS(t, at(0, 0.55), 0.3), 0.5);
+  return zoomAt(s, 540, 900, lerp(1.0, 1.07, pr(t, 0, ce(0))), 540, 900);
+};
+// ---------- 1 · hang Pác Bó, Bác viết ----------
+const sCave = (t) => {
+  let s = karst(t, false);
+  s += P('M0,0 L1080,0 L1080,1920 L0,1920 Z M120,1120 Q90,560 330,330 Q540,170 760,330 Q990,560 960,1120 Z', '#1A1512', 0, '', 'fill-rule="evenodd"');
+  s += P('M120,1120 Q90,560 330,330 Q540,170 760,330 Q990,560 960,1120', 'none', 18, '#2C2520');
+  [[60, 300, 140], [930, 420, 120], [40, 900, 180], [990, 1000, 150]].forEach(([x, y, r]) => { s += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.6}" fill="#241D18"/>`; });
+  s += P('M0,1120 L1080,1120 L1080,1920 L0,1920 Z', '#221B16', 0) + lampGlowAt(700, 1040, t, 640);
+  s += bac(t, 500, 1520, 980, 'write', 'thinking', { ao: 'oliu' });
+  s += P('M150,1180 Q160,1130 230,1120 L860,1120 Q930,1130 940,1180 L960,1290 Q540,1330 130,1290 Z', '#6A625A', 7, '#2A2420') + P('M180,1170 L900,1170', 'none', 4, '#857C72');
+  s += R(330, 1132, 300, 40, 4, '#F3EBD6', 4, '#3A2A1C', 'transform="rotate(-3 480 1150)"') + lampOil(760, 1150, t);
+  return zoomAt(s, 540, 960, lerp(1.0, 1.08, pr(t, cs(1) - 0.2, ce(1))), 540, 960);
+};
+const sYear = (t) => yearPage(t, 2);
+// ---------- 3 · nhiều người lắc đầu ----------
+const nhaSan = (x, y, s, lit = false) => G([-150, -60, 60, 150].map(px => R(px - 8, -10, 16, 130, 3, '#5A3F26', 4)).join('') + R(-190, -40, 380, 40, 4, '#6B4A2E', 5) +
+  R(-170, -190, 340, 150, 4, '#8C6A44', 5) + [-110, -55, 55, 110].map(px => P(`M${px},-190 L${px},-40`, 'none', 3, '#6B4A2E')).join('') + R(-40, -150, 80, 110, 3, lit ? '#F2C46A' : '#3A2A1C', 4) +
+  P('M-235,-176 L0,-330 L235,-176 Z', '#8A7A52', 6) + [0.3, 0.6].map(k => P(`M${(-235 * (1 - k)).toFixed(1)},${(-176 - 154 * k).toFixed(1)} L${(235 * (1 - k)).toFixed(1)},${(-176 - 154 * k).toFixed(1)}`, 'none', 3, '#6E6040')).join(''),
+  `translate(${x} ${y}) scale(${s})`);
+const sDoubt = (t) => {
+  const a = cs(3);
+  let s = karst(t, true) + coTree(90, 1060, 320, '#4A6A44') + nhaSan(860, 1000, 0.85) + R(0, 1040, W, H, 0, '#7E8A5A', 0);
+  s += ng('can_bo', 190, 1400, 600, { pose: 'hold', prop: 'sach', mauProp: '#CDB98A', expr: 'happy', talk: talkIn(t, a - 0.2, a + 0.5, 2) }, t, 2);
+  s += ng('ong_lao', 440, 1330, 540, { expr: 'doubt', turn: 0.8 * shake(t, a + 0.2, 1.5), prop: 'gay' }, t, 4);
+  s += ng('me_tay', 680, 1370, 560, { expr: 'worried', turn: 0.7 * shake(t, a + 0.45, 1.3, 2.3) }, t, 5);
+  s += ng('nong_dan', 910, 1410, 600, { expr: 'doubt', pose: 'hip', turn: 0.75 * shake(t, a + 0.3, 1.4, 2.8), flip: true }, t, 6);
+  s += qBubble(440, 560, popS(t, a + 0.35, 0.3), 0.42) + qBubble(910, 540, popS(t, a + 0.6, 0.3), 0.42);
+  return s;
+};
+// ---------- 9 · chín trên mười người không biết chữ ----------
+const STAT = ['nong_dan', 'me_tay', 'ong_lao', 'be_chan_trau', 'co_gai', 'ba_cu', 'chi_dan_toc', 'em_be_gai', 'du_kich', 'can_bo'];
+const medal = (key, cx, cy, r, k, lit, t, i) => { if (k <= 0) return '';
+  const sc = 0.56 * r, L = BLS.song(t, i + 3);
+  const fig = BLS.place(BLS.nguoi(Object.assign({}, NG[key], { blink: L.blink, tilt: L.tilt, expr: lit ? 'happy' : 'neutral', prop: null })), { x: cx, y: cy + 0.2 * r - headY(key) * sc, h: sc * 5.2 });
+  return G(`<clipPath id="md${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>` + C(cx, cy, r, lit ? '#F6E7B8' : '#6A6058', 0) +
+    `<g clip-path="url(#md${i})"${lit ? '' : ' filter="url(#gray)"'}>${fig}</g>` + C(cx, cy, r, 'none', 8, lit ? '#F2C84B' : '#2A2420'),
+    `translate(${cx} ${cy}) scale(${k.toFixed(3)}) translate(${-cx} ${-cy})`, lit ? '' : 'opacity="0.9"'); };
+const sStat = (t) => {
+  let s = R(0, 0, W, H, 0, '#2A2018', 0) + dust(t, 20, 9);
+  STAT.forEach((key, i) => { const x = 140 + (i % 5) * 200, y = 640 + Math.floor(i / 5) * 230; s += medal(key, x, y, 90, popS(t, cs(9) + 0.15 + i * 0.14, 0.3), i === 9, t, i); });
+  s += mark(540, 380, '90%', popS(t, at(9, 0.6), 0.4), 170);
+  return s;
+};
+// ---------- 10 · thơ lục bát bên bếp lửa ----------
+const sBep = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#roomWall)', 0) + R(0, 0, W, 700, 0, 'url(#phen)', 0) + R(0, 0, W, 700, 0, '#000', 0, '', 'opacity="0.5"') + R(0, 1120, W, H, 0, '#3A281C', 0);
+  s += `<ellipse cx="540" cy="1150" rx="620" ry="420" fill="url(#lampGlow)" opacity="0.7"/>`;
+  s += ng('ong_lao', 190, 1160, 470, { expr: 'smile', talk: BLS.noi(t, 8) * 0.45 }, t, 8) + ng('chi_dan_toc', 890, 1160, 470, { expr: 'smile', talk: BLS.noi(t, 9) * 0.45, flip: true }, t, 9);
+  s += ng('can_bo', 540, 1190, 560, { pose: 'read', prop: 'giay', expr: 'happy', talk: BLS.noi(t, 1) }, t, 1);
+  s += fire(540, 1300, t, 0.72);
+  s += ng('ba_cu', 150, 1420, 560, { expr: 'smile', talk: BLS.noi(t, 4) * 0.6 }, t, 4) + ng('be_chan_trau', 380, 1390, 600, { expr: 'happy', talk: BLS.noi(t, 5) * 0.8 }, t, 5);
+  s += ng('em_be_gai', 700, 1400, 520, { expr: 'laugh', flip: true }, t, 7) + ng('co_gai', 935, 1430, 580, { expr: 'smile', talk: BLS.noi(t, 6) * 0.6, flip: true }, t, 6);
+  s += [0, 1, 2].map(i => { const k = (t * 0.45 + i / 3) % 1; return T((540 + (i - 1) * 150 + 40 * Math.sin(t + i)).toFixed(1), (640 - 260 * k).toFixed(1), '♪', 64, '#F2D35A', { ex: `opacity="${(Math.sin(k * Math.PI) * 0.8).toFixed(2)}"` }); }).join('');
+  return s;
+};
+// ---------- 11–12 · người này kể cho người kia, đi khắp bản làng ----------
+const verseTok = (x, y, k = 1) => G(`<circle cx="0" cy="0" r="70" fill="url(#warmGlow)"/>` + R(-48, -28, 96, 56, 12, '#F6E7B8', 5, '#8A6A44') + P('M-32,-8 q8,-8 16,0 t16,0 t16,0 t16,0', 'none', 4, '#8A6A44') + P('M-32,10 q8,-8 16,0 t16,0 t16,0', 'none', 4, '#8A6A44'),
+  `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+const CHAIN = [['ba_cu', 220], ['em_be_gai', 620], ['nong_dan', 1030], ['co_gai', 1440], ['du_kich', 1850]];
+const chainScene = (t) => {
+  const a = cs(11) - 0.1, b = cs(12) + 0.8, k = pr(t, a, b), camX = -lerp(0, 1000, eo(k));
+  let w = R(0, 0, 2200, H, 0, 'url(#noonSky)', 0);
+  w += P('M0,900 Q200,640 420,700 Q640,520 900,640 Q1140,520 1380,660 Q1620,540 1880,650 Q2060,600 2200,700 L2200,1300 L0,1300 Z', '#8FA48A', 0) + R(0, 820, 2200, 200, 0, 'url(#mist)', 0);
+  w += P('M0,1000 Q500,950 1100,990 Q1700,1030 2200,980 L2200,1920 L0,1920 Z', '#7E9A5A', 0) + P('M-20,1520 Q1100,1440 2220,1520 L2220,1640 Q1100,1560 -20,1640 Z', '#D9C9A0', 0);
+  w += nhaSan(420, 1000, 0.55) + nhaSan(1250, 980, 0.6) + nhaSan(2000, 1000, 0.55) + coTree(820, 1010, 260, '#4A6A44') + coTree(1650, 1010, 240, '#4A6A44');
+  const hops = CHAIN.length - 1, u = k * hops, cur = Math.min(hops - 1, Math.floor(u)), f = u - cur;
+  CHAIN.forEach(([key, x], i) => {
+    const telling = i === cur && f < 0.55, got = i <= cur + (f > 0.8 ? 1 : 0);
+    w += ng(key, x, 1580, 640, { expr: got ? (i === cur + 1 ? 'happy' : 'smile') : 'neutral', turn: telling ? 0.7 : i === cur + 1 ? -0.5 : 0, talk: telling ? BLS.noi(t, i + 1) : 0, flip: false }, t, 30 + i);
+  });
+  if (k > 0 && k < 1) { const [ka, xa] = CHAIN[cur], [kb, xb] = CHAIN[cur + 1], sc = 640 / 5.2, ya = 1580 + headY(ka) * sc + 0.5 * sc, yb = 1580 + headY(kb) * sc;
+    const e = eo(f), px = lerp(xa + 0.6 * sc, xb - 0.9 * sc, e), py = lerp(ya, yb, e) - 220 * Math.sin(e * Math.PI);
+    for (let j = 1; j <= 5; j++) { const e2 = Math.max(0, e - j * 0.05), qx = lerp(xa + 0.6 * sc, xb - 0.9 * sc, e2), qy = lerp(ya, yb, e2) - 220 * Math.sin(e2 * Math.PI); w += C(qx.toFixed(1), qy.toFixed(1), 12 - j * 2, '#F6D77A', 0, '', `opacity="${(0.7 - j * 0.12).toFixed(2)}"`); }
+    w += verseTok(px, py, 1.0); }
+  return G(w, `translate(${camX.toFixed(1)} 0)`);
+};
+const VILLAGES = [[180, 760], [420, 620], [700, 700], [930, 560], [860, 860], [560, 960], [250, 1000], [980, 1040]];
+const valleyScene = (t) => {
+  const a = cs(12) + 0.6;
+  let s = R(0, 0, W, H, 0, 'url(#noonSky)', 0) + P('M0,560 Q180,380 360,440 Q560,300 760,400 Q940,300 1080,380 L1080,1300 L0,1300 Z', '#93A9A6', 0) + P('M0,700 Q300,560 600,640 Q860,560 1080,620 L1080,1300 L0,1300 Z', '#6E8E6A', 0) +
+    P('M0,820 Q540,740 1080,800 L1080,1920 L0,1920 Z', '#7E9A5A', 0) + [880, 940, 1000, 1060].map(y => P(`M0,${y} Q540,${y - 40} 1080,${y}`, 'none', 4, '#6B8A4A')).join('');
+  VILLAGES.forEach(([x, y], i) => { const k = eo(pr(t, a + i * 0.12, a + i * 0.12 + 0.4)); s += nhaSan(x, y, 0.28, k > 0.5) + (k > 0 ? `<circle cx="${x}" cy="${y - 50}" r="${(70 * k).toFixed(1)}" fill="url(#warmGlow)"/>` : ''); });
+  for (let i = 1; i < VILLAGES.length; i++) { const [x0, y0] = VILLAGES[i - 1], [x1, y1] = VILLAGES[i], k = pr(t, a + (i - 1) * 0.12, a + i * 0.12 + 0.1);
+    if (k > 0) { const xe = lerp(x0, x1, k), ye = lerp(y0, y1, k); s += P(`M${x0},${y0 - 20} L${xe.toFixed(1)},${(ye - 20).toFixed(1)}`, 'none', 7, '#F6D77A', 'stroke-dasharray="4 16" opacity="0.95"'); } }
+  return zoomAt(s, 540, 800, lerp(1.25, 1.0, eo(pr(t, a - 0.3, a + 0.9))), 540, 800);
+};
+const sChain = (t) => { const a = cs(12) + 0.6, k = pr(t, a - 0.3, a); return k <= 0 ? chainScene(t) : k >= 1 ? valleyScene(t) : chainScene(t) + G(valleyScene(t), '', `opacity="${k.toFixed(3)}"`); };
+// ---------- 16 · vì sao? ----------
+const sWhy = (t) => study(t) + hostAt(t, 460, 1560, 1100, { pose: 'think', expr: 'thinking' }) + qBubble(800, 560, popS(t, cs(16) + 0.2, 0.35), 0.8);
+// ---------- 19–21 · chữ đồng: mọi người đi tới, nắm tay ----------
+const DONG = [['nong_dan', 110], ['cong_nhan', 325], ['du_kich', 540], ['hoc_tro', 755], ['me_tay', 970]];
+const sDong = (t) => {
+  let s = karst(t, true) + R(0, 1180, W, H, 0, '#6E8A4A', 0) + P('M0,1180 Q540,1150 1080,1180', 'none', 6, '#5C7A3E');
+  const a = cs(19) - 0.1, join = at(21, 0.05), stamp = at(21, 0.55);
+  DONG.forEach(([key, x], i) => {
+    const left = i <= 2, t0 = a + (left ? i : 4 - i) * 0.12, kk = pr(t, t0, t0 + 1.9), x0 = left ? x - 980 : x + 980;
+    const walking = kk > 0 && kk < 1, hold = eo(pr(t, join, join + 0.45)), bounce = t > stamp ? -18 * Math.abs(Math.sin((t - stamp) * 7 + i)) * Math.max(0, 1 - (t - stamp) / 1.6) : 0;
+    const o = { expr: t > stamp ? 'laugh' : t > join ? 'happy' : 'smile', walk: walking ? t * 10 + i : null, flip: !left };
+    if (hold > 0) Object.assign(o, { pose: 'reach', armF: [lerp(9, 24, hold), lerp(-6, 4, hold)], armB: [lerp(9, 24, hold), lerp(-6, 4, hold)] });
+    s += ng(key, lerp(x0, x, eo(kk)), 1470 + bounce, 540, o, t, 20 + i);
+  });
+  const st = popS(t, stamp, 0.3);
+  if (st > 0) s += woodTag(540, 520, 'ĐỒNG', st * 1.6, -4, 80) + (t < stamp + 0.35 ? P('M330,690 L270,760 M750,690 L810,760 M540,720 L540,800', 'none', 8, '#F3EAD8') : '');
+  return s;
+};
+const sYear2 = (t) => yearPage(t, 22);
+// ---------- 23–24 · Ba Đình 2/9/1945 ----------
+const SKINS = ['#EBC7A0', '#D6A477', '#F7E4D0', '#B48055', '#E2B98E', '#C99A6E'];
+const crowdHead = (x, y, r, i, cheer, t) => {
+  let s = '';
+  if (cheer > 0 && i % 3 === 0) { const up = r * (2.2 + 0.3 * Math.sin(t * 8 + i)) * cheer; s += P(`M${x + r * 0.6},${y} L${(x + r * 0.9).toFixed(1)},${(y - up).toFixed(1)}`, 'none', r * 0.45, '#5A3F26') +
+    P(`M${(x + r * 0.9).toFixed(1)},${(y - up).toFixed(1)} l${(r * 1.3).toFixed(1)},${(r * 0.25).toFixed(1)} l${(-r * 1.3).toFixed(1)},${(r * 0.55).toFixed(1)} Z`, '#C8322A', 2, '#5A1A14'); }
+  s += C(x, y, r, SKINS[(i * 7) % SKINS.length], 3, INK);
+  const h = (i * 5 + Math.floor(i / 7)) % 5;
+  if (h === 0) s += P(`M${x - r * 1.7},${(y - r * 0.3).toFixed(1)} L${x},${(y - r * 1.9).toFixed(1)} L${x + r * 1.7},${(y - r * 0.3).toFixed(1)} Z`, '#E6CF96', 3, INK);
+  else if (h === 1) s += P(`M${x - r * 1.05},${(y - r * 0.3).toFixed(1)} Q${x},${(y - r * 1.75).toFixed(1)} ${x + r * 1.05},${(y - r * 0.3).toFixed(1)} Z`, '#A79A68', 3, INK) + `<ellipse cx="${x}" cy="${(y - r * 0.3).toFixed(1)}" rx="${(r * 1.4).toFixed(1)}" ry="${(r * 0.25).toFixed(1)}" fill="#B9AB78" stroke="${INK}" stroke-width="3"/>`;
+  else if (h === 2) s += P(`M${x - r * 1.05},${(y - r * 0.15).toFixed(1)} Q${x},${(y - r * 1.5).toFixed(1)} ${x + r * 1.05},${(y - r * 0.15).toFixed(1)} Z`, '#2C3754', 3, INK);
+  else s += P(`M${x - r},${y} Q${x - r},${(y - r * 1.08).toFixed(1)} ${x},${(y - r * 1.08).toFixed(1)} Q${x + r},${(y - r * 1.08).toFixed(1)} ${x + r},${y} Q${x},${(y - r * 0.45).toFixed(1)} ${x - r},${y} Z`, h === 3 ? '#1E1612' : '#E8E4DC', 0);
+  return s;
+};
+const sBaDinh = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#noonSky)', 0) + `<circle cx="860" cy="200" r="200" fill="url(#warmGlow)"/>`;
+  s += R(0, 700, W, 400, 0, '#7E9A6A', 0) + coTree(60, 960, 260, '#4A6A44') + coTree(1000, 960, 260, '#4A6A44');
+  s += R(300, 640, 480, 300, 6, '#D9CDB0', 6, '#5A4632') + R(280, 620, 520, 40, 6, '#B8A47E', 6, '#5A4632');
+  s += bac(t, 540, 940, 560, 'read', t > cs(24) ? 'smile' : 'serious');
+  s += flagVN(110, 470, 0.9, t, 0) + flagVN(760, 470, 0.9, t, 1.3);
+  const cheer = eo(pr(t, cs(24), cs(24) + 0.6));
+  s += R(0, 1250, W, H, 0, '#4A3A2A', 0);
+  for (let r = 0; r < 5; r++) { const rad = 24 + r * 4, y = 1000 + r * 56 + (cheer > 0 ? -6 * cheer * Math.abs(Math.sin(t * 6 + r)) : 0);
+    for (let i = 0; i < 14; i++) { const x = (i * 84 + (r % 2) * 42 - 20 + r * 7) % 1120; s += crowdHead(x, y, rad, r * 14 + i, cheer, t); } }
+  return s;
+};
+// ---------- 25–27 · bài học hôm nay (bạn trẻ ở cảnh mở đầu) ----------
+const feed = (t) => { let s = '';
+  for (let i = 0; i < 4; i++) { const k = popS(t, cs(25) + 0.2 + i * 0.35, 0.3); if (k <= 0) continue;
+    s += G(R(-176, -66, 352, 140, 14, '#FFFFFF', 3, '#D6D0C4') + C(-136, -26, 26, '#B9B2A4', 0) + R(-96, -40, 200 - (i % 2) * 50, 16, 8, '#C9C2B4', 0) + R(-96, -12, 240, 12, 6, '#D6D0C4', 0) + R(-150, 20, 300, 12, 6, '#D6D0C4', 0) + R(-150, 42, 220, 12, 6, '#D6D0C4', 0), `translate(0 ${-260 + i * 160}) scale(${k.toFixed(3)})`); }
+  const sk = popS(t, at(25, 0.75), 0.3);
+  if (sk > 0) s += G(R(-110, -46, 220, 92, 12, 'none', 8, '#3A2A1C') + T(0, 26, 'SAI', 70, '#3A2A1C', { font: F_SERIF }), `translate(60 -70) rotate(-12) scale(${(sk * 1.1).toFixed(3)})`, 'opacity="0.85"');
+  return s; };
+const sPhone = (t) => room(t) + phone(730, 620, 0.92, feed(t)) +
+  ng('ban_tre_nu', 250, 1760, 1300, { expr: t > at(25, 0.78) ? 'doubt' : 'thinking', look: [0.9, -0.6] }, t, 3);
+const sCheck = (t) => {
+  const ok = t > at(26, 0.72);
+  let s = room(t) + ng('ban_tre_nu', 540, 1640, 1100, { pose: 'hold', prop: 'sach', mauProp: '#5C6B3E', expr: ok ? 'smile' : 'determined', look: ok ? [0, 0] : [0, 0.9] }, t, 3);
+  s += R(-20, 1330, W + 40, 620, 0, '#5A3A26', 6, '#2A1A10') + R(-20, 1330, W + 40, 22, 0, '#7A5534', 0) + G(R(-90, -170, 180, 340, 30, '#2B2B33', 6), 'translate(170 1420) rotate(80)');
+  s += magnifier(lerp(420, 660, 0.5 + 0.5 * Math.sin(t * 1.6)), 1250, 0.85);
+  return s;
+};
+const ghost = (key, x, y, h, t, i) => G(ng(key, x, y, h, { pose: 'wave', expr: 'smile', armF: [122 + 14 * Math.sin(t * 5 + i), 44] }, t, 40 + i), '', 'opacity="0.42" filter="url(#sepia)"');
+const sRoad = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#dawn)', 0) + `<circle cx="660" cy="760" r="320" fill="url(#warmGlow)"/>` + C(660, 760, 90, '#FFF1C9', 0);
+  s += drumFace(220, 360, 170, 0.22) + banyan(230, 900, 0.55, t, 1, 0.5);
+  s += P('M0,900 Q300,860 540,880 Q800,900 1080,860 L1080,1920 L0,1920 Z', '#7E9A6A', 0);
+  s += P('M300,1920 L600,880 L700,880 L1020,1920 Z', '#D9C9A0', 0);
+  const off = (t * 0.9) % 1;
+  for (let j = 0; j < 6; j++) { const k = (j + off) / 6, y = 890 + 1030 * k * k, w2 = 4 + 14 * k; s += P(`M${(650 + 20 * k).toFixed(1)},${y.toFixed(1)} L${(650 + 22 * k).toFixed(1)},${(y + 30 + 120 * k).toFixed(1)}`, 'none', w2.toFixed(1), '#F6EEDA'); }
+  s += ghost('can_bo', 860, 1030, 300, t, 0) + ghost('me_tay', 960, 1060, 300, t, 1) + ghost('ong_lao', 420, 1030, 290, t, 2) + ghost('du_kich', 330, 1070, 310, t, 3);
+  const h2 = lerp(880, 980, pr(t, cs(27) - 0.2, ce(27) + 0.9));
+  s += ng('ban_tre_nu', 560, 1600, h2, { walk: t * 7.5, expr: 'smile' }, t, 3);
+  return s;
+};
+
+// ---------- dàn cảnh theo thời gian ----------
+const SCENES = [[0, sHook], [1, sCave], [2, sYear], [3, sDoubt], [4, sCover], [5, sPoem], [9, sStat], [10, sBep], [11, sChain], [13, sScroll], [16, sWhy], [17, sTree], [19, sDong], [22, sYear2], [23, sBaDinh], [25, sPhone], [26, sCheck], [27, sRoad]];
+const sceneStart = j => j === 0 ? 0 : cs(SCENES[j][0]) - 0.12;
+const refLabel = (a = 1) => a <= 0 ? '' : G(R(70, 110, 940, 130, 22, '#1B0F0B', 4, '#C9A45C', 'opacity="0.88"') +
+  T(540, 162, 'TRÍCH "LỊCH SỬ NƯỚC TA"', 32, '#E9D9B5', { w: 800 }) +
+  T(540, 216, 'Nguyễn Ái Quốc (Hồ Chí Minh) · 1942', 38, '#F2C84B', { font: F_SERIF, italic: true, w: 600 }), '', `opacity="${a.toFixed(2)}"`);
+const CHIPS = [[0, 0, 'HÔM NAY'], [1, 1, 'CUỐI 1941 · CAO BẰNG'], [23, 24, '2/9/1945 · BA ĐÌNH'], [25, 26, 'HÔM NAY']];
+function frame(tReal) {
+  const t = warp(tReal);
+  let j = 0; for (let k = 0; k < SCENES.length; k++) if (t >= sceneStart(k)) j = k;
+  let s = SCENES[j][1](t);
+  s += `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  s += bottomBand() + caption(t);
+  CHIPS.forEach(([a, b, txt]) => { s += chip(txt, pr(t, cs(a) - 0.1, cs(a) + 0.3) * (1 - pr(t, ce(b) + 0.1, ce(b) + 0.4))); });
+  s += refLabel(Math.max(pr(t, cs(5) - 0.3, cs(5)) * (1 - pr(t, ce(8), ce(8) + 0.4)), pr(t, cs(20) - 0.3, cs(20)) * (1 - pr(t, ce(21), ce(21) + 0.4))));
+  let black = 0;
+  for (let k = 1; k < SCENES.length; k++) { const st = sceneStart(k); const d = Math.abs(t - st); if (d < 0.14) black = Math.max(black, (1 - d / 0.14) * 0.8); }
+  if (black > 0) s += `<rect width="${W}" height="${H}" fill="#000" opacity="${black.toFixed(3)}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+}
+
+// ---------- thẻ kết ----------
+let INTRO = 0, CODA = 0, OUTRO = 0, SUBS_INTRO = [], SUBS_OUTRO = [];
+const svgWrap = s => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+const dip = (t, a, b, d = 0.3) => { let k = 0; if (t < a + d) k = 1 - pr(t, a, a + d); if (t > b - d) k = Math.max(k, pr(t, b - d, b)); return k > 0 ? R(0, 0, W, H, 0, '#000', 0, '', `opacity="${(k * 0.9).toFixed(3)}"`) : ''; };
+const outroScene = (t) => {  // thẻ kết kênh (giống tập Bốn đức): BÀN LỊCH SỬ, @banlichsu, câu đúc kết, huy hiệu Nhân vẫy tay + nháy mắt
+  let s = R(0, 0, W, H, 0, '#1B0F0B', 0) + dust(t, 40, 7);
+  s += R(56, 56, W - 112, H - 112, 28, 'none', 6, '#C9A45C') + R(76, 76, W - 152, H - 152, 20, 'none', 2, '#8A6A3C');
+  const k = eo(pr(t, 0.1, 0.7)), k2 = eo(pr(t, 0.35, 0.95));
+  s += G(T(540, 400, 'BÀN LỊCH SỬ', 118, '#F2C84B', { font: F_SERIF }) + T(540, 470, '@banlichsu', 46, '#E9D9B5', { w: 600 }), `translate(0 ${(24 * (1 - k)).toFixed(1)})`, `opacity="${k.toFixed(3)}"`);
+  s += G(T(540, 560, '“Dân ta phải biết sử ta.”', 46, '#E9D9B5', { font: F_SERIF, italic: true, w: 600 }), '', `opacity="${k2.toFixed(3)}"`);
+  const wink = (t > 1.25 && t < 1.7) || (t > 3.9 && t < 4.35) || t > OUTRO - 0.7;
+  const b = BLS.place(BLS.badge({ pose: 'wave', expr: wink ? 'wink' : 'happy', text: 'Mình là Nhân · Cảm ơn bạn!' }), { x: 0, y: 0, h: 790 });
+  const pop = popS(t, 0.45, 0.45), sway = Math.sin(t * 3.2) * 3;
+  if (pop > 0) s += G(b, `translate(540 1440) rotate(${sway.toFixed(2)} 0 -444) scale(${pop.toFixed(3)})`);
+  s += subsAt(SUBS_OUTRO, t, 1600);
+  return s + dip(t, 0, OUTRO + 1, 0.4);
+};
+function frameAll(T0) {
+  const t = T0 - INTRO;
+  if (t < DUR) return frame(t);
+  return svgWrap(outroScene(t - DUR));
+}
+
+window.setParts = (o) => { INTRO = o.intro || 0; CODA = o.coda || 0; OUTRO = o.outro || 0; SUBS_INTRO = o.subsIntro || []; SUBS_OUTRO = o.subsOutro || []; return true; };
+const stage = document.getElementById('stage');
+window.seek = t => { stage.innerHTML = frameAll(t); return true; };
+window.getDur = () => INTRO + DUR + CODA + OUTRO;
+window.setWarp = (pairs, dur) => { WARP = pairs; DUR = dur; return true; };
+// dựng theo phần: mã băm của khung (chuỗi SVG) để render.py lấy lại khung đã chụp
+const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + str.length.toString(36); };
+let LAST = '';
+window.hashAt = t => { LAST = frameAll(t); return cyrb53(LAST); };
+window.drawLast = () => { stage.innerHTML = LAST; return true; };
+window.preloadImages = () => Promise.all(['tai-nguyen/ban_do_nen.png'].map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
+const q = new URLSearchParams(location.search);
+seek(parseFloat(q.get('t') || '3'));
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { const t = (performance.now() - t0) / 1000 % DUR; seek(t); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

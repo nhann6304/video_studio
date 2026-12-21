@@ -64,3 +64,14 @@ Bản gốc của `characters.js` nằm trong thư mục làm việc của chủ
 ## Không đưa lên repo
 
 Video, tệp giọng, nhạc, ảnh chụp từ video YouTube, khoá API, mật khẩu, cookie. `.gitignore` đã chặn các đuôi video, âm thanh và tệp bí mật thường gặp; ảnh xem trước nhỏ tự chụp từ trang trong repo thì được.
+
+## Cập nhật 21/12/2026
+
+- `thu-vien-nhan-vat/`: thư viện nhân vật mới nhất (`characters.js` có thêm Hoàng, `nguoi.js`, `canh-tong.js`, bảng xem trước). Skill `ve-nhan-vat` cũng đã dùng bản `characters.js` này.
+- `.claude/skills/`: thêm `giong-doc-elevenlabs`, `giu-dung-lich-su`; cập nhật `luat-kenh`.
+- `tap/<tên-tập>/`: kịch bản các bản, `nghien-cuu.md` (nguồn tra cứu), lời đọc ElevenLabs, `video.html` + `render.py` dựng hình, nhân vật riêng của tập, ảnh bìa. Không có video, giọng, khung hình.
+- `tap/DANH-SACH-CHUA-DANG.md`: tập nào đã chốt, tập nào đang chờ.
+- `nghien-cuu/`: báo cáo giữ chân Shorts và video dài.
+- `cong-cu-yt/`: công cụ phân tích YouTube (viral, retention).
+- `anh-mung-1k/`: ảnh mừng 1.000 follow TikTok.
+- `banlichsu_prompt.md`: prompt gốc của kênh.

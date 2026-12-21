@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#E9E2D2}</style></head><body>
+<svg id="v" width="1500" height="900" viewBox="0 0 1500 900" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="nhan-vat.js"></script>
+<script>
+const L=[['vinh',{expr:'mim'}],['vinh',{expr:'cuoi',pose:'vay'}],['linh_moi',{expr:'cuoi',mu:'noi_xanh'}],['vinh',{back:true}],['nct',{ao:'dai_tuong',expr:'cuoi'}]];
+let s='';L.forEach(([ai,o],i)=>{const x=150+i*300,y=860,k=760/5.2;s+=`<g transform="translate(${x} ${y}) scale(${k})">${NV.ve(Object.assign({ai},o))}</g>`;});
+document.getElementById('v').innerHTML=s;
+</script></body></html>

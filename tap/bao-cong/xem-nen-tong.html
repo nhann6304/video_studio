@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#111;display:flex}svg{width:540px;height:960px}</style>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@700&display=swap" rel="stylesheet">
+<script src="../../thu-vien-nhan-vat/characters.js"></script><script src="../../thu-vien-nhan-vat/nguoi.js"></script><script src="../../thu-vien-nhan-vat/canh-tong.js"></script></head><body>
+<script>
+const K = BLS.canh, pl = (o, x, y, h, f) => BLS.place(BLS.tong(o), { x, y, h, flip: !!f });
+const panels = [
+  K.chanhDien(1.2) + K.ngai(540, 1095, 1) + pl({ kind: 'vua', sit: true, expr: 'smile', pose: 'hot' }, 540, 1095 - 125 * 0.98, 520) + pl({ kind: 'quan', beard: 'ba_chom', pose: 'hot', expr: 'determined' }, 250, 1235, 500) + pl({ kind: 'quan', robe: '#8A4A3A', beard: 'ria', pose: 'hot' }, 850, 1235, 480, true),
+  K.congDuong(2.0) + pl({ kind: 'quan', face: 'den', beard: 'ba_chom', expr: 'stern' }, 540, 1060, 560) + pl({ kind: 'nha_dich' }, 200, 1235, 440) + pl({ kind: 'nha_dich' }, 880, 1235, 440, true),
+  K.thuyMac(3.0),
+  K.phoKinh(1.0) + BLS.place(BLS.nguoi(Object.assign({}, BLS.NGUOI.ong_lao, { walk: 1 })), { x: 300, y: 1235, h: 380 }),
+  K.langQue(2.0) + pl({ kind: 'quan', robe: '#4E7A52', beard: 'none', expr: 'smile' }, 400, 1235, 500),
+  K.congDuong(2.0, { bien: 'HUYỆN THIÊN TRƯỜNG', toi: true })
+];
+document.body.innerHTML = panels.map(p => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${K.defs()}${p}</svg>`).join('');
+</script></body></html>

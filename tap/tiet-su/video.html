@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Short · Tiết sử ngủ gật</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+  #ctl { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 14px sans-serif; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<!-- nạp sẵn mọi kiểu font có dấu tiếng Việt trước khi chụp khung -->
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:500">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script src="../../thu-vien-nhan-vat/nguoi.js"></script>
+<script>
+/*
+ * Short "Tiết sử ngủ gật" – kịch bản bản 1 (16/12/2026). Người vẽ bằng nguoi.js.
+ * seek(t) vẽ khung tại giây t. ?t=12.3 để xem 1 khung; ?play=1 để chạy thử.
+ */
+const W = 1080, H = 1920;
+let DUR = 81.0;
+// WARP: các cặp [giây thật, giây kịch bản] cho Phần 2 khi đã có giọng ElevenLabs (render.py --nhan tự tính)
+let WARP = null;
+const warp = t => { if (!WARP || t < WARP[0][0]) return t; for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1) return b0 + (b1 - b0) * (t - a0) / (a1 - a0); } const [a, b] = WARP[WARP.length - 1]; return b + (t - a); };
+const INK = '#1E130D', CREAM = '#FBEFD6', RED = '#6B4A2E', GOLD = '#C9A96A';
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_HAND = "'Lora',Georgia,serif", F_SERIF = "'Lora',Georgia,serif";
+
+// ---------- tiện ích ----------
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const popS = (t, at, d = 0.35) => { const k = pr(t, at, at + d); if (k <= 0) return 0; return k < 0.7 ? lerp(0.6, 1.08, k / 0.7) : lerp(1.08, 1, (k - 0.7) / 0.3); };
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''} ${o.ex || ''}>${s}</text>`;
+const G = (inner, tr = '', ex = '') => `<g ${tr ? `transform="${tr}"` : ''} ${ex}>${inner}</g>`;
+const R = (x, y, w, h, rx, fill, sw = 6, st = INK, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const C = (x, y, r, fill, sw = 6, st = INK, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const P = (d, fill, sw = 6, st = INK, ex = '') => `<path d="${d}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+const pill = (x, y, text, bg, fg, size = 30, ex = '') => { const w = text.length * size * 0.62 + 56; return G(R(x - w / 2, y - size * 0.95, w, size * 1.9, size * 0.95, bg, 5) + T(x, y + size * 0.36, text, size, fg), '', ex); };
+const dust = (t, n = 36, seed = 1, col = '#FFE9B0') => { let s = ''; for (let i = 0; i < n; i++) { const a = (i * 97.3 + seed * 13) % 1080, b = (i * 211.7 + seed * 31) % 1920; const y = (b - t * (12 + (i % 5) * 6) + 1920) % 1920, x = a + Math.sin(t * 0.7 + i) * 14; s += C(x.toFixed(1), y.toFixed(1), 2 + (i % 4), col, 0, '', `opacity="${(0.25 + (i % 3) * 0.12).toFixed(2)}"`); } return s; };
+const defs = `<defs>
+  <radialGradient id="lampGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B2E"/><stop offset="1" stop-color="#2E3B57"/></linearGradient>
+  <linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#271A11" stop-opacity="0"/><stop offset="1" stop-color="#271A11" stop-opacity="0.92"/></linearGradient>
+  <radialGradient id="vign" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5534"/><stop offset="1" stop-color="#4E3320"/></linearGradient>
+  <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E93A6"/><stop offset="1" stop-color="#E8C9A0"/></linearGradient>
+  <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5A3C"/><stop offset="1" stop-color="#4A3524"/></linearGradient>
+  <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A6A44"/><stop offset="1" stop-color="#5E4630"/></linearGradient>
+  <linearGradient id="classwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDE6D3"/><stop offset="1" stop-color="#D9CFB8"/></linearGradient>
+  <linearGradient id="rain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F5A63"/><stop offset="1" stop-color="#2E353B"/></linearGradient>
+  <linearGradient id="feastBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3A22"/><stop offset="1" stop-color="#3A2416"/></linearGradient>
+  <radialGradient id="warmGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.6"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <filter id="sil" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#2B2522"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="silWarm" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#2A1A10" flood-opacity="0.85"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="silCool" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#3A4050"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1526"/><stop offset="1" stop-color="#26324C"/></linearGradient>
+  <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2C44"/><stop offset="0.7" stop-color="#8A6A5A"/><stop offset="1" stop-color="#C9905E"/></linearGradient>
+  <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E4230"/><stop offset="1" stop-color="#3A281C"/></linearGradient>
+  <radialGradient id="moonGlow"><stop offset="0" stop-color="#E9E3C8" stop-opacity="0.45"/><stop offset="1" stop-color="#E9E3C8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="winGlow"><stop offset="0" stop-color="#FFC86A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFC86A" stop-opacity="0"/></radialGradient>
+  <pattern id="phen" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#A88E5E"/><path d="M0,9 L36,9 M0,27 L36,27" stroke="#8E7548" stroke-width="7"/><path d="M9,0 L9,18 M27,18 L27,36" stroke="#C2A874" stroke-width="7"/></pattern>
+  <pattern id="chieu" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#D9C08A"/><path d="M0,6 L24,6 M0,18 L24,18" stroke="#C4A86E" stroke-width="5"/></pattern>
+  <linearGradient id="noonSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8DB2CC"/><stop offset="1" stop-color="#E9EFEA"/></linearGradient>
+  <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE4EE" stop-opacity="0"/><stop offset="0.5" stop-color="#DDE4EE" stop-opacity="0.22"/><stop offset="1" stop-color="#DDE4EE" stop-opacity="0"/></linearGradient>
+  <filter id="gray" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0.23 0.23 0.23 0 0.02  0.23 0.23 0.23 0 0.02  0.23 0.23 0.23 0 0.02  0 0 0 1 0"/></filter>
+  <filter id="sepia" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0.39 0.77 0.19 0 0  0.35 0.69 0.17 0 0  0.27 0.53 0.13 0 0  0 0 0 1 0"/></filter>
+  <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0 0 0 0 0.96  0 0 0 0 0.95  0 0 0 0 0.9  -0.75 -0.75 -0.75 1.75 0"/></filter>
+  <linearGradient id="boardShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/><stop offset="1" stop-color="#000000" stop-opacity="0.18"/></linearGradient>
+  <filter id="blur8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>`;
+
+// đo chữ
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size, font = F_HAND, italic = true, weight = 600) => { cvs.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; return cvs.measureText(s).width; };
+// ======================================================================
+// TẬP "TIẾT SỬ NGỦ GẬT" · kịch bản bản 1 (16/12/2026)
+// Mốc CAP: ƯỚC TÍNH theo nhịp giọng Giang (~3,4 âm tiết/giây, thơ và câu trích 2,5). Có giọng thật thì render.py --giong dãn theo tệp.
+// ======================================================================
+const CAP = [
+  [0.30, 1.77, 'Tiết sử, một giờ chiều.'],
+  [2.07, 5.31, 'Quạt quay đều, cô giảng đều, và cả lớp ngủ đều.'],
+  [5.61, 8.84, 'Chỉ một cậu học trò còn thức, ngáp dài, tự hỏi:'],
+  [9.14, 11.47, 'Chuyện đã qua rồi, sao phải học?'],
+  [11.77, 15.01, 'Cậu ngẩng lên. Ngay trên bảng đen là ảnh Bác Hồ.'],
+  [15.31, 17.96, 'Trong tập thơ Lịch sử nước ta, Bác viết:'],
+  [18.46, 20.86, 'Dân ta phải biết sử ta,'],
+  [21.36, 24.56, 'Cho tường gốc tích nước nhà Việt Nam.'],
+  [25.06, 28.59, 'Nghĩa là: biết sử, mới hiểu rõ gốc gác đất nước mình.'],
+  [28.89, 31.24, 'Rồi bài học trên bảng bỗng sống dậy.'],
+  [31.54, 35.95, 'Trống đồng thời Hùng Vương, voi chiến Hai Bà Trưng, cọc gỗ sông Bạch Đằng.'],
+  [36.25, 38.02, 'Từng bạn trong lớp mở mắt.'],
+  [38.32, 42.73, 'Hoá ra, sử là chuyện của ông bà mình, chứ đâu phải chuyện xa lạ.'],
+  [43.03, 46.26, 'Cụ Huỳnh Thúc Kháng, chủ bút báo Tiếng Dân, từng viết:'],
+  [46.76, 50.36, 'Học địa để sống với non sông đất nước.'],
+  [50.86, 54.06, 'Học sử để sống với người đã chết.']
+];
+const cs = i => CAP[i][0], ce = i => CAP[i][1];
+const at = (i, f) => lerp(cs(i), ce(i), f);
+const END2 = ce(CAP.length - 1) + 0.9;
+DUR = END2;
+const QUOTE = [6, 7];             // câu thơ của Bác
+const NOSUB = [14, 15];           // câu cụ Huỳnh: chữ đã in to trên thẻ, không lặp phụ đề
+const isQuote = i => QUOTE.includes(i);
+
+// ---------- phụ đề ----------
+const subLine = (text, y0 = 1330, quote = false) => {
+  const size = quote ? 64 : 62, maxW = 900, font = quote ? F_SERIF : F_SANS;
+  cvs.font = `${quote ? 'italic 600' : '800'} ${size}px ${font}`;
+  const lines = [[]]; let w = 0;
+  text.split(' ').forEach(x => { const ww = cvs.measureText(x + ' ').width; if (w + ww > maxW && lines[lines.length - 1].length) { lines.push([]); w = 0; } lines[lines.length - 1].push(x); w += ww; });
+  const top = y0 - (lines.length - 1) * 43;
+  return lines.map((li, j) => quote
+    ? T(540, top + j * 86, li.join(' '), size, '#F6E7C1', { font: F_SERIF, italic: true, w: 600, stroke: '#120B08', sw: 12 })
+    : T(540, top + j * 86, li.join(' '), size, '#FFD54A', { stroke: '#120B08', sw: 12 })).join('');
+};
+const caption = (t) => { const i = CAP.findIndex(x => t >= x[0] && t < x[1] + 0.15); return i >= 0 && !NOSUB.includes(i) ? subLine(CAP[i][2], 1330, isQuote(i)) : ''; };
+const subsAt = (list, t, y0) => { const c = list.find(x => t >= x[0] && t < x[1]); return c ? subLine(c[2], y0) : ''; };
+const bottomBand = () => R(0, 1150, W, 770, 0, 'url(#bot)', 0);
+
+// ---------- đồ dùng chung ----------
+const HAND = '#F7F5F1', HAND_D = '#DCD8D2', KAKI = '#BFAE7E', KAKI_D = '#9E8C5C';
+const zoomAt = (inner, cx, cy, z, sx = 540, sy = 600) => G(inner, `translate(${sx} ${sy}) scale(${z.toFixed(3)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`);
+const stars = (t, n = 34, seed = 3, y1 = 760, x0 = 0, xw = 1080) => { let s = ''; for (let i = 0; i < n; i++) { const x = x0 + (i * 97.3 + seed * 31) % xw, y = 40 + (i * 151.7 + seed * 17) % y1; s += C(x.toFixed(1), y.toFixed(1), 2.6, '#FFF6D8', 0, '', `opacity="${(0.35 + 0.35 * Math.sin(t * 2 + i)).toFixed(2)}"`); } return s; };
+const lampGlowAt = (x, y, t, r = 360) => { const f = 1 + 0.04 * Math.sin(t * 9) + 0.03 * Math.sin(t * 23); return `<ellipse cx="${x}" cy="${y}" rx="${(r * f).toFixed(1)}" ry="${(r * f).toFixed(1)}" fill="url(#lampGlow)"/>`; };
+const qBubble = (x, y, k, r = 1) => k <= 0 ? '' : G(`<ellipse cx="0" cy="0" rx="150" ry="130" fill="#FBF6EA" stroke="${INK}" stroke-width="7"/>` + T(0, 62, '?', 190, INK, { font: F_SERIF }), `translate(${x} ${y}) scale(${(k * r).toFixed(3)})`);
+const mark = (x, y, ch, k, size = 90) => k <= 0 ? '' : G(T(0, 0, ch, size, '#F2C84B', { font: F_SERIF, stroke: INK, sw: 10 }), `translate(${x} ${y}) scale(${k.toFixed(3)})`);
+const woodTag = (x, y, text, k = 1, rot = 0, size = 54) => { if (k <= 0) return ''; const w = mw(text, size, F_SERIF, false, 700) + size * 1.7;
+  return G(R(-w / 2, -size * 1.1, w, size * 2.2, 12, '#EFE3C5', 6, '#3A2A1C') + R(-w / 2 + 12, -size * 1.1 + 12, w - 24, size * 2.2 - 24, 7, 'none', 2, '#8A6A44') + T(0, size * 0.35, text, size, '#2A1E14', { font: F_SERIF }),
+    `translate(${x} ${y}) rotate(${rot}) scale(${k.toFixed(3)})`); };
+const coTree = (x, y, h, col) => { const tx = x + 4, ty = y - h; let s = P(`M${x},${y} Q${x + 14},${(y - h * 0.5).toFixed(1)} ${tx},${ty}`, 'none', 12, col);
+  for (let i = 0; i < 11; i++) { const a = Math.PI * (1.05 + i * 0.09), r = h * 0.34; s += P(`M${tx},${ty} Q${(tx + Math.cos(a) * r * 0.6).toFixed(1)},${(ty + Math.sin(a) * r * 0.6 - 18).toFixed(1)} ${(tx + Math.cos(a) * r).toFixed(1)},${(ty + Math.sin(a) * r * 0.55 + r * 0.25).toFixed(1)}`, 'none', 10, col); }
+  return s; };
+// núi đá vôi Cao Bằng
+const karst = (t, day = true) => {
+  let s = R(0, 0, W, H, 0, day ? 'url(#noonSky)' : 'url(#nightSky)', 0) + (day ? '' : stars(t, 40, 5, 520));
+  const m = day ? ['#93A9A6', '#71907A', '#5C7C5A', '#4A6A44'] : ['#2C3756', '#232D47', '#1B2338', '#121826'];
+  s += P('M0,760 Q40,520 110,560 Q150,380 230,420 Q260,600 330,600 Q370,360 450,380 Q500,560 560,600 Q610,330 700,350 Q740,560 800,580 Q860,400 930,420 Q980,600 1080,560 L1080,1300 L0,1300 Z', m[0], 0);
+  s += P('M0,880 Q60,700 140,720 Q190,600 270,640 Q320,800 400,800 Q460,640 540,660 Q600,820 680,820 Q740,660 830,690 Q890,840 1080,800 L1080,1300 L0,1300 Z', m[1], 0);
+  s += R(0, 800, W, 200, 0, 'url(#mist)', 0);
+  s += P('M0,1000 Q240,940 520,980 Q800,1020 1080,960 L1080,1920 L0,1920 Z', m[2], 0);
+  return s;
+};
+const lampOil = (x, y, t) => lampGlowAt(x, y - 80, t, 420) + R(x - 40, y - 16, 80, 22, 8, '#6E5130', 5) +
+  P(`M${x - 34},${y - 16} Q${x - 50},${y - 80} ${x - 22},${y - 130} L${x + 22},${y - 130} Q${x + 50},${y - 80} ${x + 34},${y - 16} Z`, '#F3EEDF', 6, INK, 'opacity="0.85"') +
+  P(`M${x},${y - 52} Q${x - 12},${y - 80} ${x},${(y - 106 - 4 * Math.sin(t * 9)).toFixed(1)} Q${x + 12},${y - 80} ${x},${y - 52} Z`, '#F2A23A', 3, '#C2611A');
+// trống đồng (mặt trống nhìn thẳng)
+const drumFace = (x, y, r, a = 1) => { let s = C(0, 0, r, '#B48942', 6, '#5A4020') + C(0, 0, r * 0.93, 'none', 3, '#6E5126');
+  [0.82, 0.62, 0.42, 0.24].forEach(k => { s += C(0, 0, r * k, 'none', 4, '#6E5126'); });
+  for (let i = 0; i < 14; i++) { const ang = i * Math.PI * 2 / 14; s += P(`M${(Math.cos(ang - 0.12) * r * 0.06).toFixed(1)},${(Math.sin(ang - 0.12) * r * 0.06).toFixed(1)} L${(Math.cos(ang) * r * 0.22).toFixed(1)},${(Math.sin(ang) * r * 0.22).toFixed(1)} L${(Math.cos(ang + 0.12) * r * 0.06).toFixed(1)},${(Math.sin(ang + 0.12) * r * 0.06).toFixed(1)} Z`, '#E2C27E', 0); }
+  for (let i = 0; i < 18; i++) { const ang = i * Math.PI * 2 / 18, rr = r * 0.72; const bx = Math.cos(ang) * rr, by = Math.sin(ang) * rr;
+    s += P(`M${(bx - r * 0.05).toFixed(1)},${(by + r * 0.02).toFixed(1)} Q${bx.toFixed(1)},${(by - r * 0.05).toFixed(1)} ${(bx + r * 0.07).toFixed(1)},${(by - r * 0.01).toFixed(1)}`, 'none', 4, '#6E5126', `transform="rotate(${(ang * 57.3 + 90).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})"`); }
+  for (let i = 0; i < 36; i++) { const ang = i * Math.PI * 2 / 36; s += C((Math.cos(ang) * r * 0.52).toFixed(1), (Math.sin(ang) * r * 0.52).toFixed(1), Math.max(2, r * 0.02).toFixed(1), '#6E5126', 0); }
+  return G(s, `translate(${x} ${y})`, `opacity="${a.toFixed(2)}"`); };
+const chip = (text, k, y = 120) => { if (k <= 0) return ''; const w = mw(text, 34, F_SANS, false, 800) + 64; const x0 = W - 60 - w; return G(R(x0, y - 42, w, 84, 42, '#1B0F0B', 4, '#C9A45C', 'opacity="0.88"') + T(x0 + w / 2, y + 12, text, 34, '#F2E3BF', { w: 800 }), '', `opacity="${k.toFixed(2)}"`); };
+
+
+// ---------- người: thư viện nguoi.js ----------
+const NG = BLS.NGUOI;
+const fig = (p, o, t, seed) => { const L = BLS.song(t, seed); return BLS.nguoi(Object.assign({}, p, { blink: L.blink, tilt: L.tilt, nod: L.nod }, o)); };
+// học sinh: mỗi bạn một gương mặt, đồng phục sơ mi trắng quần xanh đen
+const UNI = { tuoi: 'thieu_nien', ao: 'so_mi', mauAo: '#F2EEE4', quan: '#2E3A5C', chan: 'giay' };
+const HS = [
+  Object.assign({ gioi: 'nu', da: 'sang', mat: 'tron', eyes: 'cong', brows: 'manh', nose: 'cham', toc: 'duoi_ngua', mauToc: '#2B1A12' }, UNI),
+  Object.assign({ gioi: 'nam', da: 'ngam', mat: 'bau', eyes: 'mot_mi', brows: 'day', nose: 'tron', toc: 'cua', mauToc: '#1A120E' }, UNI),
+  Object.assign({ gioi: 'nu', da: 'trang_hong', mat: 'trai_xoan', eyes: 'hanh', brows: 'manh', nose: 'cham', toc: 'dai', mauToc: '#1C1311', kinh: 'tron' }, UNI),
+  Object.assign({ gioi: 'nam', da: 'nau', mat: 'vuong', eyes: 'hanh', brows: 'ram', nose: 'to', toc: 'xoan', mauToc: '#21160F' }, UNI),
+  Object.assign({ gioi: 'nu', da: 'sang', mat: 'tim', eyes: 'tre', brows: 'manh', nose: 'khong', toc: 'mai_bang', mauToc: '#2A1A12' }, UNI),
+  Object.assign({ gioi: 'nam', da: 'sang', mat: 'dai', eyes: 'cham', brows: 'xech', nose: 'moc', toc: 'ngoi_lech', mauToc: '#1E1612', kinh: 'vuong' }, UNI),
+  Object.assign({ gioi: 'nu', da: 'ngam', mat: 'bau', eyes: 'cong', brows: 'day', nose: 'tron', toc: 'tet', mauToc: '#140E0B' }, UNI)
+];
+const PROT = Object.assign({}, NG.ban_tre_nam, { ao: 'so_mi', mauAo: '#F2EEE4', quan: '#2E3A5C', chan: 'giay' });   // cậu học trò còn thức
+const zz = (x, y, t, i, k = 1) => { if (k <= 0) return ''; let s = '';
+  for (let j = 0; j < 3; j++) { const u = (t * 0.55 + j / 3 + i * 0.17) % 1; s += T((x + 30 * u + 10 * Math.sin(t * 2 + j)).toFixed(1), (y - 140 * u).toFixed(1), j % 2 ? 'Z' : 'z', (26 + 22 * u).toFixed(1), '#FBF6EA', { stroke: INK, sw: 6, ex: `opacity="${(Math.sin(u * Math.PI) * k).toFixed(2)}"` }); }
+  return s; };
+
+// ---------- lớp học nhìn từ cuối lớp (giống ảnh tham khảo) ----------
+const flower = (x, y, r, col = '#F2DE9A') => { let s = '';
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, cx = x + Math.cos(a) * r * 0.55, cy = y + Math.sin(a) * r * 0.55;
+    s += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(r * 0.5).toFixed(1)}" ry="${(r * 0.21).toFixed(1)}" fill="${col}" stroke="#C9B26A" stroke-width="3" transform="rotate(${(a * 57.3).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`; }
+  return s + C(x, y, r * 0.24, '#7A6A3A', 3, '#5A4A2A'); };
+const fan = (x, y, t) => { let s = P(`M${x},0 L${x},${y - 12}`, 'none', 7, '#6A655E') + `<ellipse cx="${x}" cy="${y}" rx="185" ry="38" fill="#D9D4C8" opacity="0.22"/>`;
+  for (let i = 0; i < 3; i++) { const b = t * 8 + i * 2.094, tx = Math.cos(b) * 175, ty = Math.sin(b) * 34, L = Math.hypot(tx, ty) || 1, nx = -ty / L * 20, ny = tx / L * 7;
+    s += P(`M${x},${y - 7} L${(x + tx + nx).toFixed(1)},${(y + ty + ny).toFixed(1)} L${(x + tx - nx).toFixed(1)},${(y + ty - ny).toFixed(1)} L${x},${y + 7} Z`, '#DDD8CC', 4, INK); }
+  return s + `<ellipse cx="${x}" cy="${y}" rx="30" ry="15" fill="#8A857C" stroke="${INK}" stroke-width="4"/>`; };
+// ảnh Bác treo trên bảng (khung gỗ)
+const bacFrame = (cx, cy, w, h, glow = 0, id = 'bf') => {
+  const s = 0.27 * h, fy = cy - 0.06 * h + 3.45 * s;
+  const f = BLS.place(BLS.bac_ho({ variant: 'tran', pose: 'behind', expr: 'smile', ao: 'kaki' }), { x: cx, y: fy, h: s * 5.2 });
+  return (glow > 0 ? `<ellipse cx="${cx}" cy="${cy}" rx="${(w * 1.7).toFixed(1)}" ry="${(h * 1.3).toFixed(1)}" fill="url(#warmGlow)" opacity="${glow.toFixed(2)}"/>` : '') +
+    R(cx - w / 2 - 14, cy - h / 2 - 14, w + 28, h + 28, 6, '#8A5A2E', 6) + R(cx - w / 2 - 6, cy - h / 2 - 6, w + 12, h + 12, 3, 'none', 2, '#C9965A') +
+    `<clipPath id="${id}"><rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"/></clipPath>` + R(cx - w / 2, cy - h / 2, w, h, 0, '#CFE0E8', 0) +
+    `<g clip-path="url(#${id})">${f}</g>` + R(cx - w / 2, cy - h / 2, w, h, 0, 'none', 4, '#5A3A1E'); };
+const CHALK = '#F4F1E6';
+const boardDefault = () => T(575, 618, 'LỊCH SỬ', 46, CHALK, { font: F_SERIF, ex: 'opacity="0.92"' }) + P('M430,640 L720,640', 'none', 4, CHALK, 'opacity="0.6"') +
+  [700, 760, 820].map((y, i) => P(`M260,${y} q40,-14 80,0 t80,0 t80,0 t80,0${i < 2 ? ' t80,0 t80,0' : ''}`, 'none', 5, CHALK, 'opacity="0.45"')).join('');
+const classBack = (t, o = {}) => {
+  let s = R(0, 0, W, H, 0, '#EAE2CC', 0) + R(0, 0, W, 160, 0, '#D9D2C0', 0) + [1, 2, 3, 4, 5].map(i => P(`M${i * 180},0 L${i * 180},160`, 'none', 3, '#C4BCA8')).join('') +
+    R(120, 44, 280, 22, 10, '#FFFDF2', 3, '#BDB5A0') + R(680, 44, 280, 22, 10, '#FFFDF2', 3, '#BDB5A0') + R(0, 160, W, 8, 0, '#BDB5A0', 0);
+  s += flower(260, 400, 70) + flower(175, 480, 56) + flower(320, 505, 44) + flower(820, 400, 70) + flower(905, 480, 56) + flower(760, 505, 44);
+  s += bacFrame(540, 330, 130, 166, o.glow || 0, o.id || 'bf');
+  s += R(250, 452, 580, 56, 6, '#3A4E9C', 4, '#26346A') + T(540, 490, 'THI ĐUA DẠY THẬT TỐT, HỌC THẬT TỐT', 27, '#FFFFFF', { w: 800 });
+  s += R(190, 532, 770, 420, 8, '#C9C2B4', 0) + R(204, 546, 742, 392, 4, '#2F5E46', 4, '#24483A') + R(204, 546, 742, 392, 4, 'url(#boardShade)', 0);
+  s += o.board != null ? o.board : boardDefault();
+  s += R(26, 600, 144, 236, 6, '#3A4E9C', 4, '#26346A') + C(98, 636, 20, '#E9D9B5', 2, '#26346A') + T(98, 686, '5 ĐIỀU', 21, '#F2D35A', { w: 800 }) + T(98, 710, 'BÁC HỒ DẠY', 18, '#F2D35A', { w: 800 }) +
+    [0, 1, 2, 3, 4].map(i => R(44, 728 + i * 20, 108, 8, 4, '#C9D3EE', 0)).join('');
+  s += R(0, 952, W, 34, 0, '#C9C2B4', 0) + R(0, 986, W, H, 0, '#B9AF98', 0) + fan(540, 112, t);
+  return s;
+};
+// học sinh nhìn từ sau lưng: vai áo trắng, đầu tóc; slump = gục xuống bàn
+const HAIRS = ['#1A120E', '#2B1A12', '#21160F', '#33221A', '#140E0B', '#2A1C14'];
+const backKid = (x, y, sc, i, slump) => {
+  const hair = HAIRS[i % HAIRS.length], girl = i % 3 === 1, hx = x + slump * 0.18 * sc * (i % 2 ? 1 : -1), hy = y - 0.85 * sc + slump * 0.62 * sc;
+  let s = '';
+  if (girl) s += P(`M${(hx - 0.3 * sc).toFixed(1)},${(hy).toFixed(1)} Q${hx},${(hy + 1.3 * sc).toFixed(1)} ${(hx + 0.3 * sc).toFixed(1)},${hy.toFixed(1)} Z`, hair, 4, INK);
+  s += R(x - sc, y - 0.35 * sc, 2 * sc, 1.4 * sc, 0.45 * sc, '#F2EEE4', 4, INK) + R(x + 0.35 * sc, y - 0.35 * sc, 0.65 * sc, 1.4 * sc, 0.3 * sc, '#DCD6C8', 0, '', 'opacity="0.7"') +
+    P(`M${x - 0.28 * sc},${(y - 0.35 * sc).toFixed(1)} Q${x},${(y - 0.12 * sc).toFixed(1)} ${x + 0.28 * sc},${(y - 0.35 * sc).toFixed(1)}`, 'none', 3, '#BDB5A0');
+  if (slump < 0.5) s += C((hx - 0.6 * sc).toFixed(1), (hy + 0.08 * sc).toFixed(1), (0.14 * sc).toFixed(1), '#E5C29E', 3) + C((hx + 0.6 * sc).toFixed(1), (hy + 0.08 * sc).toFixed(1), (0.14 * sc).toFixed(1), '#E5C29E', 3);
+  s += `<ellipse cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" rx="${(0.62 * sc).toFixed(1)}" ry="${(0.66 * sc).toFixed(1)}" fill="${hair}" stroke="${INK}" stroke-width="4"/>` +
+    P(`M${(hx - 0.32 * sc).toFixed(1)},${(hy - 0.4 * sc).toFixed(1)} Q${hx.toFixed(1)},${(hy - 0.62 * sc).toFixed(1)} ${(hx + 0.32 * sc).toFixed(1)},${(hy - 0.4 * sc).toFixed(1)}`, 'none', 4, '#5A4A40', 'opacity="0.7"');
+  if (girl) s += C(hx.toFixed(1), (hy + 0.45 * sc).toFixed(1), (0.08 * sc).toFixed(1), '#D9553A', 2);
+  return s; };
+const ROWS_B = [[1120, 60, [150, 330, 520, 720, 900]], [1340, 84, [120, 390, 680, 950]], [1610, 118, [220, 560, 890]]];
+const backRows = (t, sleepAt) => { let s = '', i = 0;
+  ROWS_B.forEach(([y, sc, xs], r) => { s += R(0, y - 0.32 * sc, W, 0.3 * sc, 4, '#A57A4C', 4, '#6B4A2E');
+    xs.forEach((x, j) => { const me = r === 2 && j === 1, k = me ? 0 : eo(pr(t, sleepAt(i), sleepAt(i) + 0.45)); s += backKid(x, y, sc, i, k) + zz(x + 0.3 * sc, y - 1.4 * sc, t, i, k * (sc / 118)); i++; }); });
+  return s; };
+const teacher = (t, x, y, h, o = {}) => BLS.place(fig(NG.co_giao, Object.assign({ pose: 'point', expr: 'neutral', talk: BLS.noi(t * 0.7, 2) * 0.6 }, o), t, 2), { x, y, h, flip: true });
+
+// ---------- lớp học nhìn từ bàn giáo viên (thấy mặt học sinh) ----------
+const deskF = (x, yTop, w, d = 40) => P(`M${x - w / 2},${yTop} L${x + w / 2},${yTop} L${x + w / 2 + 16},${yTop + d} L${x - w / 2 - 16},${yTop + d} Z`, '#C4935C', 4, '#6B4A2E') + R(x - w / 2 - 16, yTop + d, w + 32, 520, 4, '#9A6B3E', 4, '#6B4A2E') +
+  P(`M${x - w / 2 + 10},${yTop + d + 30} L${x + w / 2 - 10},${yTop + d + 30}`, 'none', 3, '#7A5232');
+// k: 0 = thức, 1 = ngủ hẳn; kiểu ngủ: 0 gục xuống tay, 1 gật gù, 2 ngả ra
+const kid = (p, x, y, h, k, kind, t, i, o = {}) => {
+  let q = { look: [0, -0.7] };
+  if (k > 0.05) {
+    if (kind === 0) q = { pose: k > 0.5 ? 'hold' : 'stand', nod: 0.95 * k, tilt: 6 * k * Math.sin(i), blink: k > 0.3, expr: 'neutral' };
+    else if (kind === 1) q = { nod: 0.3 * k + 0.08 * Math.sin(t * 1.4 + i), tilt: 20 * k * Math.sin(t * 0.9 + i), blink: k > 0.3, expr: 'neutral' };
+    else q = { nod: -0.05 * k, tilt: -12 * k, blink: k > 0.3, talk: 0.55 * k, expr: 'neutral' };
+  }
+  const L = BLS.song(t, 50 + i);
+  return BLS.place(BLS.nguoi(Object.assign({}, p, { blink: L.blink, tilt: L.tilt, nod: L.nod }, q, o)), { x, y, h });
+};
+const roomFront = (t) => { let s = R(0, 0, W, H, 0, '#E4DCC6', 0) + R(0, 0, W, 120, 0, '#D9D2C0', 0) + R(0, 120, W, 8, 0, '#BDB5A0', 0);
+  s += [[90, 230], [770, 230]].map(([x, y]) => R(x, y, 220, 300, 6, '#9FC4D6', 6, '#8A8478') + P(`M${x + 110},${y} L${x + 110},${y + 300} M${x},${y + 150} L${x + 220},${y + 150}`, 'none', 6, '#8A8478') +
+    `<ellipse cx="${x + 110}" cy="${y + 150}" rx="160" ry="200" fill="url(#warmGlow)" opacity="0.5"/>`).join('');
+  s += C(540, 260, 56, '#FBF6EA', 6, '#5A4A3A') + P(`M540,260 L540,224 M540,260 L${(540 + 30 * Math.cos(t * 0.6)).toFixed(1)},${(260 + 30 * Math.sin(t * 0.6)).toFixed(1)}`, 'none', 5, INK);
+  s += R(380, 360, 320, 200, 6, '#C9A574', 5, '#7A5A3A') + [0, 1, 2].map(i => R(400 + i * 100, 380 + (i % 2) * 30, 80, 100, 3, ['#F2DE9A', '#BFE0D6', '#F2C6B4'][i], 2, '#9A8A6A')).join('');
+  return s + R(0, 640, W, H, 0, '#CFC5AC', 0) + `<ellipse cx="540" cy="1900" rx="900" ry="500" fill="url(#warmGlow)" opacity="0.35"/>`; };
+// lớp: hàng sau 4 bạn, hàng trước 3 bạn (giữa là cậu học trò)
+const BACKROW = [[110, 0, 1], [340, 2, 0], [740, 3, 2], [970, 4, 1]], FRONTROW = [[190, 5, 0], [890, 6, 1]];
+const classFront = (t, st) => {   // st(i): {k, o} trạng thái từng bạn; st('me') cho cậu học trò
+  let s = roomFront(t);
+  BACKROW.forEach(([x, hi, kind], j) => { const S = st(j); s += kid(HS[hi], x, 1050, 400, S.k, kind, t, j, S.o) + zz(x + 50, 760, t, j, S.k * 0.8); });
+  BACKROW.forEach(([x]) => { s += deskF(x, 950, 200, 30); });
+  FRONTROW.forEach(([x, hi, kind], j) => { const S = st(4 + j); s += kid(HS[hi], x, 1400, 560, S.k, kind, t, 4 + j, S.o) + zz(x + 70, 980, t, 4 + j, S.k); });
+  const M = st('me'); s += BLS.place(fig(PROT, Object.assign({ look: [0, -0.6] }, M.o), t, 9), { x: 540, y: 1400, h: 560 });
+  FRONTROW.forEach(([x]) => { s += deskF(x, 1262, 280, 40); }); s += deskF(540, 1262, 280, 40);
+  return s; };
+const ALL_ASLEEP = () => ({ k: 1, o: {} });
+
+// ---------- 0–1 · tiết sử một giờ chiều ----------
+const sLopSau = (t) => {
+  const order = [3, 0, 7, 1, 5, 9, 2, 6, 11, 4, 10, 8];
+  let s = classBack(t) + teacher(t, 880, 1160, 520);
+  s += backRows(t, i => cs(1) + 0.2 + order.indexOf(i) * 0.22);
+  return zoomAt(s, 540, 900, lerp(1.0, 1.06, pr(t, 0, ce(1))), 540, 900);
+};
+// ---------- 2 · cả lớp ngủ, một cậu còn thức, ngáp ----------
+const sLopTruoc = (t) => {
+  const yawn = t > at(2, 0.45) && t < at(2, 0.85);
+  const snot = 0.6 + 0.4 * Math.sin(t * 3);
+  let s = classFront(t, i => i === 'me' ? { o: yawn ? { blink: true, talk: 1, expr: 'neutral', pose: 'cheer', armF: [150, 30], armB: [150, 30] } : { expr: 'neutral' } } : ALL_ASLEEP());
+  s += C(737, 838, (11 * snot).toFixed(1), '#D9EEF2', 3, '#8AB8C4', 'opacity="0.85"');   // bong bóng mũi của bạn ngủ ngả ở hàng sau
+  return s;
+};
+// ---------- 3 · cận mặt: "sao phải học?" ----------
+const sHoi = (t) => {
+  let s = roomFront(t) + `<g filter="url(#blur8)">${classFront(t, i => i === 'me' ? { o: {} } : ALL_ASLEEP())}</g>` + R(0, 0, W, H, 0, '#1B140E', 0, '', 'opacity="0.35"');
+  s += BLS.place(fig(PROT, { expr: 'thinking' }, t, 9), { x: 540, y: 1850, h: 1500 });
+  s += C(700, 420, 16, '#FBF6EA', 5) + C(745, 360, 24, '#FBF6EA', 5) + qBubble(860, 250, popS(t, cs(3) + 0.1, 0.35), 0.75);
+  return s;
+};
+// ---------- 4 · ngẩng lên: ảnh Bác trên bảng ----------
+const sNgang = (t) => {
+  const cut = at(4, 0.38);
+  if (t < cut) return roomFront(t) + `<g filter="url(#blur8)">${classFront(t, i => i === 'me' ? { o: {} } : ALL_ASLEEP())}</g>` + R(0, 0, W, H, 0, '#1B140E', 0, '', 'opacity="0.35"') +
+    BLS.place(fig(PROT, { expr: 'surprised', look: [0, -1], nod: -0.08 }, t, 9), { x: 540, y: 1850, h: 1500 });
+  const k = eo(pr(t, cut, ce(4) + 0.3));
+  return zoomAt(classBack(t, { glow: 0.3 + 0.5 * k }) + teacher(t, 880, 1160, 520) + backRows(t, () => -9), 540, lerp(600, 360, k), lerp(1.3, 2.5, k), 540, 760);
+};
+// ---------- 5–7 · bài thơ hiện trên bảng bằng phấn ----------
+const chalkLine = (txt, x, y, size0, p, id) => { if (p <= 0) return ''; const w0 = mw(txt, size0, F_SERIF, true, 600), size = w0 > 660 ? Math.floor(size0 * 660 / w0) : size0, w = mw(txt, size, F_SERIF, true, 600);
+  return `<clipPath id="${id}"><rect x="${(x - w / 2 - 10).toFixed(1)}" y="${y - size}" width="${(w * p + 10).toFixed(1)}" height="${size * 1.5}"/></clipPath><g clip-path="url(#${id})">` +
+    T(x, y, txt, size, CHALK, { font: F_SERIF, italic: true, w: 600, ex: 'opacity="0.93"' }) + '</g>' + (p < 1 ? R(x - w / 2 + w * p - 6, y - 26, 16, 34, 3, '#FFFFFF', 2, '#C9C2B4') : ''); };
+const boardView = (t, board, glow = 0.6) => zoomAt(classBack(t, { glow, board, id: 'bf2' }), 575, 640, 1.38, 540, 760);
+const sTho = (t) => {
+  let b = chalkLine('Lịch sử nước ta', 575, 618, 44, pr(t, cs(5) + 0.2, at(5, 0.75)), 'c0');
+  b += chalkLine('Dân ta phải biết sử ta,', 575, 730, 50, pr(t, cs(6), ce(6)), 'c1') + chalkLine('Cho tường gốc tích nước nhà Việt Nam.', 575, 815, 46, pr(t, cs(7), ce(7)), 'c2');
+  b += t > ce(7) ? T(760, 900, '— Hồ Chí Minh', 32, CHALK, { font: F_SERIF, italic: true, w: 600, ex: `opacity="${(0.8 * pr(t, ce(7), ce(7) + 0.4)).toFixed(2)}"` }) : '';
+  return boardView(t, b, 0.7);
+};
+// ---------- 8 · cậu hiểu ra ----------
+const sHieu = (t) => classFront(t, i => i === 'me' ? { o: { expr: 'smile', nod: 0.07 * Math.sin((t - cs(8)) * 5) } } : ALL_ASLEEP());
+// ---------- 9–10 · bài học trên bảng sống dậy ----------
+const reveal = (inner, x, y, w, h, p, id) => p <= 0 ? '' : `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${(w * p).toFixed(1)}" height="${h}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+const elephantC = (s = 1) => G(`<ellipse cx="0" cy="0" rx="120" ry="78" fill="#9A958E" stroke="${INK}" stroke-width="6"/>` + [-70, -30, 40, 80].map(x => R(x - 18, 40, 36, 80, 10, '#8A857E', 6)).join('') +
+  C(110, -30, 60, '#9A958E', 6) + P('M150,-10 Q190,40 170,110 Q160,120 150,108 Q164,50 130,10 Z', '#9A958E', 6) + P('M80,-60 Q60,-10 92,20 Q120,-10 110,-60 Z', '#8A857E', 5) + C(124, -46, 6, INK, 0) + P('M146,14 Q170,20 186,4', 'none', 6, INK) +
+  R(-70, -110, 110, 50, 8, '#8A5A34', 6) + P('M-15,-110 L-15,-190', 'none', 6, '#5A3A22') + P('M-15,-190 L50,-170 L-15,-150 Z', '#E2C27E', 5), `scale(${s})`);
+const stakesC = (s = 1, t = 0) => G([0, 1, 2].map(k => P(`M${-170 + ((t * 40) % 85).toFixed(1) - 85},${40 + k * 34} q42,-14 85,0 t85,0 t85,0 t85,0 t85,0`, 'none', 6, INK)).join('') +
+  [-110, -60, -10, 40, 90].map((x, k) => P(`M${x},${-60 + (k % 2) * 20} L${x + 14},90 L${x - 14},90 Z`, '#7A5534', 6)).join(''), `scale(${s})`);
+const sPhan = (t) => {
+  const a = cs(10), sp = eo(pr(t, cs(9), cs(9) + 0.8));
+  let b = '';
+  if (t < a) for (let i = 0; i < 26; i++) { const x = 230 + (i * 97) % 700, y = 570 + (i * 53) % 350, k = Math.sin(((t * 1.5 + i * 0.13) % 1) * Math.PI) * sp; b += C(x, y, (3 + (i % 4)).toFixed(1), CHALK, 0, '', `opacity="${(0.8 * k).toFixed(2)}"`); }
+  const d1 = pr(t, a, a + 1.2), d2 = pr(t, at(10, 0.36), at(10, 0.36) + 1.2), d3 = pr(t, at(10, 0.68), at(10, 0.68) + 1.2);
+  const ch = s => `<g opacity="0.92">${s.replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill="none"').replace(/stroke="#[0-9A-Fa-f]{6}"/g, `stroke="${CHALK}"`)}</g>`;
+  b += reveal(ch(drumFace(350, 720, 105)), 240, 610, 220, 230, d1, 'r1') + (d1 > 0.7 ? T(350, 885, 'Hùng Vương', 34, CHALK, { font: F_SERIF, italic: true, w: 600 }) : '');
+  b += reveal(ch(G(elephantC(0.62), `translate(${(575 + 6 * Math.sin(t * 3)).toFixed(1)} 740)`)), 470, 600, 230, 230, d2, 'r2') + (d2 > 0.7 ? T(575, 885, 'Hai Bà Trưng', 34, CHALK, { font: F_SERIF, italic: true, w: 600 }) : '');
+  b += reveal(ch(G(stakesC(0.6, t), 'translate(800 735)')), 690, 620, 230, 220, d3, 'r3') + (d3 > 0.7 ? T(800, 885, 'Bạch Đằng', 34, CHALK, { font: F_SERIF, italic: true, w: 600 }) : '');
+  return boardView(t, b, 0.5);
+};
+// ---------- 11–12 · cả lớp tỉnh dậy ----------
+const sThuc = (t) => {
+  const a = cs(11), wake = i => eo(pr(t, a + 0.15 + i * 0.2, a + 0.5 + i * 0.2)), hand = t > cs(12) + 0.4;
+  return classFront(t, i => { if (i === 'me') return { o: hand ? { expr: 'happy', pose: 'wave' } : { expr: 'smile' } };
+    const k = 1 - wake(i); return { k, o: k > 0.05 ? {} : { expr: t < cs(12) ? 'surprised' : (i % 2 ? 'happy' : 'smile'), look: [0, -0.6] } }; });
+};
+// ---------- 13–15 · thẻ câu nói cụ Huỳnh Thúc Kháng (như ảnh tham khảo) ----------
+const htkCard = (t) => {
+  const k = popS(t, cs(13) - 0.05, 0.4); if (k <= 0) return '';
+  const portrait = BLS.place(BLS.nho_si({ variant: 'htk_1946', expr: 'calm' }), { x: 250, y: 470 + 0.15 * 120 + 3.45 * 0.62 * 120, h: 0.62 * 120 * 5.2 });
+  let c = R(70, 250, 940, 990, 36, '#F3ECDD', 6, '#C9BC9C') + `<clipPath id="hp"><circle cx="250" cy="470" r="125"/></clipPath>` + C(250, 470, 125, '#D9D2C6', 0) +
+    `<g clip-path="url(#hp)" filter="url(#gray)">${portrait}</g>` + C(250, 470, 125, 'none', 5, '#9A8E78');
+  c += T(410, 455, 'Huỳnh Thúc Kháng', 54, '#2A1E14', { a: 'start', w: 800 }) + T(410, 510, 'Chí sĩ · chủ bút báo Tiếng Dân', 30, '#7A6E5E', { a: 'start', w: 600 }) + P('M120,650 L960,650', 'none', 3, '#D9CDB2');
+  const L1 = pr(t, cs(14) - 0.1, cs(14) + 0.4), L2 = pr(t, cs(15) - 0.1, cs(15) + 0.4);
+  const qT = (txt, y, k2) => k2 <= 0 ? '' : G(T(120, y, txt, 66, '#1E130D', { a: 'start', w: 600 }), `translate(0 ${(16 * (1 - k2)).toFixed(1)})`, `opacity="${k2.toFixed(2)}"`);
+  c += qT('Học địa để sống với', 770, L1) + qT('non sông đất nước.', 860, L1) + qT('Học sử để sống với', 990, L2) + qT('người đã chết.', 1080, L2);
+  c += T(540, 1195, 'Báo Tiếng Dân · dẫn theo Báo Đà Nẵng (2016)', 24, '#9A8E78', { w: 600 });
+  return G(c, `translate(540 745) scale(${k.toFixed(3)}) translate(-540 -745)`); };
+const sCuHuynh = (t) => `<g filter="url(#blur8)">${classBack(t, { id: 'bf3' })}${backRows(t, () => -9)}</g>` + R(0, 0, W, H, 0, '#120C08', 0, '', 'opacity="0.55"') + htkCard(t);
+
+// ---------- dàn cảnh theo thời gian ----------
+const SCENES = [[0, sLopSau], [2, sLopTruoc], [3, sHoi], [4, sNgang], [5, sTho], [8, sHieu], [9, sPhan], [11, sThuc], [13, sCuHuynh]];
+const sceneStart = j => j === 0 ? 0 : cs(SCENES[j][0]) - 0.12;
+const CHIPS = [[0, 1, 'TIẾT SỬ · 13:00']];
+function frame(tReal) {
+  const t = warp(tReal);
+  let j = 0; for (let k = 0; k < SCENES.length; k++) if (t >= sceneStart(k)) j = k;
+  let s = SCENES[j][1](t);
+  s += `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  s += bottomBand() + caption(t);
+  CHIPS.forEach(([a, b, txt]) => { s += chip(txt, pr(t, cs(a) - 0.1, cs(a) + 0.3) * (1 - pr(t, ce(b) + 0.1, ce(b) + 0.4))); });
+  let black = 0;
+  for (let k = 1; k < SCENES.length; k++) { const st = sceneStart(k), d = Math.abs(t - st); if (d < 0.12) black = Math.max(black, (1 - d / 0.12) * 0.7); }
+  if (black > 0) s += `<rect width="${W}" height="${H}" fill="#000" opacity="${black.toFixed(3)}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+}
+
+// ---------- thẻ kết ----------
+let INTRO = 0, CODA = 0, OUTRO = 0, SUBS_INTRO = [], SUBS_OUTRO = [];
+const svgWrap = s => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+const dip = (t, a, b, d = 0.3) => { let k = 0; if (t < a + d) k = 1 - pr(t, a, a + d); if (t > b - d) k = Math.max(k, pr(t, b - d, b)); return k > 0 ? R(0, 0, W, H, 0, '#000', 0, '', `opacity="${(k * 0.9).toFixed(3)}"`) : ''; };
+const outroScene = (t) => {  // thẻ kết kênh (giống tập Bốn đức): BÀN LỊCH SỬ, @banlichsu, câu đúc kết, huy hiệu Nhân vẫy tay + nháy mắt
+  let s = R(0, 0, W, H, 0, '#1B0F0B', 0) + dust(t, 40, 7);
+  s += R(56, 56, W - 112, H - 112, 28, 'none', 6, '#C9A45C') + R(76, 76, W - 152, H - 152, 20, 'none', 2, '#8A6A3C');
+  const k = eo(pr(t, 0.1, 0.7)), k2 = eo(pr(t, 0.35, 0.95));
+  s += G(T(540, 400, 'BÀN LỊCH SỬ', 118, '#F2C84B', { font: F_SERIF }) + T(540, 470, '@banlichsu', 46, '#E9D9B5', { w: 600 }), `translate(0 ${(24 * (1 - k)).toFixed(1)})`, `opacity="${k.toFixed(3)}"`);
+  s += G(T(540, 560, '“Học sử để sống với người đã chết.”', 42, '#E9D9B5', { font: F_SERIF, italic: true, w: 600 }), '', `opacity="${k2.toFixed(3)}"`);
+  const wink = (t > 1.25 && t < 1.7) || (t > 3.9 && t < 4.35) || t > OUTRO - 0.7;
+  const b = BLS.place(BLS.badge({ pose: 'wave', expr: wink ? 'wink' : 'happy', text: 'Mình là Nhân · Cảm ơn bạn!' }), { x: 0, y: 0, h: 790 });
+  const pop = popS(t, 0.45, 0.45), sway = Math.sin(t * 3.2) * 3;
+  if (pop > 0) s += G(b, `translate(540 1440) rotate(${sway.toFixed(2)} 0 -444) scale(${pop.toFixed(3)})`);
+  s += subsAt(SUBS_OUTRO, t, 1600);
+  return s + dip(t, 0, OUTRO + 1, 0.4);
+};
+function frameAll(T0) {
+  const t = T0 - INTRO;
+  if (t < DUR) return frame(t);
+  return svgWrap(outroScene(t - DUR));
+}
+
+window.setParts = (o) => { INTRO = o.intro || 0; CODA = o.coda || 0; OUTRO = o.outro || 0; SUBS_INTRO = o.subsIntro || []; SUBS_OUTRO = o.subsOutro || []; return true; };
+const stage = document.getElementById('stage');
+window.seek = t => { stage.innerHTML = frameAll(t); return true; };
+window.getDur = () => INTRO + DUR + CODA + OUTRO;
+window.setWarp = (pairs, dur) => { WARP = pairs; DUR = dur; return true; };
+// dựng theo phần: mã băm của khung (chuỗi SVG) để render.py lấy lại khung đã chụp
+const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + str.length.toString(36); };
+let LAST = '';
+window.hashAt = t => { LAST = frameAll(t); return cyrb53(LAST); };
+window.drawLast = () => { stage.innerHTML = LAST; return true; };
+window.preloadImages = () => Promise.all([].map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; })));
+const q = new URLSearchParams(location.search);
+seek(parseFloat(q.get('t') || '3'));
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { const t = (performance.now() - t0) / 1000 % DUR; seek(t); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

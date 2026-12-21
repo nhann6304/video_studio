@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#2A1E18;font-family:'Segoe UI',sans-serif}</style></head><body>
+<script src="../../../thu-vien-nhan-vat/characters.js"></script>
+<script src="nhan-vat.js"></script>
+<script>
+const W = 1800, H = 2560;
+let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+o += `<text x="60" y="80" fill="#F3E6CC" font-size="50" font-weight="700">Nhân vật tập "Cuộc chiến không tiếng súng" · kiểu Nguyễn Chí Thanh</text>`;
+o += `<text x="60" y="124" fill="#CDB89A" font-size="26">Mỗi người một màu da, tóc, khuôn mặt riêng · vẽ theo ảnh tư liệu ông Ẩn (1962) và ông Tư Cang</text>`;
+const panel = (x, y, w, h, vb, inner, label, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#F3EAD6" stroke="#6B5240" stroke-width="3"/>` +
+  `<svg x="${x}" y="${y}" width="${w}" height="${h - 90}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${inner}</svg>` +
+  `<text x="${x + w / 2}" y="${y + h - 48}" text-anchor="middle" fill="#2A1E18" font-size="32" font-weight="700">${label}</text>` +
+  `<text x="${x + w / 2}" y="${y + h - 14}" text-anchor="middle" fill="#6B5240" font-size="22">${sub || ''}</text>`;
+const busts = [
+  [{ ai: 'an', expr: 'cuoi' }, 'Phạm Xuân Ẩn', 'mặt dài, da ngăm, sơ mi trắng'],
+  [{ ai: 'tu', expr: 'mim' }, 'Tư Cang', 'mặt vuông, da trắng, ka-ki'],
+  [{ ai: 'vo', expr: 'mim' }, 'Vợ ông Tư', 'lúc trẻ, tóc búi'],
+  [{ ai: 'gl', expr: 'cuoi', mu: 'non_la' }, 'Giao liên', 'nón lá, bà ba đen'],
+  [{ ai: 'my_nb', expr: 'cuoi' }, 'Nhà báo Mỹ', 'tóc vàng, kính, tàn nhang']];
+busts.forEach(([c, l, sub], i) => { o += panel(60 + i * 340, 160, 320, 470, '-1.8 -5.5 3.6 4.0', NV.ve(c), l, sub); });
+const full = [
+  [{ ai: 'my_qc', expr: 'cuoi_lon' }, 'Quan chức Mỹ', 'ria mép, com-lê tối'],
+  [{ ai: 'vo', expr: 'buon', bau: true }, 'Vợ ông Tư (mang thai)', 'cảnh ông rời nhà'],
+  [{ ai: 'vo_gia', expr: 'xuc_dong' }, 'Vợ ông Tư, 1975', 'tóc bạc'],
+  [{ ai: 'giap', ao: 'dai_tuong', expr: 'cuoi' }, 'Đại tướng Giáp', 'quân phục'],
+  [{ ai: 'tu', expr: 'kien_quyet', pose: 'chi' }, 'Ông Tư', 'kiên quyết']];
+full.forEach(([c, l, sub], i) => { o += panel(60 + i * 340, 670, 320, 640, '-1.85 -5.5 3.7 5.7', NV.ve(c), l, sub); });
+o += `<text x="60" y="1370" fill="#F3E6CC" font-size="36" font-weight="700">Nét mặt ông Ẩn dùng trong video</text>`;
+const ex = [['cuoi', 'cười'], ['cuoi_lon', 'cười lớn'], ['nhay', 'nháy mắt'], ['nhech', 'đắc ý'], ['so', 'sợ, run'], ['ngac_nhien', 'ngạc nhiên'], ['kien_quyet', 'kiên quyết'], ['buon', 'buồn']];
+ex.forEach(([e, l], i) => { o += panel(60 + (i % 4) * 425, 1400 + Math.floor(i / 4) * 400, 405, 380, '-1.5 -5.15 3.0 2.85', NV.ve({ ai: 'an', expr: e }), l); });
+o += panel(60, 2210, 1680, 330, '-9.6 -5.6 19.2 5.9',
+  `<g transform="translate(-8.1 0) scale(0.96)">${BLS.host({ pose: 'wave', expr: 'happy' })}</g>` +
+  [['an', 'cuoi'], ['tu', 'cuoi'], ['vo', 'mim'], ['gl', 'mim'], ['my_nb', 'cuoi'], ['my_qc', 'mim'], ['giap', 'cuoi']].map(([ai, e], i) => `<g transform="translate(${-5.6 + i * 2.35} 0)">${NV.ve({ ai, expr: e, ao: ai === 'giap' ? 'dai_tuong' : undefined })}</g>`).join(''),
+  'Đứng cạnh Nhân (đúng tỉ lệ)', 'Nhân · ông Ẩn · ông Tư · vợ ông Tư · giao liên · nhà báo Mỹ · quan chức Mỹ · ông Giáp');
+document.body.innerHTML = o + '</svg>';
+</script></body></html>

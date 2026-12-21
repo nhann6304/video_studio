@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#F3EAD6}</style></head><body>
+<script src="../../../thu-vien-nhan-vat/characters.js"></script>
+<script>document.write(`<script src="nhan-vat.js?${Date.now()}"><\/script>`)</script>
+<script>
+const q = new URLSearchParams(location.search);
+const bx = +(q.get('bx') || 1.24), by = +(q.get('by') || -1.4), bs = +(q.get('bs') || 0.46);
+const BE = `<g transform="translate(${bx} ${by}) scale(${bs})">${NV.be({ pose: 'om', expr: 'cuoi', noShadow: true, look: [-0.6, -0.3] })}</g>`;
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1100" viewBox="-2.2 -5.4 7.4 5.6">${NV.ve({ ai: 'morrison', expr: 'mim', pose: 'be', om: BE, look: [0.5, 0.2] })}` +
+  ['cuoi', 'mim', 'ngac', 'ngo'].map((e, i) => `<g transform="translate(${2.9 + (i % 2) * 1.6} ${i < 2 ? -2.9 : 0}) scale(0.62)">${NV.be({ expr: e })}</g>`).join('') + `</svg>`;
+</script></body></html>

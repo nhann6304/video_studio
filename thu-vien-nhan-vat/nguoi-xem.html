@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Người thường nhiều gương mặt · xem thử</title>
+<style>body{margin:0;background:#EDE6D6;font:14px 'Segoe UI',sans-serif;color:#2A1E14}h2{margin:18px 20px 4px}.row{display:flex;flex-wrap:wrap;gap:6px;padding:6px 16px}
+.c{width:210px;text-align:center}.c svg{background:#F7F1E3;border:1px solid #D6CBB4;border-radius:10px}</style></head>
+<body>
+<h2>Bộ người dựng sẵn (BLS.NGUOI)</h2><div class="row" id="a"></div>
+<h2>Biểu cảm (cô gái)</h2><div class="row" id="b"></div>
+<h2>Dáng, nói, chớp mắt, quay đầu, bước đi (cán bộ)</h2><div class="row" id="c"></div>
+<h2>Cận mặt: đầu cũ (Nhân) và đầu mới</h2><div class="row" id="d"></div>
+<script src="characters.js"></script>
+<script src="nguoi.js"></script>
+<script>
+const box = (svg, label, w = 210, h = 300, vb = '-1.9 -5.5 3.8 5.7') => `<div class="c"><svg width="${w}" height="${h}" viewBox="${vb}">${svg}</svg><div>${label}</div></div>`;
+document.getElementById('a').innerHTML = Object.entries(BLS.NGUOI).map(([k, v]) => box(BLS.nguoi(v), k)).join('');
+document.getElementById('b').innerHTML = BLS.NGUOI_OPTIONS.expr.map(e => box(BLS.nguoi(Object.assign({}, BLS.NGUOI.co_gai, { expr: e })), e, 160, 160, '-1.5 -5.0 3 2.9')).join('');
+const cb = BLS.NGUOI.can_bo;
+document.getElementById('c').innerHTML = BLS.NGUOI_OPTIONS.pose.map(p => box(BLS.nguoi(Object.assign({}, cb, { pose: p, prop: p === 'hold' ? 'sach' : p === 'read' ? 'giay' : null })), p, 170, 250, '-2.3 -5.6 4.6 5.8')).join('') +
+  [['nói 0,8', { talk: 0.8 }], ['chớp mắt', { blink: true }], ['quay phải', { turn: 0.8 }], ['quay trái', { turn: -0.8 }], ['nghiêng', { tilt: 9 }], ['bước 1', { walk: 1.2 }], ['bước 2', { walk: 4.3 }], ['cờ', { pose: 'cheer', prop: 'co' }]]
+  .map(([l, x]) => box(BLS.nguoi(Object.assign({}, cb, x)), l, 170, 250, '-2.3 -5.6 4.6 5.8')).join('');
+document.getElementById('d').innerHTML = box(BLS.host({ pose: 'stand', expr: 'neutral' }), 'Nhân (cũ)', 210, 210, '-1.6 -5.0 3.2 3.0') +
+  ['me_tay', 'ong_lao', 'be_chan_trau', 'nong_dan', 'ban_tre_nu', 'cong_nhan'].map(k => box(BLS.nguoi(BLS.NGUOI[k]), k, 210, 210, '-1.6 -5.0 3.2 3.0')).join('');
+</script></body></html>

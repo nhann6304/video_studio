@@ -25,3 +25,4 @@ Tóm từ mục 0.1 và mục 1 của `banlichsu_prompt.md` (nguồn: `D:\ban-li
 - Cờ gắn vào cán, bay phía sau và cao hơn đầu. Cấm cờ đỏ sao vàng trong video cổ đại, cấm cờ vàng ba sọc đỏ.
 - Không khung nào đứng yên quá 2–3 giây. Chuyển cảnh bằng fade hoặc crossfade, không cắt cụt.
 - Không máu, không rung màn hình. Bàn tay chạm thật vào vật đang cầm.
+- Không vẽ súng chĩa vào người (nhất là đầu, mặt), không vẽ người đang cháy. Từ bạo lực trong lời đọc che bằng tiếng bíp nhẹ, xem mục 8.1 của `banlichsu_prompt.md`.

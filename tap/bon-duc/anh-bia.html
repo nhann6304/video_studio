@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh bìa · Thiếu một đức thì không thành người</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<!-- nạp sẵn mọi kiểu font có dấu tiếng Việt trước khi chụp (giống video.html) -->
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ ỎÌ…?</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ ỎÌ…?</span>
+  <span style="font-family:'Lora';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:500">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script>
+/*
+ * Ảnh bìa (thumbnail dọc 1080×1920) cho Short "Thiếu một đức thì không thành người".
+ * Ba phương án, mỗi phương án một kiểu móc tò mò; KHÔNG bày đủ bốn đức, KHÔNG in câu đúc kết:
+ *   ?v=1  ô trống "?"   : "THIẾU MỘT ĐỨC THÌ…" + ba thẻ CẦN, KIỆM, LIÊM và một ô trống phát sáng → anh-bia.jpg
+ *   ?v=2  Nhân sốc      : "GIỎI MÀ THIẾU ĐỨC?" + Nhân sốc thật to, một thẻ ĐỨC rơi                → anh-bia-2.jpg
+ *   ?v=3  câu đố của Bác: "TRỜI CÓ BỐN MÙA, NGƯỜI CÓ…?" + Bác viết bên đèn dầu                     → anh-bia-3.jpg
+ * ?safe=1 vẽ vùng giao diện TikTok/YouTube (160 px trên, 380 px dưới, 140 px phải) để soát.
+ * Chụp: python -I chup_anh_bia.py (Edge headless, cổng 9341).
+ */
+const W = 1080, H = 1920;
+const CX = 470;                     // trục giữa vùng an toàn ngang (0 … 940)
+const SAFE = { l: 30, r: 940, t: 160, b: 1540 };
+const INK = '#1E130D', CREAM = '#FBEFD6', GOLD = '#C9A96A', GOLD2 = '#F2C84B', GOLDL = '#C9A45C', DARK = '#1B0F0B', PAPER = '#F6EEDB', INK2 = '#2A1E14';
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_SERIF = "'Lora',Georgia,serif";
+
+// ---------- hàm vẽ (lấy từ video.html) ----------
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''} ${o.ex || ''}>${s}</text>`;
+const G = (inner, tr = '', ex = '') => `<g ${tr ? `transform="${tr}"` : ''} ${ex}>${inner}</g>`;
+const R = (x, y, w, h, rx, fill, sw = 6, st = INK, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const C = (x, y, r, fill, sw = 6, st = INK, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const P = (d, fill, sw = 6, st = INK, ex = '') => `<path d="${d}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+const dust = (t, n = 36, seed = 1, col = '#FFE9B0') => { let s = ''; for (let i = 0; i < n; i++) { const a = (i * 97.3 + seed * 13) % 1080, b = (i * 211.7 + seed * 31) % 1920; const y = (b - t * (12 + (i % 5) * 6) + 1920) % 1920, x = a + Math.sin(t * 0.7 + i) * 14; s += C(x.toFixed(1), y.toFixed(1), 2 + (i % 4), col, 0, '', `opacity="${(0.25 + (i % 3) * 0.12).toFixed(2)}"`); } return s; };
+const defs = `<defs>
+  <radialGradient id="lampGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B2E"/><stop offset="1" stop-color="#2E3B57"/></linearGradient>
+  <radialGradient id="vign" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5534"/><stop offset="1" stop-color="#4E3320"/></linearGradient>
+  <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset="0.55" stop-color="#F2C84B"/><stop offset="1" stop-color="#D99A2B"/></linearGradient>
+  <radialGradient id="warmBg" cx="0.45" cy="0.52" r="0.7"><stop offset="0" stop-color="#4A3020"/><stop offset="0.55" stop-color="#2A1A11"/><stop offset="1" stop-color="#150C08"/></radialGradient>
+  <radialGradient id="qGlow"><stop offset="0" stop-color="#FFD25A" stop-opacity="0.95"/><stop offset="0.45" stop-color="#F2B23A" stop-opacity="0.45"/><stop offset="1" stop-color="#F2B23A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="paperBg" cx="0.45" cy="0.62" r="0.8"><stop offset="0" stop-color="#FFF4D8"/><stop offset="0.6" stop-color="#EBD3A2"/><stop offset="1" stop-color="#B98A55"/></radialGradient>
+  <linearGradient id="topShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120A06" stop-opacity="0.92"/><stop offset="0.7" stop-color="#120A06" stop-opacity="0.6"/><stop offset="1" stop-color="#120A06" stop-opacity="0"/></linearGradient>
+</defs>`;
+
+// đo chữ
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size, font = F_SANS, italic = false, weight = 800) => { cvs.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; return cvs.measureText(s).width; };
+const fit = (s, size, maxW, font = F_SANS, italic = false, weight = 800) => { const w = mw(s, size, font, italic, weight); return w > maxW ? Math.floor(size * maxW / w) : size; };
+
+// chữ tiêu đề: bóng đổ + viền dày + chữ (lớp chữ có class "imp" để soát vùng an toàn)
+const bigT = (x, y, s, size, fill, o = {}) => {
+  const font = o.font || F_SANS, w = o.w || 800, sw = o.sw ?? Math.round(size * 0.13), st = o.stroke || '#120B08';
+  const base = `x="${x}" y="${y}" font-family="${font}" font-weight="${w}" font-size="${size}" text-anchor="middle" ${o.italic ? 'font-style="italic"' : ''}`;
+  let r = '';
+  if (o.shadow !== false) r += `<text ${base} fill="#000" stroke="#000" stroke-width="${sw}" stroke-linejoin="round" opacity="${o.shOp || 0.4}" transform="translate(${(size * 0.025).toFixed(1)} ${(size * 0.05).toFixed(1)})">${s}</text>`;
+  if (sw) r += `<text ${base} fill="${st}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round">${s}</text>`;
+  return r + `<text ${base} fill="${fill}" class="imp">${s}</text>`;
+};
+
+// thẻ chữ của bốn đức (như video), chữ có class "imp"
+const VIRT = ['CẦN', 'KIỆM', 'LIÊM', 'CHÍNH'];
+const chip = (x, y, label, s = 1, rot = 0, op = 1) => G(R(-110, -56, 220, 112, 10, '#EFE3C5', 6, '#3A2A1C') + R(-98, -44, 196, 88, 6, 'none', 2, '#8A6A44') + T(0, 18, label, 50, '#2A1E14', { font: F_SERIF, ex: 'class="imp"' }), `translate(${x} ${y}) rotate(${rot}) scale(${s})`, `opacity="${op}"`);
+
+// lán tre Việt Bắc + đèn dầu + mặt bàn (như video)
+const hut = (t) => {
+  let s = R(0, 0, W, H, 0, '#3A2A1C', 0);
+  s += R(150, 330, 420, 560, 8, 'url(#night)', 10, '#2A1B10');
+  s += C(470, 450, 44, '#F6E7B0', 0) + C(490, 440, 40, '#1E2740', 0);
+  for (let i = 0; i < 18; i++) s += C(170 + (i * 73) % 390, 350 + (i * 131) % 330, 2.5, '#FFF6D8', 0, '', `opacity="${(0.4 + 0.4 * Math.sin(t * 2 + i)).toFixed(2)}"`);
+  s += P('M150,760 L250,640 L330,720 L420,600 L570,740 L570,890 L150,890 Z', '#1B2436', 0) + P('M150,820 L260,730 L380,800 L470,720 L570,800 L570,890 L150,890 Z', '#141B29', 0);
+  s += R(350, 330, 14, 560, 0, '#2A1B10', 0) + R(150, 600, 420, 12, 0, '#2A1B10', 0);
+  for (let x = -20; x < W + 40; x += 64) { if (x > 130 && x < 580) continue; s += R(x, 0, 58, H, 26, '#8C6A3C', 4, '#3A2716') + R(x + 8, 0, 12, H, 6, '#A9844E', 0) + [300, 760, 1220, 1680].map(y => R(x - 2, y, 62, 14, 7, '#6E5130', 3, '#3A2716')).join(''); }
+  s += P('M-20,60 L1100,260', 'none', 46, '#5A3F26') + P('M-20,60 L1100,260', 'none', 30, '#7A5534');
+  return s;
+};
+const lamp = (x, y, t) => {
+  const f = 1 + 0.05 * Math.sin(t * 9) + 0.03 * Math.sin(t * 23);
+  return `<ellipse cx="${x}" cy="${y - 70}" rx="${300 * f}" ry="${300 * f}" fill="url(#lampGlow)"/>` +
+    R(x - 46, y - 18, 92, 24, 8, '#6E5130', 5) + P(`M${x - 40},${y - 18} Q${x - 58},${y - 90} ${x - 26},${y - 150} L${x + 26},${y - 150} Q${x + 58},${y - 90} ${x + 40},${y - 18} Z`, '#F3EEDF', 6, INK, 'opacity="0.85"') +
+    P(`M${x},${y - 60} Q${x - 14 * f},${y - 92} ${x},${y - 122 * f} Q${x + 14 * f},${y - 92} ${x},${y - 60} Z`, '#F2A23A', 3, '#C2611A') + R(x - 30, y - 166, 60, 18, 6, '#6E5130', 4);
+};
+const table = (yTop) => R(-20, yTop, W + 40, 34, 8, '#9C7350', 6) + R(-20, yTop + 30, W + 40, H - yTop, 0, 'url(#wood)', 6) + [120, 330, 540, 750, 960].map(x => R(x - 6, yTop + 30, 12, H, 6, '#5A3F26', 0, '', 'opacity="0.6"')).join('');
+
+// thương hiệu kênh: "BÀN LỊCH SỬ" (chữ có chân, vàng) + "@banlichsu"
+const brand = (x, y, size = 40, o = {}) => {
+  const w1 = mw('BÀN LỊCH SỬ', size, F_SERIF, false, 700), w2 = o.handle === false ? 0 : mw('@banlichsu', size * 0.72, F_SANS, false, 600) + size * 0.7;
+  const w = w1 + w2 + size * 1.3, h = size * 1.75;
+  let s = o.pill === false ? '' : R(x - w / 2, y - h / 2, w, h, h / 2, DARK, 4, GOLDL, `opacity="${o.op || 0.92}"`);
+  s += `<text x="${x - w / 2 + size * 0.65}" y="${y + size * 0.35}" class="imp"><tspan font-family="${F_SERIF}" font-weight="700" font-size="${size}" fill="${GOLD2}">BÀN LỊCH SỬ</tspan>` +
+    (o.handle === false ? '' : `<tspan font-family="${F_SANS}" font-weight="600" font-size="${size * 0.72}" fill="#E9D9B5" dx="${size * 0.7}">@banlichsu</tspan>`) + `</text>`;
+  return s;
+};
+
+// vệt bút dạ quang
+const marker = (x, y, w, h, col = '#F7D54A', op = 0.9) => P(`M${x},${y + h * 0.12} Q${x + w * 0.5},${y - h * 0.06} ${x + w},${y} L${x + w - 8},${y + h} Q${x + w * 0.5},${y + h * 1.06} ${x + 6},${y + h * 0.94} Z`, col, 0, '', `opacity="${op}"`);
+// vệt gió (vật đang rơi)
+const whoosh = (x, y, rot, col = '#3A2A1C', op = 0.55) => G([[-60, 0, 90], [-40, 30, 70], [-70, -30, 60]].map(([dx, dy, l]) => P(`M${dx},${dy} q${-l * 0.5},-6 ${-l},0`, 'none', 9, col)).join(''), `translate(${x} ${y}) rotate(${rot})`, `opacity="${op}"`);
+
+// ===================== PHƯƠNG ÁN 1 · ô trống "?" =====================
+function v1() {
+  let s = R(0, 0, W, H, 0, '#150C08', 0) + `<rect width="${W}" height="${H}" fill="url(#warmBg)"/>` + dust(0.5, 30, 5);
+  // tiêu đề treo lửng
+  const z1 = fit('THIẾU MỘT ĐỨC', 124, 860);
+  s += bigT(CX, 395, 'THIẾU MỘT ĐỨC', z1, CREAM);
+  s += bigT(CX, 742, 'THÌ…', 290, 'url(#goldG)');
+  // ba thẻ + một ô trống phát sáng
+  const gx = [CX - 152, CX + 152], gy = [940, 1108];
+  s += chip(gx[0], gy[0], 'CẦN', 1.25, -3) + chip(gx[1], gy[0], 'KIỆM', 1.25, 2) + chip(gx[0], gy[1], 'LIÊM', 1.25, 2);
+  const qx = gx[1], qy = gy[1];
+  s += `<ellipse cx="${qx}" cy="${qy}" rx="260" ry="200" fill="url(#qGlow)"/>`;
+  s += R(qx - 137, qy - 70, 274, 140, 14, '#2A1A11', 7, '#F2C84B', 'stroke-dasharray="22 14" opacity="0.95" transform="rotate(-2 ' + qx + ' ' + qy + ')"');
+  s += bigT(qx, qy + 46, '?', 140, 'url(#goldG)', { sw: 14 });
+  // chữ ký kênh: huy hiệu Nhân ngạc nhiên + tên kênh
+  const bs = 92, bx = 200, bcy = 1395;
+  s += BLS.place(BLS.badge({ pose: 'surprised', expr: 'surprised' }), { x: bx, y: bcy + 2.9 * bs, h: 5.2 * bs });
+  s += T(bx + 190, bcy - 8, 'BÀN LỊCH SỬ', 58, GOLD2, { font: F_SERIF, a: 'start', ex: 'class="imp"' }) + T(bx + 192, bcy + 50, '@banlichsu', 38, '#E9D9B5', { w: 600, a: 'start', ex: 'class="imp"' });
+  return s + `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+}
+
+// ===================== PHƯƠNG ÁN 2 · Nhân sốc =====================
+function v2() {
+  let s = R(0, 0, W, H, 0, '#EBD3A2', 0) + `<rect width="${W}" height="${H}" fill="url(#paperBg)"/>`;
+  // tia sáng sau đầu Nhân
+  const ox = CX, oy = 1170;
+  for (let i = 0; i < 24; i += 2) { const a0 = i * Math.PI / 12, a1 = (i + 1) * Math.PI / 12, L = 2000; s += P(`M${ox},${oy} L${(ox + Math.cos(a0) * L).toFixed(0)},${(oy + Math.sin(a0) * L).toFixed(0)} L${(ox + Math.cos(a1) * L).toFixed(0)},${(oy + Math.sin(a1) * L).toFixed(0)} Z`, '#FFF6DE', 0, '', 'opacity="0.45"'); }
+  s += `<rect width="${W}" height="${H}" fill="url(#vign)" opacity="0.6"/>`;
+  // Nhân sốc, rất to (chân ngoài khung)
+  s += BLS.place(BLS.host({ pose: 'surprised', expr: 'shocked' }), { x: CX, y: 2215, h: 1500 });
+  // thẻ ĐỨC đang rơi
+  s += whoosh(330, 790, 160) + G(R(-120, -70, 240, 140, 12, '#EFE3C5', 7, '#3A2A1C') + R(-106, -56, 212, 112, 7, 'none', 3, '#8A6A44') + T(0, 30, 'ĐỨC', 84, '#2A1E14', { font: F_SERIF, ex: 'class="imp"' }), 'translate(175 850) rotate(-24)');
+  // câu hỏi
+  s += brand(CX, 200, 32);
+  s += bigT(CX, 482, 'GIỎI MÀ', 190, INK, { stroke: '#FFF6DE', sw: 22, shOp: 0.25 });
+  const z2 = fit('THIẾU ĐỨC?', 190, 870);
+  s += bigT(CX, 700, 'THIẾU ĐỨC?', z2, 'url(#goldG)', { stroke: INK, sw: 26, shOp: 0.35 });
+  return s;
+}
+
+// ===================== PHƯƠNG ÁN 3 · câu đố trong bài của Bác =====================
+function v3() {
+  let s = hut(0.6);
+  s += `<ellipse cx="${CX}" cy="1000" rx="620" ry="660" fill="url(#lampGlow)" opacity="0.4"/>`;
+  s += BLS.place(BLS.bac_ho({ variant: 'tran', pose: 'write', expr: (q.get('e') || 'smile') }), { x: CX, y: 1790, h: 1180 });
+  s += P(`M${CX - 210},1474 L${CX + 210},1474 L${CX + 234},1500 L${CX - 234},1500 Z`, PAPER, 5);
+  s += table(1486) + lamp(910, 1486, 0.35) + dust(0.6, 22, 3);
+  s += `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  s += `<rect width="${W}" height="820" fill="url(#topShade)"/>`;
+  const z1 = fit('TRỜI CÓ BỐN MÙA,', 112, 860);
+  s += bigT(CX, 382, 'TRỜI CÓ BỐN MÙA,', z1, CREAM);
+  const z2 = fit('NGƯỜI CÓ…?', 200, 870);
+  s += bigT(CX, 610, 'NGƯỜI CÓ…?', z2, 'url(#goldG)');
+  s += T(CX, 700, 'Bác viết, năm 1949', 46, '#E9D9B5', { font: F_SERIF, italic: true, w: 600, stroke: '#120B08', sw: 8, ex: 'class="imp"' });
+  s += brand(CX, 198, 30, { op: 0.85 });
+  return s;
+}
+
+// ---------- vẽ ----------
+const safeOverlay = () => R(0, 0, W, SAFE.t, 0, '#FF0000', 0, '', 'opacity="0.25"') + R(0, SAFE.b, W, H - SAFE.b, 0, '#FF0000', 0, '', 'opacity="0.25"') + R(SAFE.r, 0, W - SAFE.r, H, 0, '#0060FF', 0, '', 'opacity="0.2"');
+const q = new URLSearchParams(location.search);
+window.draw = (v) => {
+  v = +(v || q.get('v') || 1);
+  const body = v === 2 ? v2() : v === 3 ? v3() : v1();
+  document.getElementById('stage').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${body}${q.get('safe') ? safeOverlay() : ''}</svg>`;
+  return true;
+};
+// soát: mọi chữ quan trọng (class "imp") phải nằm trong vùng an toàn
+window.checkSafe = () => [...document.querySelectorAll('#stage .imp')].map(e => {
+  const r = e.getBoundingClientRect();
+  return { text: e.textContent.trim(), l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom),
+    ok: r.left >= SAFE.l && r.right <= SAFE.r && r.top >= SAFE.t && r.bottom <= SAFE.b };
+});
+document.fonts.ready.then(() => draw());
+draw();
+</script>
+</body>
+</html>

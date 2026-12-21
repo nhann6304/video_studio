@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#5E6E4A}</style></head><body>
+<svg id="v" width="900" height="1100" viewBox="0 0 900 1100" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="nhan-vat.js"></script>
+<script>
+const q=new URLSearchParams(location.search), o=JSON.parse(q.get('o')||'{"expr":"noi","talk":0.6,"rexpr":"cuoi"}');
+const x=470,y=1060,h=1000,k=h/5.2;
+document.getElementById('v').innerHTML=`<g transform="translate(${x} ${y}) scale(${k})">${NV.cong(o)}</g><rect x="0" y="${y-0.9*k}" width="900" height="400" fill="#4E7684" opacity="0.62"/>`;
+</script></body></html>

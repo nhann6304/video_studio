@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#C9B48A}</style></head><body>
+<div id="s"></div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script>
+const q=new URLSearchParams(location.search);const page=q.get('p')||'1';
+let out='',W=1800,H=1400;
+const lab=(x,y,t)=>`<text x="${x}" y="${y}" font-family="Segoe UI" font-size="26" text-anchor="middle" fill="#1E130D">${t}</text>`;
+const cell=(i,svg,t,cols=6,h=560)=>{const x=150+(i%cols)*300,y=640+Math.floor(i/cols)*700;return BLS.place(svg,{x,y,h})+lab(x,y+40,t)};
+if(page==='1'){BLS.MIEN_TAY_VARIANTS.forEach((v,i)=>{out+=cell(i,BLS.mien_tay({variant:v,expr:'calm'}),v)});H=640+700*Math.ceil(BLS.MIEN_TAY_VARIANTS.length/6)-60;}
+if(page==='2'){const L=[['man_17','cut','determined',{}],['man_linh','stand','determined',{gun:true,nonTaiBeo:true}],['man_linh','cradle','tender',{baby:true}],['man_linh','cradle','teary',{baby:'cry'}],['me_ba','lamp','sad',{}],['man_tu','clasp','grief',{}],['man_gia','stand','tender',{}],['man_gia','reach','teary',{}],['hung_linh','salute','happy',{}],['muoi_be','wave','shy',{}],['man_17','stand','calm',{wind:1}],['tram','hug','happy',{}]];
+L.forEach(([v,p,e,o],i)=>out+=cell(i,BLS.mien_tay(Object.assign({variant:v,pose:p,expr:e},o)),v+' · '+p+' · '+e));H=2000;}
+if(page==='3'){out+=BLS.place(BLS.mien_tay({variant:'man_17',expr:'determined'}),{x:450,y:1350,h:1300})+BLS.place(BLS.mien_tay({variant:'man_gia',expr:'tender'}),{x:1350,y:1350,h:1300});H=1400;}
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${out}</svg>`;
+document.title='ok';
+</script></body></html>

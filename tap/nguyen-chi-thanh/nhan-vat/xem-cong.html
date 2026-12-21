@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#5E6E4A}</style></head><body>
+<svg id="v" width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="nhan-vat.js"></script>
+<script>
+const st=[{expr:'noi',talk:0.6,rexpr:'cuoi'},{expr:'cuoi',rexpr:'lo',pale:1,wig:4},{expr:'cuoi_lon',rexpr:'buon',pale:1,step:0.5}];
+let s='';
+st.forEach((o,i)=>{const x=280+i*520,y=930,h=820,k=h/5.2;
+ s+=`<g transform="translate(${x} ${y}) scale(${k})">${NV.cong(o)}</g>`;
+ s+=`<rect x="${x-260}" y="${y-0.9*k}" width="520" height="300" fill="#4E7684" opacity="0.62"/>`;});
+document.getElementById('v').innerHTML=s;
+</script></body></html>

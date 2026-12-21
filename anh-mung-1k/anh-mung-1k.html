@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&family=Lora:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#1B0F0B}</style>
+<script src="../thu-vien-nhan-vat/characters.js"></script></head><body>
+<svg id="a" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const W = 1080, H = 1920, SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", SERIF = "'Lora',Georgia,serif";
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-family="${o.f || SANS}" font-weight="${o.w || 800}" font-size="${size}" fill="${fill}"${o.i ? ' font-style="italic"' : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}${o.st ? ` stroke="${o.st}" stroke-width="${o.sw || 6}" paint-order="stroke" stroke-linejoin="round"` : ''}>${s}</text>`;
+const R = (x, y, w, h, r, fill, sw = 0, st = 'none', ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+let s = `<defs>
+ <radialGradient id="glow" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#6A3A1E" stop-opacity="0.9"/><stop offset="1" stop-color="#1B0F0B" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE59A"/><stop offset="0.55" stop-color="#F2C84B"/><stop offset="1" stop-color="#C98E2A"/></linearGradient>
+</defs>`;
+s += R(0, 0, W, H, 0, '#1B0F0B') + R(0, 0, W, H, 0, 'url(#glow)');
+// tia sáng
+for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x2 = 540 + Math.cos(a) * 1400, y2 = 700 + Math.sin(a) * 1400, a2 = a + 0.08, x3 = 540 + Math.cos(a2) * 1400, y3 = 700 + Math.sin(a2) * 1400;
+  s += `<path d="M540,700 L${x2},${y2} L${x3},${y3} Z" fill="#F2C84B" opacity="0.05"/>`; }
+// khung
+s += R(40, 40, W - 80, H - 80, 28, 'none', 6, '#C9A45C') + R(60, 60, W - 120, H - 120, 20, 'none', 2, '#8A6A3C');
+// pháo giấy
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const CF = ['#F2C84B', '#E9D9B5', '#7FD3E8', '#E3A436', '#FFFFFF', '#C9A45C'];
+for (let i = 0; i < 90; i++) { const x = 80 + rnd() * 920, y = 90 + rnd() * 1250, c = CF[i % CF.length], r = rnd() * 360;
+  if ((y > 80 && y < 250 && x > 230 && x < 850) || (y > 270 && y < 380 && x > 280 && x < 800) || (y > 420 && y < 840) || (y > 890 && y < 1330 && x > 180 && x < 900)) continue;
+  s += i % 3 ? `<rect x="${x}" y="${y}" width="${8 + rnd() * 10}" height="${4 + rnd() * 6}" fill="${c}" transform="rotate(${r} ${x} ${y})" opacity="0.85"/>` : `<circle cx="${x}" cy="${y}" r="${3 + rnd() * 5}" fill="${c}" opacity="0.8"/>`; }
+// đầu trang
+s += T(540, 170, 'BÀN LỊCH SỬ', 76, '#F2C84B', { f: SERIF, w: 700 }) + T(540, 222, '@banlichsu', 36, '#E9D9B5', { w: 600 });
+// chip TikTok
+s += R(270, 290, 540, 74, 37, '#FCF8F3', 4, '#1E130D');
+s += `<g transform="translate(322 327)"><circle r="26" fill="#121212"/><path d="M4,-14 L4,6 A8,8 0 1 1 -4,-1" fill="none" stroke="#25F4EE" stroke-width="5" transform="translate(-1.5 -1.5)"/><path d="M4,-14 L4,6 A8,8 0 1 1 -4,-1" fill="none" stroke="#FE2C55" stroke-width="5" transform="translate(1.5 1.5)"/><path d="M4,-14 L4,6 A8,8 0 1 1 -4,-1 M4,-14 Q6,-5 14,-4" fill="none" stroke="#fff" stroke-width="5"/></g>`;
+s += T(565, 340, 'TIKTOK · CỘT MỐC MỚI', 32, '#7A2418', { w: 800 });
+// số lớn
+s += T(540, 640, '1.000', 250, 'url(#gold)', { w: 900, st: '#3A1E0E', sw: 14, ls: -4 });
+s += T(540, 735, 'NGƯỜI THEO DÕI TRÊN TIKTOK', 46, '#FCF8F3', { w: 800, ls: 1 });
+s += T(540, 815, '“Cảm ơn các bạn đã cùng ngồi vào Bàn Lịch Sử!”', 38, '#E9D9B5', { f: SERIF, w: 600, i: 1 });
+// sân khấu + nhân vật
+s += `<ellipse cx="540" cy="1395" rx="430" ry="46" fill="#000" opacity="0.35"/><ellipse cx="540" cy="1385" rx="420" ry="40" fill="#3A2416" stroke="#C9A45C" stroke-width="4"/>`;
+s += BLS.place(BLS.host({ pose: 'cheer', expr: 'laugh' }), { x: 330, y: 1390, h: 520 });
+s += BLS.place(BLS.hoang({ pose: 'cheer', expr: 'happy', light: 'right' }), { x: 750, y: 1390, h: 520 });
+// bảng tên
+const tag = (x, name, role) => R(x - 150, 1430, 300, 92, 18, '#FCF8F3', 4, '#1E130D') + T(x, 1472, name, 38, '#7A2418', { w: 900 }) + T(x, 1506, role, 24, '#5A4636', { w: 600 });
+s += tag(330, 'NHÂN', 'dẫn chuyện') + tag(750, 'HOÀNG', 'đăng video');
+// ô ủng hộ
+s += R(110, 1555, 860, 250, 24, '#2A1A12', 3, '#C9A45C');
+s += T(540, 1610, 'Theo dõi để ủng hộ kênh nhé!', 38, '#F2C84B', { w: 800 });
+const ico = {
+  tt: `<circle r="30" fill="#121212"/><path d="M4,-14 L4,6 A8,8 0 1 1 -4,-1 M4,-14 Q6,-5 14,-4" fill="none" stroke="#fff" stroke-width="5"/>`,
+  yt: `<rect x="-34" y="-24" width="68" height="48" rx="14" fill="#E53935"/><path d="M-9,-12 L13,0 L-9,12 Z" fill="#fff"/>`,
+  fb: `<circle r="30" fill="#1877F2"/><text x="3" y="17" text-anchor="middle" font-family="Arial" font-weight="900" font-size="46" fill="#fff">f</text>`
+};
+[['tt', 'TikTok', 230], ['yt', 'YouTube', 540], ['fb', 'Facebook', 850]].forEach(([k, name, x]) => {
+  s += `<g transform="translate(${x} 1690)">${ico[k]}</g>` + T(x, 1763, name, 32, '#FCF8F3', { w: 800 });
+});
+s += T(540, 1842, '100 ngày · 100 nhân vật lịch sử Việt Nam', 26, '#C9A45C', { w: 600 });
+document.getElementById('a').innerHTML = s;
+</script></body></html>

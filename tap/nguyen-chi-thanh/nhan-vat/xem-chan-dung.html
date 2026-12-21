@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>body{margin:0;background:#2B1F17;font-family:'Be Vietnam Pro','Segoe UI',sans-serif}</style></head><body>
+<div id="s"></div>
+<script src="../../../thu-vien-nhan-vat/characters.js"></script>
+<script src="nhan-vat.js"></script>
+<script>
+const W = 1800, H = 2640;
+const BG = '#E9DCC0', CARD = '#F3EAD6';
+let o = `<rect width="${W}" height="${H}" fill="#2B1F17"/>`;
+const txt = (x, y, t, size = 30, fill = '#F3E6C8', w = 700, anchor = 'start') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" font-family="Be Vietnam Pro, Segoe UI, sans-serif">${t}</text>`;
+// ô: nested svg với viewBox theo đơn vị nhân vật
+const panel = (x, y, w, h, vb, inner, label, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${CARD}" stroke="#5A4330" stroke-width="3"/>` +
+  `<svg x="${x}" y="${y}" width="${w}" height="${h - (label ? 70 : 0)}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet">${inner}</svg>` +
+  (label ? txt(x + w / 2, y + h - 36, label, 28, '#3A2A1C', 800, 'middle') + (sub ? txt(x + w / 2, y + h - 10, sub, 20, '#7A6247', 500, 'middle') : '') : '');
+
+o += txt(60, 80, 'Đại tướng Nguyễn Chí Thanh · vẽ thử để duyệt', 52, '#F6E7C4', 800);
+o += txt(60, 128, 'Tập "Cánh chim bằng cõng lính qua suối" · 17/12/2026 · vẽ theo 4 ảnh thật: chân dung 1951, ảnh bên Bác 1960, chân dung com-lê, ảnh ở chiến trường miền Nam', 24, '#CDB894', 500);
+
+// 1. chân dung lớn (nửa người)
+o += txt(60, 200, '1. Chân dung chính (quân phục đại tướng, cười)', 32);
+const bg1 = `<rect x="-3" y="-7" width="6" height="8" fill="#D9C9A6"/><circle cx="0" cy="-3.6" r="2.2" fill="#E8DBBC"/>`;
+o += panel(60, 230, 980, 1000, '-1.75 -5.15 3.5 3.55', bg1 + NCT.ve({ ao: 'dai_tuong', expr: 'cuoi' }), 'Cười (biểu cảm chính)', 'mặt vuông, tóc chải ngược bồng cao, mày rậm, da ngăm');
+// đứng cạnh Nhân
+o += txt(1080, 200, '2. Đứng cạnh Nhân (đúng tỉ lệ)', 32);
+o += panel(1080, 230, 660, 1000, '-3.1 -5.35 6.2 5.6', `<g transform="translate(-1.5 0) scale(0.96)">${BLS.host({ pose: 'wave', expr: 'happy' })}</g><g transform="translate(1.45 0)">${NCT.ve({ ao: 'dai_tuong', expr: 'mim', pose: 'noi', look: [-0.6, 0] })}</g>`, 'Nhân và ông Thanh', 'ông Thanh đang nói, nhìn sang Nhân');
+
+// 3. trang phục theo từng đoạn
+o += txt(60, 1300, '3. Trang phục theo từng đoạn của kịch bản', 32);
+const outfits = [
+  [{ ao: 'bo_doi_1951', expr: 'cuoi', pose: 'dung', gay: true }, '1951 · cõng lính qua suối', 'áo ka-ki bạc, xắn quần, dép cao su'],
+  [{ ao: 'thuong_gia', expr: 'mim', pose: 'va_li' }, '1964 · "thương gia Hoa kiều"', 'com-lê, mũ phớt, va-li'],
+  [{ ao: 'mien_nam', expr: 'nghiem', pose: 'so', look: [0, 0.6] }, '1965–1967 · ở miền Nam', 'áo sáng màu, dép cao su, cầm sổ'],
+  [{ ao: 'dai_tuong', expr: 'nghiem', pose: 'sau_lung' }, '1967 · ra Bắc gặp Bác', 'quân phục, cầu vai 4 sao']
+];
+outfits.forEach(([cfg, l, sub], i) => { o += panel(60 + i * 425, 1330, 405, 760, '-1.75 -5.2 3.5 5.4', NCT.ve(cfg), l, sub); });
+
+// 4. biểu cảm
+o += txt(60, 2160, '4. Biểu cảm (có chớp mắt, mấp máy môi khi nói)', 32);
+const ex = [['cuoi', 'cười'], ['mim', 'mỉm cười'], ['nghiem', 'nghiêm'], ['noi', 'đang nói'], ['xuc_dong', 'xúc động'], ['cuoi_lon', 'cười lớn'], ['blink', 'chớp mắt']];
+ex.forEach(([e, l], i) => {
+  const cfg = e === 'blink' ? { expr: 'mim', blink: 1 } : { expr: e, talk: e === 'noi' ? 0.7 : 0 };
+  o += panel(60 + i * 242, 2190, 228, 300, '-1.35 -5.15 2.7 3.0', NCT.ve(Object.assign({ ao: 'dai_tuong' }, cfg)), l);
+});
+o += txt(60, 2560, 'Ghi chú: cầu vai vàng 4 sao, phù hiệu cành vàng trên ve áo theo ảnh chân dung đại tướng; không đeo huân chương để khỏi sai.', 22, '#CDB894', 500);
+o += txt(60, 2595, 'Người thường trong tập (lính, nông dân, cán bộ) vẽ bằng nguoi.js như các tập trước; Bác, ông Giáp, ông Phạm Văn Đồng, ông Tố Hữu sẽ vẽ cùng kiểu này sau khi bạn duyệt.', 22, '#CDB894', 500);
+document.getElementById('s').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} 2640">${o}</svg>`;
+</script></body></html>

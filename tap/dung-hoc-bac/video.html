@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Short · Hai điều đừng học Bác</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+  #ctl { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 14px sans-serif; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<!-- nạp sẵn mọi kiểu font có dấu tiếng Việt trước khi chụp khung -->
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:500">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-style:italic;font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script src="../../thu-vien-nhan-vat/nguoi.js"></script>
+<script>
+/*
+ * Short "Hai điều đừng học Bác" – kịch bản nháp 1 (17/12/2026), nháp hình 20/12/2026.
+ * seek(t) vẽ khung tại giây t. ?t=12.3 để xem 1 khung; ?play=1 để chạy thử.
+ * Tệp giọng Nhân liền một mạch; render.py --giong dãn theo tệp đó (mảng CAP).
+ */
+const W = 1080, H = 1920;
+let DUR = 81.0;
+// WARP: các cặp [giây thật, giây kịch bản] cho Phần 2 khi đã có giọng ElevenLabs (render.py --nhan tự tính)
+let WARP = null;
+const warp = t => { if (!WARP || t < WARP[0][0]) return t; for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1) return b0 + (b1 - b0) * (t - a0) / (a1 - a0); } const [a, b] = WARP[WARP.length - 1]; return b + (t - a); };
+const INK = '#1E130D', CREAM = '#FBEFD6', RED = '#6B4A2E', GOLD = '#C9A96A';
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_HAND = "'Lora',Georgia,serif", F_SERIF = "'Lora',Georgia,serif";
+
+// ---------- tiện ích ----------
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const popS = (t, at, d = 0.35) => { const k = pr(t, at, at + d); if (k <= 0) return 0; return k < 0.7 ? lerp(0.6, 1.08, k / 0.7) : lerp(1.08, 1, (k - 0.7) / 0.3); };
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''} ${o.ex || ''}>${s}</text>`;
+const G = (inner, tr = '', ex = '') => `<g ${tr ? `transform="${tr}"` : ''} ${ex}>${inner}</g>`;
+const R = (x, y, w, h, rx, fill, sw = 6, st = INK, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const C = (x, y, r, fill, sw = 6, st = INK, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const P = (d, fill, sw = 6, st = INK, ex = '') => `<path d="${d}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+const pill = (x, y, text, bg, fg, size = 30, ex = '') => { const w = text.length * size * 0.62 + 56; return G(R(x - w / 2, y - size * 0.95, w, size * 1.9, size * 0.95, bg, 5) + T(x, y + size * 0.36, text, size, fg), '', ex); };
+const dust = (t, n = 36, seed = 1, col = '#FFE9B0') => { let s = ''; for (let i = 0; i < n; i++) { const a = (i * 97.3 + seed * 13) % 1080, b = (i * 211.7 + seed * 31) % 1920; const y = (b - t * (12 + (i % 5) * 6) + 1920) % 1920, x = a + Math.sin(t * 0.7 + i) * 14; s += C(x.toFixed(1), y.toFixed(1), 2 + (i % 4), col, 0, '', `opacity="${(0.25 + (i % 3) * 0.12).toFixed(2)}"`); } return s; };
+const defs = `<defs>
+  <radialGradient id="lampGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B2E"/><stop offset="1" stop-color="#2E3B57"/></linearGradient>
+  <linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#271A11" stop-opacity="0"/><stop offset="1" stop-color="#271A11" stop-opacity="0.92"/></linearGradient>
+  <radialGradient id="vign" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5534"/><stop offset="1" stop-color="#4E3320"/></linearGradient>
+  <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E93A6"/><stop offset="1" stop-color="#E8C9A0"/></linearGradient>
+  <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5A3C"/><stop offset="1" stop-color="#4A3524"/></linearGradient>
+  <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A6A44"/><stop offset="1" stop-color="#5E4630"/></linearGradient>
+  <linearGradient id="classwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDE6D3"/><stop offset="1" stop-color="#D9CFB8"/></linearGradient>
+  <linearGradient id="rain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F5A63"/><stop offset="1" stop-color="#2E353B"/></linearGradient>
+  <linearGradient id="feastBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3A22"/><stop offset="1" stop-color="#3A2416"/></linearGradient>
+  <radialGradient id="warmGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.6"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <filter id="sil" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#2B2522"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="silWarm" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#2A1A10" flood-opacity="0.85"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <filter id="silCool" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="#3A4050"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1526"/><stop offset="1" stop-color="#26324C"/></linearGradient>
+  <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2C44"/><stop offset="0.7" stop-color="#8A6A5A"/><stop offset="1" stop-color="#C9905E"/></linearGradient>
+  <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E4230"/><stop offset="1" stop-color="#3A281C"/></linearGradient>
+  <radialGradient id="moonGlow"><stop offset="0" stop-color="#E9E3C8" stop-opacity="0.45"/><stop offset="1" stop-color="#E9E3C8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="winGlow"><stop offset="0" stop-color="#FFC86A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFC86A" stop-opacity="0"/></radialGradient>
+  <pattern id="phen" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#A88E5E"/><path d="M0,9 L36,9 M0,27 L36,27" stroke="#8E7548" stroke-width="7"/><path d="M9,0 L9,18 M27,18 L27,36" stroke="#C2A874" stroke-width="7"/></pattern>
+  <pattern id="chieu" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#D9C08A"/><path d="M0,6 L24,6 M0,18 L24,18" stroke="#C4A86E" stroke-width="5"/></pattern>
+  <linearGradient id="noonSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8DB2CC"/><stop offset="1" stop-color="#E9EFEA"/></linearGradient>
+  <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE4EE" stop-opacity="0"/><stop offset="0.5" stop-color="#DDE4EE" stop-opacity="0.22"/><stop offset="1" stop-color="#DDE4EE" stop-opacity="0"/></linearGradient>
+  <filter id="gray" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0.23 0.23 0.23 0 0.02  0.23 0.23 0.23 0 0.02  0.23 0.23 0.23 0 0.02  0 0 0 1 0"/></filter>
+  <filter id="sepia" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values="0.39 0.77 0.19 0 0  0.35 0.69 0.17 0 0  0.27 0.53 0.13 0 0  0 0 0 1 0"/></filter>
+  <filter id="blur8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>`;
+
+// đo chữ
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size, font = F_HAND, italic = true, weight = 600) => { cvs.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; return cvs.measureText(s).width; };
+// ======================================================================
+// TẬP "HAI ĐIỀU ĐỪNG HỌC BÁC" · kịch bản nháp 1 (17/12/2026)
+// Mốc CAP: ƯỚC TÍNH theo nhịp giọng Giang (~3,4 âm tiết/giây). Có giọng thật thì render.py --giong dãn theo tệp.
+// ======================================================================
+const CAP = [
+  [0.30, 4.42, 'Bác Hồ từng dặn thanh niên: có hai điều, các cháu đừng học Bác.'],
+  [4.70, 6.46, 'Điều thứ nhất: hút thuốc lá.'],
+  [6.74, 8.80, 'Điều thứ hai: không lập gia đình.'],
+  [9.08, 12.02, 'Bác gọi đó là hai khuyết điểm của chính mình.'],
+  [12.77, 17.18, 'Thuốc lá theo Bác từ những năm 1920 ở Pháp.'],
+  [17.46, 22.76, 'Có lúc, dừng lại châm điếu thuốc là cách để nhìn xem có mật thám bám theo không.'],
+  [23.04, 27.16, 'Những năm cuối đời, sức khỏe yếu, các bác sĩ khuyên Bác bỏ thuốc.'],
+  [27.44, 30.38, 'Bao thuốc để ngay trên bàn, Bác không đụng tới.'],
+  [30.66, 35.66, 'Bác nói: muốn bỏ được, quyết tâm một, kế hoạch mười, thì biện pháp phải hai mươi.'],
+  [35.94, 38.58, 'Bỏ được rồi, Bác dặn ngay Trung ương Đoàn:'],
+  [39.33, 44.04, '“Bác đã bỏ thuốc lá rồi, chú về vận động thanh niên đừng hút thuốc lá.”'],
+  [44.32, 49.03, 'Còn điều thứ hai, Bác dành trọn đời cho việc nước, không có gia đình riêng.'],
+  [49.78, 52.13, 'Nhưng Bác không muốn lớp trẻ làm theo.'],
+  [52.41, 56.23, 'Bác khuyên thanh niên dựng vợ gả chồng, xây gia đình cho tốt.'],
+  [56.51, 59.16, 'Vì gia đình là tế bào của xã hội.'],
+  [59.44, 61.50, 'Nhà có yên thì nước mới mạnh.'],
+  [61.78, 66.78, 'Một người được cả dân tộc kính yêu, vẫn thẳng thắn nhận cái chưa tốt của mình.'],
+  [67.53, 71.65, 'Và dặn lớp sau: học Bác cái tốt, đừng học Bác cái chưa tốt.'],
+  [71.93, 76.63, 'Còn bạn? Có thói quen nào bạn biết là chưa tốt, mà vẫn chưa bỏ được?'],
+  [77.38, 81.21, 'Thử như Bác: quyết tâm một, kế hoạch mười, biện pháp hai mươi.']
+];
+const cs = i => CAP[i][0], ce = i => CAP[i][1];
+const at = (i, f) => lerp(cs(i), ce(i), f);
+DUR = ce(CAP.length - 1) + 0.9;
+const QUOTE = [10];
+const isQuote = i => QUOTE.includes(i);
+
+// ---------- phụ đề ----------
+const subLine = (text, y0 = 1330, quote = false) => {
+  const size = quote ? 64 : 62, maxW = 900, font = quote ? F_SERIF : F_SANS;
+  cvs.font = `${quote ? 'italic 600' : '800'} ${size}px ${font}`;
+  const lines = [[]]; let w = 0;
+  text.split(' ').forEach(x => { const ww = cvs.measureText(x + ' ').width; if (w + ww > maxW && lines[lines.length - 1].length) { lines.push([]); w = 0; } lines[lines.length - 1].push(x); w += ww; });
+  const top = y0 - (lines.length - 1) * 43;
+  return lines.map((li, j) => quote
+    ? T(540, top + j * 86, li.join(' '), size, '#F6E7C1', { font: F_SERIF, italic: true, w: 600, stroke: '#120B08', sw: 12 })
+    : T(540, top + j * 86, li.join(' '), size, '#FFD54A', { stroke: '#120B08', sw: 12 })).join('');
+};
+const caption = (t) => { const i = CAP.findIndex(x => t >= x[0] && t < x[1] + 0.15); return i >= 0 ? subLine(CAP[i][2], 1330, isQuote(i)) : ''; };
+const subsAt = (list, t, y0) => { const c = list.find(x => t >= x[0] && t < x[1]); return c ? subLine(c[2], y0) : ''; };
+const bottomBand = () => R(0, 1150, W, 770, 0, 'url(#bot)', 0);
+
+// ---------- đồ dùng chung ----------
+const HAND = '#F7F5F1', HAND_D = '#DCD8D2';
+const zoomAt = (inner, cx, cy, z, sx = 540, sy = 600) => G(inner, `translate(${sx} ${sy}) scale(${z.toFixed(3)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`);
+const stars = (t, n = 34, seed = 3, y1 = 760, x0 = 0, xw = 1080) => { let s = ''; for (let i = 0; i < n; i++) { const x = x0 + (i * 97.3 + seed * 31) % xw, y = 40 + (i * 151.7 + seed * 17) % y1; s += C(x.toFixed(1), y.toFixed(1), 2.6, '#FFF6D8', 0, '', `opacity="${(0.35 + 0.35 * Math.sin(t * 2 + i)).toFixed(2)}"`); } return s; };
+const lampGlowAt = (x, y, t, r = 360) => { const f = 1 + 0.04 * Math.sin(t * 9) + 0.03 * Math.sin(t * 23); return `<ellipse cx="${x}" cy="${y}" rx="${(r * f).toFixed(1)}" ry="${(r * f).toFixed(1)}" fill="url(#lampGlow)"/>`; };
+const qBubble = (x, y, k, r = 1, ch = '?') => k <= 0 ? '' : G(`<ellipse cx="0" cy="0" rx="150" ry="130" fill="#FBF6EA" stroke="${INK}" stroke-width="7"/>` + T(0, 62, ch, 190, INK, { font: F_SERIF }), `translate(${x} ${y}) scale(${(k * r).toFixed(3)})`);
+const mark = (x, y, ch, k, size = 90) => k <= 0 ? '' : G(T(0, 0, ch, size, '#F2C84B', { font: F_SERIF, stroke: INK, sw: 10 }), `translate(${x} ${y}) scale(${k.toFixed(3)})`);
+const woodTag = (x, y, text, k = 1, rot = 0, size = 54) => { if (k <= 0) return ''; const w = mw(text, size, F_SERIF, false, 700) + size * 1.7;
+  return G(R(-w / 2, -size * 1.1, w, size * 2.2, 12, '#EFE3C5', 6, '#3A2A1C') + R(-w / 2 + 12, -size * 1.1 + 12, w - 24, size * 2.2 - 24, 7, 'none', 2, '#8A6A44') + T(0, size * 0.35, text, size, '#2A1E14', { font: F_SERIF }),
+    `translate(${x} ${y}) rotate(${rot}) scale(${k.toFixed(3)})`); };
+const chip = (text, k, y = 120) => { if (k <= 0) return ''; const w = mw(text, 34, F_SANS, false, 800) + 64; const x0 = W - 60 - w; return G(R(x0, y - 42, w, 84, 42, '#1B0F0B', 4, '#C9A45C', 'opacity="0.88"') + T(x0 + w / 2, y + 12, text, 34, '#F2E3BF', { w: 800 }), '', `opacity="${k.toFixed(2)}"`); };
+const coTree = (x, y, h, col) => { const tx = x + 4, ty = y - h; let s = P(`M${x},${y} Q${x + 14},${(y - h * 0.5).toFixed(1)} ${tx},${ty}`, 'none', 12, col);
+  for (let i = 0; i < 11; i++) { const a = Math.PI * (1.05 + i * 0.09), r = h * 0.34; s += P(`M${tx},${ty} Q${(tx + Math.cos(a) * r * 0.6).toFixed(1)},${(ty + Math.sin(a) * r * 0.6 - 18).toFixed(1)} ${(tx + Math.cos(a) * r).toFixed(1)},${(ty + Math.sin(a) * r * 0.55 + r * 0.25).toFixed(1)}`, 'none', 10, col); }
+  return s; };
+const star = (x, y, r, fill) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; p.push(`${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr).toFixed(1)}`); } return `<polygon points="${p.join(' ')}" fill="${fill}"/>`; };
+const flagVN = (x, y, s, t, ph = 0) => { const w = Math.sin(t * 4 + ph) * 8; return G(P('M0,0 L0,260', 'none', 7, '#5A3F26') + P(`M0,0 Q60,${w.toFixed(1)} 120,0 Q180,${(-w).toFixed(1)} 240,0 L240,160 Q180,${(160 - w).toFixed(1)} 120,160 Q60,${(160 + w).toFixed(1)} 0,160 Z`, '#C8322A', 4, '#5A1A14') + star(120, 80, 42, '#F6D04D'), `translate(${x} ${y}) scale(${s})`); };
+const smokeWisp = (x, y, t, s = 1, a = 0.7) => { let g = '';
+  for (let i = 0; i < 5; i++) { const k = ((t * 0.5 + i / 5) % 1), yy = -k * 260, xx = Math.sin(t * 1.6 + i * 1.3) * 26 * k;
+    g += C(xx.toFixed(1), yy.toFixed(1), (10 + 34 * k).toFixed(1), '#D8D6D0', 0, '', `opacity="${(a * Math.sin(k * Math.PI) * 0.6).toFixed(3)}" filter="url(#blur8)"`); }
+  return G(g, `translate(${x} ${y}) scale(${s})`); };
+const cigarette = (x, y, s, t, lit = true) => G(R(-150, -16, 300, 32, 8, '#F4F1EA', 5) + R(90, -16, 60, 32, 6, '#D9A55A', 5) + (lit ? R(-158, -16, 14, 32, 4, '#E8955A', 0) + C(-160, 0, 10, '#F6C46A', 0, '', 'opacity="0.8"') : '') +
+  (lit ? smokeWisp(-160, -10, t, 1) : ''), `translate(${x} ${y}) scale(${s})`);
+const housePic = (x, y, s, lit = 1, t = 0) => G(`<ellipse cx="0" cy="-60" rx="${(210 * lit).toFixed(1)}" ry="${(170 * lit).toFixed(1)}" fill="url(#warmGlow)"/>` +
+  R(-130, -150, 260, 150, 4, '#C9A878', 6) + P('M-170,-140 L0,-260 L170,-140 Z', '#8A5A3A', 6) + P('M-120,-175 L120,-175', 'none', 3, '#6E452C') +
+  R(-90, -110, 70, 60, 4, lit > 0.5 ? '#F6C86A' : '#3A2E24', 5) + R(40, -100, 56, 100, 4, '#6B4A2E', 5) + P('M-90,-80 L-20,-80 M-55,-110 L-55,-50', 'none', 3, INK), `translate(${x} ${y}) scale(${s})`);
+const bigHouse = (x, y, s, lit = 0) => G(R(-150, -170, 300, 170, 4, '#D8C29A', 6) + P('M-200,-160 L0,-300 L200,-160 Z', '#9A6A48', 6) + [0.33, 0.66].map(k => P(`M${(-200 * (1 - k)).toFixed(1)},${(-160 - 140 * k).toFixed(1)} L${(200 * (1 - k)).toFixed(1)},${(-160 - 140 * k).toFixed(1)}`, 'none', 3, '#7A4E34')).join('') +
+  R(-110, -130, 80, 70, 4, lit > 0 ? '#F6C86A' : '#4A3A2C', 5, INK, lit > 0 ? `opacity="${(0.4 + 0.6 * lit).toFixed(2)}"` : '') + R(30, -120, 66, 120, 4, '#6B4A2E', 5) +
+  (lit > 0 ? `<ellipse cx="-70" cy="-95" rx="${(150 * lit).toFixed(1)}" ry="${(110 * lit).toFixed(1)}" fill="url(#winGlow)"/>` : ''), `translate(${x} ${y}) scale(${s})`);
+
+// ---------- nhân vật ----------
+const NG = BLS.NGUOI;
+const ng = (key, x, y, h, o = {}, t = 0, seed = 1) => { const L = BLS.song(t, seed);
+  return BLS.place(BLS.nguoi(Object.assign({}, NG[key], { blink: L.blink, tilt: L.tilt, nod: L.nod }, o)), { x, y, h, flip: !!o.flip }); };
+const bac = (t, x, y, h, pose = 'behind', expr = 'smile', o = {}) => { const f = () => BLS.bac_ho(Object.assign({ variant: 'tran', pose, expr }, o));
+  return BLS.place(BLS.song(t, 7).blink ? BLS.blinking(f) : f(), { x, y, h, flip: !!o.flip }); };
+const hostAt = (t, x, y, h, o = {}) => { const f = () => BLS.host(o); return BLS.place(BLS.song(t, 11).blink ? BLS.blinking(f) : f(), { x, y, h, flip: !!o.flip }); };
+const talkIn = (t, a, b, seed, amp = 1) => t >= a && t <= b ? BLS.noi(t, seed) * amp : 0;
+
+// ---------- nền nhà sàn (nơi Bác ở, làm việc) ----------
+const nhaSanIn = (t, light = 1) => {
+  let s = R(0, 0, W, H, 0, '#6E5034', 0);
+  for (let x = 0; x < W; x += 90) s += R(x, 0, 90, 1180, 0, x % 180 ? '#7A5A3C' : '#735538', 0) + P(`M${x},0 L${x},1180`, 'none', 3, '#5A3F28');
+  s += R(600, 230, 380, 420, 6, '#9CC28A', 10, '#4A3220') + R(600, 230, 380, 420, 0, '#DFF0C8', 0, '', 'opacity="0.35"') + P('M790,230 L790,650 M600,440 L980,440', 'none', 10, '#4A3220');
+  s += coTree(700, 650, 300, '#5E8A4A') + C(900, 380, 70, '#7FAE62', 0);
+  s += `<polygon points="600,230 980,230 1080,1180 420,1180" fill="#FFF3C8" opacity="${(0.10 * light).toFixed(3)}"/>`;
+  s += R(0, 1160, W, H, 0, '#5A3F28', 0) + [1200, 1260, 1330, 1410].map(y => P(`M0,${y} L1080,${y}`, 'none', 4, '#4A3220')).join('');
+  return s + dust(t, 18, 5);
+};
+
+// ---------- 0–2 · hai lá bài: hai điều đừng học Bác ----------
+const card = (x, y, num, front, flip, k, t) => { if (k <= 0) return '';
+  const a = cl(flip) * Math.PI, sx = Math.abs(Math.cos(a)), showFront = flip > 0.5;
+  const inner = showFront
+    ? R(-150, -200, 300, 400, 22, '#F6EEDA', 7, '#3A2A1C') + R(-134, -184, 268, 368, 16, 'none', 3, '#B9A57A') + front(t)
+    : R(-150, -200, 300, 400, 22, '#3A2418', 7, '#C9A45C') + R(-134, -184, 268, 368, 16, 'none', 3, '#8A6A3C') + T(0, 70, num, 210, '#F2C84B', { font: F_SERIF });
+  return G(inner, `translate(${x} ${y}) scale(${(sx * k).toFixed(3)} ${k.toFixed(3)})`);
+};
+const front1 = t => cigarette(0, -30, 0.78, t) + T(0, 140, 'HÚT THUỐC LÁ', 34, '#2A1E14', { font: F_SERIF });
+const front2 = t => housePic(0, 60, 0.82, 1, t) + T(0, 140, 'KHÔNG LẬP', 30, '#2A1E14', { font: F_SERIF }) + T(0, 176, 'GIA ĐÌNH', 30, '#2A1E14', { font: F_SERIF });
+const sCards = (t) => {
+  let s = R(0, 0, W, H, 0, '#2A2018', 0) + lampGlowAt(540, 560, t, 640) + dust(t, 26, 2);
+  s += woodTag(540, 210, 'HAI ĐIỀU ĐỪNG HỌC BÁC', popS(t, 0.5, 0.4), -2, 52);
+  const f1 = eo(pr(t, cs(1) + 0.05, cs(1) + 0.5)), f2 = eo(pr(t, cs(2) + 0.05, cs(2) + 0.5));
+  const bob = i => 8 * Math.sin(t * 2 + i);
+  s += card(290, 680 + bob(0), '1', front1, f1, 1.3 * popS(t, at(0, 0.45), 0.35), t) + card(790, 680 + bob(1.5), '2', front2, f2, 1.3 * popS(t, at(0, 0.6), 0.35), t);
+  const hl = t < cs(2) ? 0 : 1;
+  if (t > cs(1)) s += C(hl ? 790 : 290, 680, 320, 'url(#warmGlow)', 0, '', 'opacity="0.5"');
+  s += hostAt(t, 540, 1960, 700, { pose: 'explain', expr: t < cs(1) ? 'happy' : 'smile' });
+  return s;
+};
+// ---------- 3 · hai khuyết điểm ----------
+const sDesk = (t) => {
+  let s = nhaSanIn(t);
+  s += bac(t, 430, 1480, 1080, 'read', 'smile');
+  s += R(640, 1060, 420, 30, 6, '#5A3A22', 6) + R(670, 1090, 24, 260, 4, '#4A3020', 5) + R(1010, 1090, 24, 260, 4, '#4A3020', 5) + R(720, 1010, 150, 50, 4, '#E9DCB8', 5) + R(900, 990, 80, 70, 6, '#C9A878', 5);
+  s += woodTag(540, 300, 'HAI KHUYẾT ĐIỂM', popS(t, at(3, 0.45), 0.4), 2, 60);
+  return zoomAt(s, 540, 900, lerp(1.0, 1.08, pr(t, cs(3), ce(3) + 0.5)), 540, 900);
+};
+// ---------- 4–5 · Paris những năm 1920: bóng người, que diêm, mật thám ----------
+const gasLamp = (x, y, t) => `<ellipse cx="${x}" cy="${y - 520}" rx="200" ry="200" fill="url(#lampGlow)" opacity="${(0.75 + 0.05 * Math.sin(t * 7)).toFixed(2)}"/>` +
+  R(x - 10, y - 520, 20, 520, 4, '#1C2230', 4, '#0E121A') + P(`M${x - 34},${y - 520} L${x + 34},${y - 520} L${x + 24},${y - 590} L${x - 24},${y - 590} Z`, '#F6D88A', 5, '#0E121A') + R(x - 40, y - 600, 80, 14, 4, '#1C2230', 4, '#0E121A');
+const facade = (x, w, top, col, t, seed) => { let s = R(x, top, w, 1300 - top, 0, col, 4, '#141A26') + R(x - 8, top - 20, w + 16, 26, 0, '#2A3142', 0);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < Math.floor(w / 110); c++) { const lit = rnd(seed + r * 7 + c) > 0.45;
+    s += R(x + 30 + c * 110, top + 60 + r * 220, 60, 120, 4, lit ? '#E9C878' : '#2A3448', 4, '#141A26', lit ? `opacity="${(0.75 + 0.2 * Math.sin(t * 0.8 + c + r)).toFixed(2)}"` : '') + R(x + 22 + c * 110, top + 182 + r * 220, 76, 10, 2, '#3A4256', 0); }
+  return s; };
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const fedora = (x, y, h, col) => { const r = h / 5.2, hy = y - 3.45 * r;
+  return `<ellipse cx="${x}" cy="${(hy - 0.62 * r).toFixed(1)}" rx="${(1.55 * r).toFixed(1)}" ry="${(0.26 * r).toFixed(1)}" fill="${col}"/>` +
+    P(`M${(x - 0.95 * r).toFixed(1)},${(hy - 0.62 * r).toFixed(1)} Q${(x - 1.0 * r).toFixed(1)},${(hy - 1.55 * r).toFixed(1)} ${x},${(hy - 1.5 * r).toFixed(1)} Q${(x + 1.0 * r).toFixed(1)},${(hy - 1.55 * r).toFixed(1)} ${(x + 0.95 * r).toFixed(1)},${(hy - 0.62 * r).toFixed(1)} Z`, col, 0); };
+const silMan = (x, y, h, o, t, seed, filt = 'silCool', col = '#3A4050') => G(ng('can_bo', x, y, h, Object.assign({ ao: 'so_mi', tay: 'dai', chan: 'giay', toc: 'ngan' }, o), t, seed) + fedora(x, y, h, col), '', `filter="url(#${filt})"`);
+const sParis = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#nightSky)', 0) + stars(t, 20, 4, 380) + C(820, 220, 60, '#EDE6C8', 0, '', 'opacity="0.85"') + `<circle cx="820" cy="220" r="200" fill="url(#moonGlow)"/>`;
+  const cam = -lerp(0, 160, pr(t, cs(4), ce(5)));
+  let w = facade(-40, 380, 380, '#3E4A62', t, 1) + facade(360, 300, 300, '#4A5670', t, 9) + facade(680, 460, 420, '#3A465C', t, 17);
+  w += R(-100, 1300, 1400, 700, 0, '#2A2E38', 0);
+  for (let i = 0; i < 26; i++) for (let j = 0; j < 5; j++) w += R(-100 + i * 56 + (j % 2) * 28, 1310 + j * 60, 48, 40, 8, '#323846', 0);
+  w += gasLamp(200, 1320, t) + gasLamp(900, 1320, t);
+  w += R(720, 1180, 90, 140, 8, '#2E3442', 5, '#141A26') + R(712, 1172, 106, 20, 6, '#3A4152', 4, '#141A26');
+  // mật thám nấp sau cột đèn
+  const spy = eo(pr(t, at(5, 0.5), at(5, 0.75)));
+  if (spy > 0) w += G(silMan(200 + lerp(-30, -70, spy), 1340, 520, { expr: 'serious' }, t, 21, 'sil', '#151820'), '', `opacity="${spy.toFixed(2)}"`) + gasLamp(200, 1320, t);
+  s += G(w, `translate(${cam.toFixed(1)} 0)`);
+  // người thanh niên: đi tới, dừng ở thùng rác, quẹt diêm
+  const walkK = pr(t, cs(4), at(4, 0.85)), x = lerp(-120, 640, eo(walkK)) + cam;
+  const walking = walkK > 0 && walkK < 1;
+  const look = t > at(5, 0.5) ? -0.9 : 0;
+  s += silMan(x, 1440, 760, { walk: walking ? t * 8 : null, turn: look, pose: t > cs(5) ? 'reach' : 'stand', armF: t > cs(5) ? [40, 100] : undefined }, t, 3);
+  const match = pr(t, at(5, 0.12), at(5, 0.25));
+  if (match > 0) { const fx = x + 120, fy = 1440 - 760 * 0.62, fl = 1 + 0.15 * Math.sin(t * 17);
+    s += `<ellipse cx="${fx}" cy="${fy}" rx="${(180 * fl).toFixed(1)}" ry="${(180 * fl).toFixed(1)}" fill="url(#lampGlow)" opacity="${match.toFixed(2)}"/>` +
+      P(`M${fx},${fy + 14} Q${fx - 10},${fy - 6} ${fx},${(fy - 30 * fl).toFixed(1)} Q${fx + 10},${fy - 6} ${fx},${fy + 14} Z`, '#F6B44A', 3, '#C2711A') + (t > at(5, 0.35) ? smokeWisp(fx - 10, fy - 20, t, 0.6, 0.5) : ''); }
+  if (spy > 0) s += mark(x - 150, 1440 - 760 * 0.95, '!', popS(t, at(5, 0.62), 0.3), 110);
+  return s;
+};
+// ---------- 6 · bác sĩ khuyên bỏ thuốc ----------
+const lungs = (x, y, s) => G(`<ellipse cx="-46" cy="10" rx="40" ry="66" fill="#E9B4A4" stroke="${INK}" stroke-width="6"/>` + `<ellipse cx="46" cy="10" rx="40" ry="66" fill="#E9B4A4" stroke="${INK}" stroke-width="6"/>` + P('M0,-80 L0,-20 M0,-20 L-30,10 M0,-20 L30,10', 'none', 8, INK), `translate(${x} ${y}) scale(${s})`);
+const heart = (x, y, s, t) => { const b = 1 + 0.08 * Math.max(0, Math.sin(t * 7)); return G(P('M0,40 C-90,-20 -60,-90 0,-50 C60,-90 90,-20 0,40 Z', '#E2A48E', 6), `translate(${x} ${y}) scale(${(s * b).toFixed(3)})`); };
+const iconDisc = (x, y, k, inner) => k <= 0 ? '' : G(C(0, 0, 110, '#FBF6EA', 7) + inner, `translate(${x} ${y}) scale(${k.toFixed(3)})`);
+const sDoctor = (t) => {
+  let s = nhaSanIn(t);
+  s += bac(t, 330, 1480, 1000, 'behind', t > at(6, 0.7) ? 'smile' : 'calm');
+  s += ng('hoc_tro', 790, 1490, 980, { tuoi: 'nguoi_lon', ao: 'so_mi', mauAo: '#F4F2EC', tay: 'dai', quan: '#3A3F4A', pose: 'talk', expr: 'serious', talk: talkIn(t, cs(6), ce(6), 4, 0.8), flip: true }, t, 4);
+  s += iconDisc(250, 430, popS(t, at(6, 0.4), 0.35), lungs(0, 0, 1)) + iconDisc(540, 360, popS(t, at(6, 0.52), 0.35), heart(0, 10, 1, t)) +
+    iconDisc(830, 430, popS(t, at(6, 0.66), 0.35), cigarette(0, 0, 0.5, t, false) + P('M-80,-80 L80,80', 'none', 14, '#8A3A2A'));
+  return s;
+};
+// ---------- 7 · bao thuốc trên bàn, Bác không đụng tới ----------
+const penHand = (x, y, t = 0) => { const w = Math.sin(t * 14) * 1.5;
+  return G(
+  `<ellipse cx="230" cy="250" rx="230" ry="60" fill="#000" opacity="0.13" transform="rotate(42 230 250)"/>` +
+  P('M140,150 Q196,92 252,118 L560,420 Q500,500 420,490 L120,200 Z', '#BFAE7E', 6) + P('M252,118 L560,420 Q540,450 510,470 L230,150 Z', '#9E8C5C', 0, '', 'opacity="0.7"') +
+  P('M132,170 Q186,110 254,124 L276,150 Q206,136 152,196 Z', '#9E8C5C', 5) +
+  P('M38,16 Q92,-12 150,22 Q198,54 188,112 Q174,160 116,156 Q60,148 40,102 Q24,54 38,16 Z', HAND, 6) + P('M150,24 Q196,56 186,112 Q172,156 118,156 Q160,120 156,70 Q154,44 150,24 Z', HAND_D, 0) +
+  P('M0,0 L18,6 L8,16 Z', '#D9B45A', 3) + P('M18,6 L132,104 L120,118 L8,16 Z', '#3A2A1C', 4) +
+  P('M24,20 Q28,4 46,8 L94,40 Q104,54 90,60 L40,38 Q22,32 24,20 Z', HAND, 5) +
+  P('M14,40 Q10,22 28,22 Q50,28 70,52 Q76,68 60,68 Q34,62 14,40 Z', HAND, 5) +
+  P('M50,96 Q48,122 72,130 Q98,136 112,120', 'none', 5, INK),
+  `translate(${x} ${y}) rotate(${w.toFixed(2)})`); };
+const pack = (x, y, s, glow = 0) => G((glow > 0 ? `<ellipse cx="0" cy="-40" rx="200" ry="160" fill="url(#warmGlow)" opacity="${glow.toFixed(2)}"/>` : '') +
+  R(-90, -150, 180, 210, 10, '#E8DDC4', 6) + R(-90, -150, 180, 60, 10, '#7A8A6A', 6) + R(-60, -60, 120, 70, 6, 'none', 3, '#8A7A5A') + C(0, -26, 22, '#C9A45C', 3, '#8A7A5A') +
+  R(-60, -190, 22, 46, 4, '#F4F1EA', 4) + R(-60, -190, 22, 14, 3, '#D9A55A', 0) + R(-30, -180, 22, 36, 4, '#F4F1EA', 4) + R(-30, -180, 22, 12, 3, '#D9A55A', 0), `translate(${x} ${y}) scale(${s})`);
+const tearCal = (x, y, day, flipK) => { let s = R(-110, -130, 220, 260, 10, '#F6EEDA', 6) + R(-110, -130, 220, 64, 10, '#5E7A5A', 6) + T(0, -86, 'NGÀY', 34, '#F6EEDA') + T(0, 80, String(day), 120, '#2A1E14', { font: F_SERIF });
+  if (flipK > 0 && flipK < 1) s += G(R(-110, -66, 220, 196, 6, '#F6EEDA', 5) + T(0, 80, String(day - 1), 120, '#2A1E14', { font: F_SERIF }), `translate(0 -66) scale(1 ${(1 - flipK).toFixed(3)}) translate(0 66)`, `opacity="${(1 - flipK * 0.5).toFixed(2)}"`);
+  return G(s, `translate(${x} ${y})`); };
+const sPack = (t) => {
+  let s = R(0, 0, W, H, 0, '#6E5034', 0) + R(0, 0, W, 900, 0, '#7A5A3C', 0) + lampGlowAt(820, 300, t, 520);
+  const d = cl((t - cs(7) + 0.2) / (ce(7) - cs(7) + 0.6)) * 6, day = 1 + Math.floor(d), fk = d - Math.floor(d);
+  s += tearCal(260, 460, Math.min(7, day), Math.min(1, fk * 3));
+  s += R(-20, 880, W + 40, H, 0, '#5A3A22', 6, '#2A1A10') + R(-20, 880, W + 40, 30, 0, '#7A5534', 0);
+  s += R(180, 960, 560, 400, 6, '#F6EEDA', 5) + [1020, 1080, 1140, 1200].map((y, i) => P(`M230,${y} L${i === 3 ? 520 : 690},${y}`, 'none', 4, '#C9BFA8')).join('');
+  s += pack(860, 1080, 1.05, 0.35 + 0.15 * Math.sin(t * 2));
+  s += penHand(lerp(440, 600, 0.5 + 0.5 * Math.sin(t * 1.4)), 1120 + 30 * Math.sin(t * 0.9), t);
+  return zoomAt(s, 540, 900, lerp(1.0, 1.06, pr(t, cs(7), ce(7))), 540, 900);
+};
+// ---------- 8 · quyết tâm một, kế hoạch mười, biện pháp hai mươi ----------
+const numTag = (x, y, num, word, k, size) => k <= 0 ? '' : G(C(0, 0, size, '#F2C84B', 7) + T(0, size * 0.36, num, size, '#2A1E14', { font: F_SERIF }) + T(0, size + 64, word, 44, '#F2E3BF', { font: F_SERIF, stroke: '#1B0F0B', sw: 8 }), `translate(${x} ${y}) scale(${k.toFixed(3)})`);
+const sRule = (t) => {
+  let s = R(0, 0, W, H, 0, '#2A2018', 0) + lampGlowAt(540, 640, t, 700) + dust(t, 24, 8);
+  s += numTag(220, 620, '1', 'QUYẾT TÂM', popS(t, at(8, 0.28), 0.35), 90) + numTag(540, 560, '10', 'KẾ HOẠCH', popS(t, at(8, 0.5), 0.35), 115) + numTag(860, 500, '20', 'BIỆN PHÁP', popS(t, at(8, 0.74), 0.35), 140);
+  const pk = eo(pr(t, at(8, 0.85), ce(8) + 0.3));
+  s += G(pack(0, 0, 0.8), `translate(${lerp(540, 1300, pk).toFixed(1)} 1040) rotate(${(30 * pk).toFixed(1)})`);
+  s += hostAt(t, 170, 1720, 640, { pose: 'think', expr: t > at(8, 0.74) ? 'happy' : 'thinking', flip: false });
+  return s;
+};
+// ---------- 9–10 · dặn Trung ương Đoàn ----------
+const garden = (t) => { let s = R(0, 0, W, H, 0, 'url(#noonSky)', 0) + `<circle cx="880" cy="200" r="220" fill="url(#warmGlow)"/>`;
+  s += P('M0,760 Q300,640 600,700 Q860,640 1080,690 L1080,1300 L0,1300 Z', '#7E9A6A', 0) + coTree(120, 980, 420, '#4A6A44') + coTree(980, 960, 380, '#4A6A44');
+  s += G(R(-190, -40, 380, 40, 4, '#6B4A2E', 5) + R(-170, -190, 340, 150, 4, '#C9A878', 5) + P('M-235,-176 L0,-300 L235,-176 Z', '#8A6A44', 6) + [-150, -60, 60, 150].map(px => R(px - 8, 0, 16, 120, 3, '#5A3F26', 4)).join(''), 'translate(560 860) scale(0.8)');
+  s += R(0, 1000, W, H, 0, '#8FAA6A', 0) + `<ellipse cx="760" cy="1120" rx="260" ry="54" fill="#7FA8B8" stroke="#4A6A5A" stroke-width="5"/>`;
+  return s + dust(t, 14, 6, '#FFFBE0'); };
+const doanBadge = (x, y, s) => G(C(0, 0, 26, '#3A6AA8', 4, '#F2E3BF') + star(0, -2, 14, '#F6D04D'), `translate(${x} ${y}) scale(${s})`);
+const sDoan = (t) => {
+  let s = garden(t);
+  s += bac(t, 300, 1500, 1000, 'wave', 'smile');
+  const nod = t > cs(10) ? 0.06 * Math.max(0, Math.sin((t - cs(10)) * 5)) : 0;
+  s += ng('can_bo', 830, 1500, 960, { ao: 'so_mi', mauAo: '#F2EEE4', tay: 'dai', expr: t > cs(10) ? 'smile' : 'serious', nod, flip: true }, t, 5);
+  s += doanBadge(870, 1500 - 960 * 0.47, 1.1);
+  return s;
+};
+// ---------- 11 · trọn đời vì nước ----------
+const field = (x0) => { let s = R(x0, 900, 1100, 400, 0, '#8FB25E', 0); for (let i = 0; i < 9; i++) s += P(`M${x0},${940 + i * 40} Q${x0 + 550},${920 + i * 40} ${x0 + 1100},${940 + i * 40}`, 'none', 4, '#6E9A4A');
+  for (let i = 0; i < 4; i++) s += ng(['nong_dan', 'co_gai', 'nong_dan', 'ba_cu'][i], x0 + 160 + i * 250, 1060 + (i % 2) * 40, 260, { expr: 'smile', pose: i % 2 ? 'stand' : 'hold' }, 0, 50 + i);
+  return s; };
+const factory = (x0, t) => { let s = R(x0, 520, 1100, 400, 0, '#B9B2A4', 0);
+  [[120, 360], [320, 420], [820, 380]].forEach(([dx, h]) => { s += R(x0 + dx, 900 - h, 70, h, 4, '#8A7A6A', 5) + smokeWisp(x0 + dx + 35, 900 - h - 10, t, 1.4, 0.5); });
+  s += R(x0 + 40, 640, 1020, 280, 6, '#C9B89A', 6) + [0, 1, 2, 3, 4, 5].map(i => R(x0 + 90 + i * 160, 700, 100, 80, 4, '#7E93A6', 5)).join('');
+  s += R(x0, 900, 1100, 400, 0, '#A89A80', 0); return s; };
+const school = (x0, t) => { let s = R(x0, 900, 1100, 400, 0, '#C9B48A', 0) + R(x0 + 160, 620, 760, 280, 6, '#E9D9B5', 6) + P(`M${x0 + 120},630 L${x0 + 540},500 L${x0 + 960},630 Z`, '#9A6A48', 6);
+  s += [0, 1, 2, 3].map(i => R(x0 + 220 + i * 170, 680, 100, 90, 4, '#F6C86A', 5)).join('');
+  for (let i = 0; i < 4; i++) s += ng(['hoc_tro', 'em_be_gai', 'be_chan_trau', 'hoc_tro'][i], x0 + 200 + i * 220, 1120, 300, { expr: 'happy', pose: i % 2 ? 'wave' : 'hold', prop: i % 2 ? null : 'sach' }, t, 60 + i);
+  return s; };
+const sNation = (t) => {
+  const k = pr(t, cs(11) - 0.2, ce(11) + 0.3), cam = -lerp(0, 2200, eio(k));
+  let s = R(0, 0, W, H, 0, 'url(#noonSky)', 0) + `<circle cx="860" cy="220" r="200" fill="url(#warmGlow)"/>`;
+  s += G(R(-200, 700, 3700, 300, 0, '#9DB89A', 0) + field(0) + factory(1100, t) + school(2200, t), `translate(${cam.toFixed(1)} 0)`);
+  s += R(0, 1300, W, H, 0, '#7E6A4E', 0) + P('M0,1320 Q540,1290 1080,1320', 'none', 6, '#6A583E');
+  s += bac(t, 300, 1560, 900, 'cane', 'smile');
+  s += woodTag(640, 300, 'TRỌN ĐỜI VÌ NƯỚC', popS(t, at(11, 0.5), 0.4), -2, 54);
+  return s;
+};
+const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+// ---------- 12–13 · Bác khuyên thanh niên dựng vợ gả chồng ----------
+const sFamily = (t) => {
+  let s = garden(t);
+  const k = eo(pr(t, cs(13), at(13, 0.6)));
+  s += bigHouse(860, 1170, 0.9, eo(pr(t, at(13, 0.5), at(13, 0.8))));
+  s += bac(t, 170, 1560, 820, 'wave', 'smile');
+  const xs = lerp(450, 520, k);
+  s += ng('ban_tre_nam', xs, 1540, 760, { tuoi: 'nguoi_lon', ao: 'so_mi', mauAo: '#E8E4D8', expr: 'happy', pose: 'reach', armF: [30, 0] }, t, 8);
+  s += ng('co_gai', xs + 230, 1540, 720, { tuoi: 'nguoi_lon', expr: 'happy', pose: 'reach', armF: [30, 0], flip: true }, t, 9);
+  if (t > at(13, 0.55)) s += ng('em_be_gai', xs + 115, 1570, lerp(0, 420, eo(pr(t, at(13, 0.55), at(13, 0.8)))), { expr: 'laugh' }, t, 10);
+  s += [0, 1].map(i => { const kk = (t * 0.5 + i / 2) % 1; return t > cs(12) + 0.4 ? T((xs + 85 + 60 * Math.sin(t + i * 3)).toFixed(1), (900 - 200 * kk).toFixed(1), '♥', 70, '#F2C0A8', { ex: `opacity="${(Math.sin(kk * Math.PI) * 0.8).toFixed(2)}"` }) : ''; }).join('');
+  return s;
+};
+// ---------- 14–15 · nhà có yên thì nước mới mạnh ----------
+const HOMES = [[150, 820, 0.42], [380, 760, 0.38], [640, 800, 0.4], [880, 760, 0.38], [260, 1000, 0.5], [530, 980, 0.48], [800, 1010, 0.5], [120, 1180, 0.6], [420, 1190, 0.58], [720, 1200, 0.6], [990, 1180, 0.56]];
+const sTown = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#duskSky)', 0) + stars(t, 16, 8, 380) + P('M0,700 Q300,600 600,660 Q860,600 1080,650 L1080,1400 L0,1400 Z', '#5E6E5A', 0) + R(0, 1150, W, H, 0, '#4A4A3A', 0);
+  const fk = eo(pr(t, cs(15), at(15, 0.8)));
+  if (fk > 0) s += `<circle cx="540" cy="460" r="${(380 * fk).toFixed(1)}" fill="url(#warmGlow)"/>` + G(flagVN(0, 0, 1.2, t), `translate(470 ${lerp(760, 300, fk).toFixed(1)})`) + R(462, 300, 16, 900, 4, '#5A3F26', 0, '', `opacity="${fk.toFixed(2)}"`);
+  HOMES.forEach(([x, y, sc], i) => { const lit = eo(pr(t, cs(14) + 0.15 + i * 0.2, cs(14) + 0.45 + i * 0.2)); s += bigHouse(x, y, sc, lit); });
+  return s;
+};
+// ---------- 16 · nhận cái chưa tốt ----------
+const study = (t) => {
+  let s = R(0, 0, W, H, 0, '#3A2618', 0) + R(0, 0, W, 900, 0, '#4E3322', 0);
+  s += R(628, 166, 344, 460, 10, '#6B4A2E', 8) + R(648, 186, 304, 420, 4, '#24304A', 0) + stars(t, 10, 6, 380, 660, 280) + P('M800,186 L800,606 M648,396 L952,396', 'none', 8, '#6B4A2E');
+  s += R(60, 160, 480, 700, 10, '#5A3A26', 8) + [330, 500, 670].map(y => R(60, y, 480, 16, 0, '#3A2618', 0)).join('') + [[90, '#7A5A3A'], [150, '#2E4A7A'], [210, '#C9A15A'], [300, '#5C6B3E'], [360, '#8C6A3C'], [420, '#6B5034']].map(([x, c], i) => R(x, 200 + (i % 2) * 170, 44, 120, 4, c, 4)).join('');
+  return s + lampGlowAt(860, 760, t, 420) + dust(t, 22, 19);
+};
+const sThink = (t) => { const bang = t > at(16, 0.6);
+  return study(t) + hostAt(t, 460, 1560, 1100, { pose: 'think', expr: bang ? 'happy' : 'thinking' }) + qBubble(800, 560, popS(t, cs(16) + 0.2, 0.35) * (bang ? popS(t, at(16, 0.6), 0.3) : 1), 0.8, bang ? '!' : '?'); };
+// ---------- 17 · học cái tốt, đừng học cái chưa tốt ----------
+const tick = (x, y, k) => k <= 0 ? '' : G(C(0, 0, 30, '#6E9A4A', 4, '#2A3A20') + P('M-14,0 L-4,12 L16,-12', 'none', 8, '#F6EEDA'), `translate(${x} ${y}) scale(${k.toFixed(3)})`);
+const sCols = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#wood)', 0) + lampGlowAt(860, 220, t, 520);
+  s += R(70, 200, 940, 960, 10, '#F6EEDA', 6, '#3A2A1C') + P('M540,240 L540,1120', 'none', 4, '#B9A57A');
+  s += T(305, 300, 'HỌC BÁC', 56, '#3E5A3A', { font: F_SERIF }) + T(775, 300, 'ĐỪNG HỌC', 56, '#6B3A2A', { font: F_SERIF });
+  ['Cần kiệm', 'Giản dị', 'Thương dân', 'Giữ lời hứa'].forEach((w, i) => { const k = popS(t, at(17, 0.25) + i * 0.18, 0.3);
+    if (k > 0) s += G(tick(-100, -14, 1) + T(-50, 2, w, 44, '#2A1E14', { font: F_SERIF, a: 'start', italic: true, w: 600 }), `translate(240 ${430 + i * 150}) scale(${k.toFixed(3)})`); });
+  const dim = 1 - 0.65 * eo(pr(t, at(17, 0.6), at(17, 0.85)));
+  const kr = popS(t, cs(17) + 0.1, 0.3);
+  if (kr > 0) s += G(cigarette(0, -60, 0.6, t) + T(0, 70, 'Thuốc lá', 44, '#2A1E14', { font: F_SERIF, italic: true, w: 600 }) + P('M-150,-110 L150,110', 'none', 12, '#8A3A2A', `opacity="${(1 - dim + 0.1).toFixed(2)}"`), `translate(775 ${560}) scale(${kr.toFixed(3)})`, `opacity="${dim.toFixed(2)}"`);
+  return s;
+};
+// ---------- 18 · còn bạn? ----------
+const room = (t) => R(0, 0, W, H, 0, '#2E2A33', 0) + lampGlowAt(860, 300, t, 620) + R(0, 1200, W, H, 0, '#3A2E26', 0) + R(80, 220, 300, 380, 8, '#1C2238', 6, '#1E1A22') + stars(t, 8, 9, 300, 90, 280) + P('M80,410 L380,410 M230,220 L230,600', 'none', 8, '#3A3542');
+const phoneIco = (t) => R(-60, -100, 120, 200, 18, '#2B2B33', 5) + R(-50, -84, 100, 164, 8, '#BFE3F0', 0) + T(0, 12, '02:00', 30, '#1E3A4A');
+const canIco = () => R(-46, -80, 92, 160, 14, '#5E8FB0', 5) + R(-46, -80, 92, 24, 10, '#C9CCD0', 4) + P('M-46,10 L46,-20', 'none', 10, '#F2E3BF');
+const vapeIco = (t) => R(-22, -110, 44, 200, 14, '#4A4E5A', 5) + R(-14, -130, 28, 26, 8, '#7A7E8A', 4) + C(0, 50, 8, '#7FD0E0', 0) + smokeWisp(0, -130, t, 0.7, 0.6);
+const sYou = (t) => {
+  let s = room(t);
+  [[640, 520, phoneIco, 0.3], [880, 800, canIco, 0.5], [640, 1020, vapeIco, 0.7]].forEach(([x, y, f, a]) => { s += iconDisc(x, y, popS(t, at(18, a), 0.35), f(t)); });
+  s += hostAt(t, 270, 1700, 1000, { pose: 'point', expr: 'smile', light: 'right' });
+  return s;
+};
+// ---------- 19 · thử như Bác ----------
+const sCal = (t) => {
+  let s = R(0, 0, W, H, 0, 'url(#dawn)', 0) + R(0, 1180, W, H, 0, '#6A5038', 0);
+  s += R(140, 220, 800, 640, 12, '#F6EEDA', 7, '#3A2A1C') + R(140, 220, 800, 90, 12, '#5E7A5A', 7, '#3A2A1C') + T(540, 284, 'THÁNG MỚI', 46, '#F6EEDA', { font: F_SERIF });
+  const n = Math.floor(cl(pr(t, cs(19), ce(19) + 0.3)) * 21);
+  for (let i = 0; i < 28; i++) { const x = 200 + (i % 7) * 110, y = 360 + Math.floor(i / 7) * 120;
+    s += R(x, y, 90, 100, 8, '#FFFDF6', 3, '#C9BFA8') + T(x + 20, y + 32, String(i + 1), 22, '#8A7A5A', { a: 'start' });
+    if (i < n) s += tick(x + 45, y + 60, popS(t, cs(19) + i * (ce(19) - cs(19) + 0.3) / 21, 0.25)); }
+  s += ng('ban_tre_nam', 540, 1700, 820, { expr: n > 14 ? 'happy' : 'determined', pose: 'fist' }, t, 12);
+  return s;
+};
+
+// ---------- dàn cảnh theo thời gian ----------
+const SCENES = [[0, sCards], [3, sDesk], [4, sParis], [6, sDoctor], [7, sPack], [8, sRule], [9, sDoan], [11, sNation], [12, sFamily], [14, sTown], [16, sThink], [17, sCols], [18, sYou], [19, sCal]];
+const sceneStart = j => j === 0 ? 0 : cs(SCENES[j][0]) - 0.12;
+const refLabel = (a = 1) => a <= 0 ? '' : G(R(70, 110, 940, 130, 22, '#1B0F0B', 4, '#C9A45C', 'opacity="0.88"') +
+  T(540, 162, 'LỜI BÁC DẶN ĐỒNG CHÍ VŨ QUANG, BÍ THƯ TRUNG ƯƠNG ĐOÀN', 26, '#E9D9B5', { w: 800 }) +
+  T(540, 216, 'Theo lời kể của đồng chí Vũ Kỳ, thư ký của Bác', 34, '#F2C84B', { font: F_SERIF, italic: true, w: 600 }), '', `opacity="${a.toFixed(2)}"`);
+const CHIPS = [[4, 5, 'PARIS · NHỮNG NĂM 1920'], [9, 9, 'TRUNG ƯƠNG ĐOÀN'], [18, 18, 'HÔM NAY']];
+function frame(tReal) {
+  const t = warp(tReal);
+  let j = 0; for (let k = 0; k < SCENES.length; k++) if (t >= sceneStart(k)) j = k;
+  let s = SCENES[j][1](t);
+  s += `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  s += bottomBand() + caption(t);
+  CHIPS.forEach(([a, b, txt]) => { s += chip(txt, pr(t, cs(a) - 0.1, cs(a) + 0.3) * (1 - pr(t, ce(b) + 0.1, ce(b) + 0.4))); });
+  s += refLabel(pr(t, cs(10) - 0.3, cs(10)) * (1 - pr(t, ce(10), ce(10) + 0.4)));
+  let black = 0;
+  for (let k = 1; k < SCENES.length; k++) { const st = sceneStart(k); const d = Math.abs(t - st); if (d < 0.14) black = Math.max(black, (1 - d / 0.14) * 0.8); }
+  if (black > 0) s += `<rect width="${W}" height="${H}" fill="#000" opacity="${black.toFixed(3)}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+}
+
+// ---------- thẻ kết ----------
+let INTRO = 0, CODA = 0, OUTRO = 0, SUBS_INTRO = [], SUBS_OUTRO = [];
+const svgWrap = s => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+const dip = (t, a, b, d = 0.3) => { let k = 0; if (t < a + d) k = 1 - pr(t, a, a + d); if (t > b - d) k = Math.max(k, pr(t, b - d, b)); return k > 0 ? R(0, 0, W, H, 0, '#000', 0, '', `opacity="${(k * 0.9).toFixed(3)}"`) : ''; };
+const outroScene = (t) => {  // thẻ kết kênh (giống tập Bốn đức)
+  let s = R(0, 0, W, H, 0, '#1B0F0B', 0) + dust(t, 40, 7);
+  s += R(56, 56, W - 112, H - 112, 28, 'none', 6, '#C9A45C') + R(76, 76, W - 152, H - 152, 20, 'none', 2, '#8A6A3C');
+  const k = eo(pr(t, 0.1, 0.7)), k2 = eo(pr(t, 0.35, 0.95));
+  s += G(T(540, 400, 'BÀN LỊCH SỬ', 118, '#F2C84B', { font: F_SERIF }) + T(540, 470, '@banlichsu', 46, '#E9D9B5', { w: 600 }), `translate(0 ${(24 * (1 - k)).toFixed(1)})`, `opacity="${k.toFixed(3)}"`);
+  s += G(T(540, 560, '“Học Bác cái tốt, đừng học Bác cái chưa tốt.”', 40, '#E9D9B5', { font: F_SERIF, italic: true, w: 600 }), '', `opacity="${k2.toFixed(3)}"`);
+  const wink = (t > 1.25 && t < 1.7) || (t > 3.9 && t < 4.35) || t > OUTRO - 0.7;
+  const b = BLS.place(BLS.badge({ pose: 'wave', expr: wink ? 'wink' : 'happy', text: 'Mình là Nhân · Cảm ơn bạn!' }), { x: 0, y: 0, h: 790 });
+  const pop = popS(t, 0.45, 0.45), sway = Math.sin(t * 3.2) * 3;
+  if (pop > 0) s += G(b, `translate(540 1440) rotate(${sway.toFixed(2)} 0 -444) scale(${pop.toFixed(3)})`);
+  s += subsAt(SUBS_OUTRO, t, 1600);
+  return s + dip(t, 0, OUTRO + 1, 0.4);
+};
+function frameAll(T0) {
+  const t = T0 - INTRO;
+  if (t < DUR) return frame(t);
+  return svgWrap(outroScene(t - DUR));
+}
+
+window.setParts = (o) => { INTRO = o.intro || 0; CODA = o.coda || 0; OUTRO = o.outro || 0; SUBS_INTRO = o.subsIntro || []; SUBS_OUTRO = o.subsOutro || []; return true; };
+const stage = document.getElementById('stage');
+window.seek = t => { stage.innerHTML = frameAll(t); return true; };
+window.getDur = () => INTRO + DUR + CODA + OUTRO;
+window.setWarp = (pairs, dur) => { WARP = pairs; DUR = dur; return true; };
+const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + str.length.toString(36); };
+let LAST = '';
+window.hashAt = t => { LAST = frameAll(t); return cyrb53(LAST); };
+window.drawLast = () => { stage.innerHTML = LAST; return true; };
+window.preloadImages = () => Promise.resolve(true);
+const q = new URLSearchParams(location.search);
+seek(parseFloat(q.get('t') || '3'));
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { const t = (performance.now() - t0) / 1000 % DUR; seek(t); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

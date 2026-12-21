@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bàn Lịch Sử – bảng nhân vật (kiểu Short Gia Long, nét 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #271A11; color: #FBEFD6; font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; }
+  header { padding: 24px 32px 8px; }
+  h1 { margin: 0; font-size: 34px; }
+  h1 small { font-size: 18px; font-weight: 600; color: #E3BD63; margin-left: 12px; }
+  h2 { margin: 28px 32px 10px; font-size: 22px; color: #E3BD63; border-bottom: 2px solid #5A3A26; padding-bottom: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 32px; }
+  .cell { background: #3A2618; border: 2px solid #5A3A26; border-radius: 10px; padding: 6px 6px 4px; text-align: center; }
+  .cell svg, .cell img { display: block; background: #E9DCC0; border-radius: 6px; }
+  .cell .lb { font-size: 14px; font-weight: 600; padding-top: 4px; color: #FBEFD6; }
+  .cell .lb2 { font-size: 12px; color: #C9B48A; }
+  .note { padding: 0 32px; font-size: 14px; color: #C9B48A; }
+</style>
+</head>
+<body>
+<header><h1>Bảng nhân vật · Bàn Lịch Sử <small>kiểu Short Gia Long · nét 3 · 11/12/2026</small></h1></header>
+<p class="note">Mục 1: trái là khung hình video, giữa là bản vẽ chồng lên video (mờ 50%), phải là bản vẽ. Người dẫn được đo theo tâm đầu và bán kính đầu trên khung gốc.</p>
+<div id="app"></div>
+<script src="characters.js"></script>
+<script>
+  const VB_BUST = '-2.0 -5.15 4.0 3.25', VB_FULL = '-2.7 -6.3 6.0 6.45', VB_BADGE = '-2.4 -5.9 4.8 4.9';
+  const svg = (inner, vb, w, h) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  const cell = (inner, lb, lb2 = '') => `<div class="cell">${inner}<div class="lb">${lb}</div>${lb2 ? `<div class="lb2">${lb2}</div>` : ''}</div>`;
+  const full = (s, lb, lb2) => cell(svg(s, VB_FULL, 210, 226), lb, lb2);
+  const bust = (s, lb, lb2) => cell(svg(s, VB_BUST, 170, 138), lb, lb2);
+  const sec = (title, cells) => `<h2>${title}</h2><div class="row">${cells.join('')}</div>`;
+  const L = k => BLS.EXPR_LABELS[k] || k;
+
+  // 1. chồng lên khung hình gốc
+  const OV = [
+    { img: '../img/ov_ref_a.jpg', w: 820, h: 940, cx: 218, cy: 317, R: 153, o: { pose: 'point', expr: 'happy', light: 'right', medal: 1, point: [(585 - 218) / 153, (307 - 317) / 153 - 3.45] }, lb: 'Người dẫn · vui (phòng Bàn Lịch Sử)' },
+    { img: '../img/ov_ref_b.jpg', w: 520, h: 700, cx: 208, cy: 168, R: 114, o: { pose: 'point_left', expr: 'shocked', light: 'left', medal: -1, point: [-2.0, -4.6] }, lb: 'Người dẫn · sốc (mở đầu Trần Thủ Độ)' }
+  ];
+  html = '';
+  html += sec('1. Chồng bản vẽ lên khung hình video', OV.map(P => {
+    const T = `translate(${P.cx} ${P.cy}) scale(${P.R}) translate(0 3.45)`, ch = BLS.host(P.o), k = 0.42;
+    const im = `<image href="${P.img}" width="${P.w}" height="${P.h}"/>`;
+    return cell(`<div style="display:flex;gap:6px">` +
+      svg(im, `0 0 ${P.w} ${P.h}`, P.w * k, P.h * k) + svg(im + `<g transform="${T}" opacity="0.5">${ch}</g>`, `0 0 ${P.w} ${P.h}`, P.w * k, P.h * k) +
+      svg(`<g transform="${T}">${ch}</g>`, `0 0 ${P.w} ${P.h}`, P.w * k, P.h * k) + `</div>`, P.lb, 'video · chồng · bản vẽ');
+  }));
+  html += sec('2. Người dẫn "Nhân" · ' + BLS.HOST_EXPRESSIONS.length + ' biểu cảm', BLS.HOST_EXPRESSIONS.map(e => bust(BLS.host({ pose: 'stand', expr: e }), L(e), e)));
+  html += sec('3. Người dẫn "Nhân" · tư thế và huy hiệu', [
+    full(BLS.host({ pose: 'point', expr: 'happy' }), 'point', 'gậy chỉ sang phải'),
+    full(BLS.host({ pose: 'point_left', expr: 'shocked' }), 'point_left', 'gậy chỉ sang trái'),
+    full(BLS.host({ pose: 'explain', expr: 'neutral' }), 'explain', 'xoè tay giải thích'),
+    full(BLS.host({ pose: 'think', expr: 'thinking' }), 'think', 'tay chống cằm'),
+    full(BLS.host({ pose: 'wave', expr: 'laugh' }), 'wave', 'vẫy tay'),
+    full(BLS.host({ pose: 'surprised', expr: 'scared' }), 'surprised', 'giơ hai tay'),
+    full(BLS.host({ pose: 'stand', expr: 'smug', light: 'right' }), 'stand · light right', 'ánh sáng từ phải'),
+    cell(svg(BLS.badge({ expr: 'shocked', pose: 'surprised', text: '25 NĂM?!' }), VB_BADGE, 190, 194), 'badge', 'phản ứng'),
+    cell(svg(BLS.badge({ expr: 'smug', pose: 'wave', text: 'Hơi ít ha?!' }), VB_BADGE, 190, 194), 'badge', 'ranh mãnh'),
+    cell(svg(BLS.badge({ expr: 'happy', pose: 'wave', text: 'Hẹn Ngày 6 nhé!' }), VB_BADGE, 190, 194), 'badge', 'thẻ kết')
+  ]);
+  html += sec('4. Trần Thủ Độ', [
+    full(BLS.tran_thu_do({ expr: 'stern' }), 'nghiêm khắc'),
+    full(BLS.tran_thu_do({ expr: 'shout', pose: 'point_finger' }), 'quát', 'chỉ tay ra lệnh'),
+    full(BLS.tran_thu_do({ expr: 'cold' }), 'lạnh lùng'),
+    full(BLS.tran_thu_do({ expr: 'smug' }), 'ranh mãnh'),
+    full(BLS.tran_thu_do({ expr: 'furious', pose: 'point_finger' }), 'nổi điên'),
+    full(BLS.tran_thu_do({ variant: 'dark' }), 'dark', 'dải bóng + mắt đỏ'),
+    full(BLS.tran_thu_do({ variant: 'silhouette' }), 'silhouette', 'dùng ở hook'),
+    full(BLS.tran_thu_do({ variant: 'old_1258', expr: 'determined' }), 'old_1258', 'giơ kiếm')
+  ]);
+  html += sec('5. Gia Long · Nguyễn Ánh', [
+    full(BLS.gia_long({ expr: 'stern' }), 'Gia Long · nghiêm khắc'),
+    full(BLS.gia_long({ expr: 'shout' }), 'Gia Long · quát'),
+    full(BLS.gia_long({ expr: 'proud', pose: 'stand' }), 'Gia Long · kiêu hãnh'),
+    full(BLS.gia_long({ expr: 'laugh', pose: 'stand' }), 'Gia Long · cười lớn'),
+    full(BLS.gia_long({ expr: 'shout', pose: 'raise_sword', cape: true }), 'Gia Long · ra trận'),
+    full(BLS.nguyen_anh_young({ expr: 'worried' }), 'Nguyễn Ánh · lo lắng'),
+    full(BLS.nguyen_anh_young({ expr: 'cry', pose: 'stand' }), 'Nguyễn Ánh · khóc'),
+    full(BLS.nguyen_anh_young({ expr: 'determined', pose: 'stand' }), 'Nguyễn Ánh · quyết tâm')
+  ]);
+  html += sec('6. Lý Thường Kiệt [ĐỀ XUẤT] · nhân vật phụ', [
+    full(BLS.ly_thuong_kiet({ expr: 'calm' }), 'Lý Thường Kiệt · điềm tĩnh', 'chỉ vào bản đồ'),
+    full(BLS.ly_thuong_kiet({ expr: 'shout', pose: 'command' }), 'Lý Thường Kiệt · ra lệnh'),
+    full(BLS.ly_thuong_kiet({ expr: 'determined', pose: 'raise_sword' }), 'Lý Thường Kiệt · giơ kiếm'),
+    full(BLS.ly_thuong_kiet({ expr: 'smile', pose: 'stand' }), 'Lý Thường Kiệt · cười mỉm'),
+    full(BLS.ly_thuong_kiet({ variant: 'silhouette' }), 'Lý Thường Kiệt · bóng', 'dùng ở hook'),
+    full(BLS.linh_ly_tran(), 'Lính Lý–Trần'),
+    full(BLS.linh_tong({ expr: 'scared' }), 'Lính Tống · sợ'),
+    full(BLS.quan_tong({ expr: 'angry' }), 'Quan, tướng Tống · giận', 'mũ phốc đầu cánh dài')
+  ]);
+  // 7. Chủ tịch Hồ Chí Minh
+  html += sec('7. Chủ tịch Hồ Chí Minh', [
+    full(BLS.bac_ho({ pose: 'behind' }), 'chân dung · chắp tay sau lưng', 'mặc định: đầu trần, áo ka-ki'),
+    full(BLS.bac_ho({ pose: 'wave', expr: 'smile' }), 'chân dung · vẫy chào'),
+    full(BLS.bac_ho({ pose: 'read', expr: 'serious' }), 'chân dung · đọc', 'tay chạm mép giấy'),
+    full(BLS.bac_ho({ pose: 'write', expr: 'thinking' }), 'chân dung · cầm bút'),
+    full(BLS.bac_ho({ variant: 'mu_cat', pose: 'cane' }), 'mũ cát · chống gậy'),
+    cell(`<div style="display:flex;gap:6px"><img src="../img/ref_bac_ho.jpg" width="190" height="205">${svg(BLS.bac_ho({ variant: 'mu_vai' }), '-1.7 -5.3 3.4 3.66', 190, 205)}</div>`, 'bản giống video (mũ vải, áo ô liu)', 'trái: video · phải: bản vẽ')
+  ].concat(BLS.BAC_HO_EXPRESSIONS.map(e => bust(BLS.bac_ho({ expr: e }), L(e), e))));
+  // 7b. người Việt 1945–1954
+  html += sec('7b. Người Việt 1945–1954 · BLS.dan({ kind })', [
+    full(BLS.dan({ kind: 'bo_doi' }), 'bo_doi', 'Vệ quốc quân: mũ lá ngụy trang, sao mũ, xà cạp, dép cao su'),
+    full(BLS.dan({ kind: 'nong_dan' }), 'nong_dan', 'nón lá, áo cánh nâu, chân đất, bó lúa'),
+    full(BLS.dan({ kind: 'nong_dan_nu' }), 'nong_dan_nu', 'khăn mỏ quạ, yếm đỏ, cầm liềm'),
+    full(BLS.dan({ kind: 'cong_nhan' }), 'cong_nhan', 'mũ vải, yếm quần xanh, cầm búa'),
+    full(BLS.dan({ kind: 'bo_doi', pose: 'wave', expr: 'determined' }), 'bo_doi · wave'),
+    full(BLS.dan({ kind: 'nong_dan', pose: 'surprised', expr: 'happy' }), 'nong_dan · surprised')
+  ]);
+  // 8. cảnh mẫu
+  const W = 1080, H = 1920, hostH = 820, hx = 250, hy = 1480, s = hostH / 5.2;
+  const target = [700, 820], local = [(target[0] - hx) / s, (target[1] - hy) / s];
+  const scene = `<rect width="${W}" height="${H}" fill="#7EA7BD"/>
+    <path d="M120,260 C400,200 620,330 760,520 C880,700 980,980 930,1240 C900,1380 760,1420 600,1380 C420,1330 280,1200 200,980 C120,760 60,420 120,260Z" fill="#E0C193" stroke="#1E130D" stroke-width="6"/>
+    <path d="M330,520 L520,700 L700,820" fill="none" stroke="#B3261E" stroke-width="10" stroke-dasharray="26 18"/>
+    <circle cx="330" cy="520" r="18" fill="#B3261E" stroke="#1E130D" stroke-width="5"/><circle cx="700" cy="820" r="22" fill="#B3261E" stroke="#1E130D" stroke-width="5"/>
+    <text x="725" y="805" font-family="'Be Vietnam Pro','Segoe UI'" font-weight="800" font-size="40" fill="#1E130D">Ung Châu</text>
+    <rect x="300" y="40" width="480" height="60" rx="30" fill="#AF2A14"/><text x="540" y="82" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI'" font-weight="800" font-size="30" fill="#FBEFD6">NGÀY 5/100 · 100 NHÂN VẬT</text>
+    <defs><linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#271A11" stop-opacity="0"/><stop offset="1" stop-color="#271A11" stop-opacity="0.95"/></linearGradient></defs>
+    <rect y="1344" width="${W}" height="576" fill="url(#bot)"/>
+    ${BLS.place(BLS.host({ pose: 'point', expr: 'serious', point: local }), { x: hx, y: hy, h: hostH })}
+    ${BLS.place(BLS.badge({ expr: 'shocked', pose: 'surprised', text: '42 NGÀY?!' }), { x: 900, y: 560, h: 330 })}`;
+  html += sec('8. Cảnh mẫu dọc 1080×1920', [cell(svg(scene, `0 0 ${W} ${H}`, 270, 480), 'cảnh bản đồ', 'đầu gậy đặt bằng toạ độ px')]);
+  document.getElementById('app').innerHTML = html;
+</script>
+</body>
+</html>

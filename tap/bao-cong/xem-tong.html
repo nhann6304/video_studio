@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0}</style>
+<script src="../../thu-vien-nhan-vat/characters.js"></script></head><body>
+<svg id="a" xmlns="http://www.w3.org/2000/svg" width="2400" height="900" viewBox="0 0 2400 900"></svg>
+<script>
+let s = '<rect width="2400" height="900" fill="#F3E6CC"/>';
+const L = [[{kind:'quan',beard:'ba_chom'},'Bao Công'],[{kind:'quan',face:'den',beard:'ba_chom'},'Bao (sân khấu)'],[{kind:'vua'},'Vua Nhân Tông'],[{kind:'van'},'Công Tôn Sách'],
+ [{kind:'kiem'},'Triển Chiêu'],[{kind:'ho_ve',beard:'ram'},'Mã Hán'],[{kind:'nha_dich'},'Nha dịch'],[{kind:'pham'},'Tội nhân'],[{kind:'quan',walk:1.2,pose:'stand',beard:'ba_chom'},'đi'],[{kind:'quan',kneel:true,beard:'ba_chom',expr:'sad',pose:'bow',robe:'#E9E4D8'},'quỳ (tang)']];
+try { L.forEach(([o,n],i)=>{ s += BLS.place(BLS.tong(o), {x:130+i*235, y:800, h:480}); s += `<text x="${130+i*235}" y="860" text-anchor="middle" font-family="Segoe UI" font-size="24">${n}</text>`; }); }
+catch(e){ s += `<text x="20" y="40" font-size="30">${e}</text>`; }
+document.getElementById('a').innerHTML = s;
+</script></body></html>

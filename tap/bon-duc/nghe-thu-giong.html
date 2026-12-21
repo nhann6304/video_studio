@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nghe thử giọng ElevenLabs cho Nhân</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #f6f1e7; color: #2b2118; margin: 0; padding: 28px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p.note { margin: 0 0 20px; color: #6b5a48; font-size: 14px; }
+  .v { background: #fffaf0; border: 1px solid #e2d6c2; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; display: grid; grid-template-columns: 36px 1fr 320px; gap: 12px; align-items: center; }
+  .n { font-size: 22px; font-weight: 700; color: #8a6a3c; text-align: center; }
+  .t b { font-size: 16px; }
+  .t div { font-size: 13px; color: #6b5a48; margin-top: 3px; }
+  audio { width: 320px; }
+</style>
+</head>
+<body>
+<h1>Nghe thử giọng tiếng Việt trên ElevenLabs</h1>
+<p class="note">Đây là đoạn mẫu do chủ mỗi giọng tự đọc, không phải lời của Nhân. Chọn được giọng thì báo số hoặc tên, mình sẽ đọc lời Nhân bằng giọng đó.</p>
+<div id="list"></div>
+<script>
+const V = [
+  ["— GIỌNG NỮ —", "", ""],
+  ["Ngọc Huyền", "Giọng Bắc · ấm, truyền cảm, hợp phim tài liệu lịch sử · trùng tên tệp xuất Short Gia Long cũ",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/65cd99f01aa84d3cbf62ff782d7e1b40/voices/SlIbvAdjmZF2ISXRI3SJ/FE9JvnndCSq38M7ridKY.mp3"],
+  ["Giang", "Giọng Bắc · rõ, tự nhiên, kể chuyện · nổi nhất: 37,3K lượt dùng",
+   "https://api.us.elevenlabs.io/v1/voices/f5q6kePPoQAjCPYG6moa/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJiNzJmNzQwNGU3YzM0MDhjOGUwNjBiODNlMjUwNjAzOSIsImZpbGVuYW1lIjoiTXpYaWRBTXU2MG15eWN3VXdMQ0subXAzIiwidGltZXN0YW1wIjoxNzk3MDQ0NDAwMDAwMDAwfQ%3D%3D"],
+  ["Thảo", "Giọng Nam · ngọt, cao, hợp vlog kể chuyện · 11,2K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/27d81469017d4183951537dc66bfc1ab/voices/cn9QbYLDiF52pxTcyPCR/79uNAWZ9URoYJTvvBmMx.mp3"],
+  ["Tram", "Giọng Sài Gòn · tươi, kiểu quảng cáo · 10,3K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/8ebfbe797c15440cbbb79d6cb287931c/voices/6Xq32rHt6oAu98TBDKfr/b351c397-6d7f-4f31-8934-411e27bbe6ef.mp3"],
+  ["Anna Thu", "Chuẩn · ấm, chín chắn, hợp phim tài liệu · 8,3K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/user/user_9401ker0ft35ej98vrwtgvv04sgn/voices/P37gHF6iLTEvs2pLYhyv/WMj6L6CqaRA1WRtQTn1o.mp3"],
+  ["Minh (nữ)", "Chuẩn · ấm, nhẹ, chuyên nghiệp · 7,8K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/4820374912f24b10993188dbb938dd06/voices/xYqBp1MrrrBpxIdqTvgb/544cd9fa-3a79-4b34-a0dd-017977c2d900.mp3"],
+  ["Thuy Duong", "Giọng Bắc · trong, năng động · 6,5K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/cc9c90f221584362a9fbe325eab68a7a/voices/MfXXiGR0HCVHHuMqcUJM/7e71fddc-f1dc-4ad4-86ae-16fb4f11340c.mp3"],
+  ["Hiền Anh", "Giọng Bắc · ấm, nhiều cảm xúc",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/fd966efc0c1c414c9ab5721ac57e8dd7/voices/hmFd9o2cAm591QXCRbgD/VccfaVPl7OKDQ8cFWdcS.mp3"],
+  ["Nhi", "Giọng Nam · thân thiện, tự nhiên · 4K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/ab0d113b07a1474694c1211f17a9101a/voices/Xq6JCnPKC1WM8ONUXMCJ/CCQWQg2XLMFsOPooZng3.mp3"],
+  ["— GIỌNG NAM —", "", ""],
+  ["Hao", "Giọng Nam · trẻ, trong, ấm, có cảm xúc · 25,8K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/user/vPhRu1PHR7TqGFJZ4bBlH9BiTmO2/voices/M0rVwr32hdQ5UXpkI3ni/TdQYzBzvE2L4Kns4yzi4.mp3"],
+  ["Tuan Khang", "Giọng Bắc · ấm, kể chuyện cảm xúc, hợp YouTube",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/3154ac21f69b495ca38b690165c424c7/voices/GaEEAHHYlbueVlFfyrPr/DTiZ09Y6znhitt6eUhVG.mp3"],
+  ["Xuan Hung", "Chuẩn · trầm, kiểu phim tài liệu lịch sử",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/7ac0adbdd1ff497293dcb79cafc265bf/voices/047Dj7L3DxuCp5mNG76T/BN8yBCEltErMIEQO9Cgs.mp3"],
+  ["Phước", "Giọng Nam · ấm, điềm tĩnh, thân thiện · 5,8K lượt dùng",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/722e2210750146c9b0390f70b49762da/voices/7clfgAuss1M0JUYGlh1t/a7d33c3c-21c9-4e85-b2e1-f7b3ea5c5dd9.mp3"],
+  ["Tien", "Giọng Bắc · trẻ, chậm rãi, dễ nghe",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/ddfe2b1e20c14ee18aa5c39e2b4d5798/voices/sX6cITSHF665hc5Ox1Ok/ZgiOZ1jlmqhCOgq1OCah.mp3"],
+  ["DgNguyen", "Giọng Bắc · trầm, vang, rõ",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/785c97eebcb148d29d0511217619b6ae/voices/JnYgWPGqZl8gyvnE7Mdm/cc289422-3a6d-484f-8ade-5e06add3ad96.mp3"],
+  ["Viết Linh", "Chuẩn · trầm, kịch tính, kiểu truyện audio · 29,4K lượt dùng",
+   "https://api.us.elevenlabs.io/v1/voices/QqID1ZB0DTItNxAKGBNW/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiIzY2RhM2MzM2RmNjA0ZGY0OTUzNWQ5NzNlMDE4MTE4ZSIsImZpbGVuYW1lIjoiOWQyZjIyOTgtYjFkMC00ZDUxLThjOWUtZjg4Mjk3ODE3NTNhLm1wMyIsInRpbWVzdGFtcCI6MTc5NzA0NDQwMDAwMDAwMH0%3D"],
+  ["Minh", "MC Sài Gòn · rõ, chắc, kiểu dẫn chương trình",
+   "https://storage.googleapis.com/eleven-public-prod/database/user/BHhuzgI2Gthxsf3DrWonYeFb3sp1/voices/qp0lBtq2TxYPepHSR0D1/bRbmTZVy1pY7511nv1rZ.mp3"],
+  ["Son", "Giọng Bắc · baritone ấm, sang, kiểu quảng cáo cao cấp",
+   "https://storage.googleapis.com/eleven-public-prod/database/workspace/9cfc9cdb092a4e24bc3788ea01cd647f/voices/q4pr8jxuSwaoNFLRwZqm/qby1Rk7nuvtPgham5ziA.mp3"],
+];
+const list = document.getElementById('list');
+let k = 0;
+V.forEach(([name, desc, url]) => {
+  if (!url) { const h = document.createElement('h2'); h.textContent = name; h.style.cssText = 'font-size:17px;margin:22px 0 10px;color:#8a6a3c'; list.appendChild(h); return; }
+  const i = k++;
+  const d = document.createElement('div'); d.className = 'v';
+  d.innerHTML = `<div class="n">${i + 1}</div><div class="t"><b>${name}</b><div>${desc}</div></div><audio controls preload="none" src="${url}"></audio>`;
+  list.appendChild(d);
+});
+// chỉ phát một giọng một lúc
+document.addEventListener('play', e => document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }), true);
+</script>
+</body>
+</html>

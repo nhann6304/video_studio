@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đoạn kết LIVE · gắn cuối video Nguyễn Chí Thanh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="preload" style="position:absolute;left:-9999px;top:0">
+  <span style="font-family:'Be Vietnam Pro';font-weight:600">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Be Vietnam Pro';font-weight:800">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+  <span style="font-family:'Lora';font-weight:700">ẮẰẲẴẶ ỐỒỔỖỘ Ứ Ừ đ Đ ạ ả ấ ầ ẩ ẫ ậ ơ ư ữ ự ỳ</span>
+</div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script>
+<script src="../../thu-vien-nhan-vat/nguoi.js"></script>
+<script>
+/*
+ * Đoạn kết LIVE (nhiệm vụ TikTok "Hướng dẫn người mới phát LIVE lần đầu"), ghép sau thẻ kết video Nguyễn Chí Thanh.
+ * Nền giống thẻ kết tập đó (nâu sẫm, khung vàng hai lớp, bụi sáng). Nhân dẫn, giọng Giang (chưa thu: mốc CAP ước tính 3,6 âm tiết/giây).
+ * seek(t) vẽ khung tại giây t; ?t=3 để xem một khung. Xuất: python render.py (xem đầu tệp render.py).
+ * Luật kênh: không tông đỏ (nút "Phát LIVE", huy hiệu LIVE, tim đều vàng kim); chữ quan trọng trong x 30–930, y 160–1540.
+ */
+const W = 1080, H = 1920;
+const INK = '#1E130D';
+const F_SANS = "'Be Vietnam Pro','Segoe UI',Arial,sans-serif", F_SERIF = "'Lora',Georgia,serif";
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const f1 = v => (+v).toFixed(1), f3 = v => (+v).toFixed(3);
+const popS = (t, at, d = 0.35) => { const k = pr(t, at, at + d); if (k <= 0) return 0; return k < 0.7 ? lerp(0.6, 1.08, k / 0.7) : lerp(1.08, 1, (k - 0.7) / 0.3); };
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.font || F_SANS}" font-weight="${o.w || (o.font === F_SERIF ? 700 : 800)}" font-size="${size}" fill="${fill}" text-anchor="${o.a || 'middle'}" ${o.italic ? 'font-style="italic"' : ''} ${o.stroke ? `stroke="${o.stroke}" stroke-width="${o.sw || 8}" paint-order="stroke" stroke-linejoin="round"` : ''} ${o.ex || ''}>${s}</text>`;
+const G = (inner, tr = '', ex = '') => `<g ${tr ? `transform="${tr}"` : ''} ${ex}>${inner}</g>`;
+const R = (x, y, w, h, rx, fill, sw = 6, st = INK, ex = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const C = (x, y, r, fill, sw = 6, st = INK, ex = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}"` : ''} ${ex}/>`;
+const P = (d, fill, sw = 6, st = INK, ex = '') => `<path d="${d}" fill="${fill}" ${sw ? `stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+const op = k => `opacity="${f3(cl(k))}"`;
+const dust = (t, n = 36, seed = 1, col = '#FFE9B0') => { let s = ''; for (let i = 0; i < n; i++) { const a = (i * 97.3 + seed * 13) % 1080, b = (i * 211.7 + seed * 31) % 1920; const y = (b - t * (12 + (i % 5) * 6) + 1920) % 1920, x = a + Math.sin(t * 0.7 + i) * 14; s += C(x, y, 2 + (i % 4), col, 0, '', `opacity="${(0.25 + (i % 3) * 0.12).toFixed(2)}"`); } return s; };
+const defs = `<defs>
+  <linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B120C" stop-opacity="0"/><stop offset="1" stop-color="#1B120C" stop-opacity="0.9"/></linearGradient>
+  <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5A62"/><stop offset="1" stop-color="#2A3438"/></linearGradient>
+  <radialGradient id="warmGlow"><stop offset="0" stop-color="#FFD98A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="feedBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E5A44"/><stop offset="0.55" stop-color="#B98A58"/><stop offset="1" stop-color="#2A1E15"/></linearGradient>
+  <linearGradient id="feedShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.65"/></linearGradient>
+  <clipPath id="scr"><rect x="-150" y="-300" width="300" height="600" rx="34"/></clipPath>
+</defs>`;
+const cvs = document.createElement('canvas').getContext('2d');
+const mw = (s, size, font = F_SANS, italic = false, weight = 800) => { cvs.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; return cvs.measureText(s).width; };
+
+// ---------- lời (Nhân) · mốc ước tính, có giọng thật thì sửa theo tệp ----------
+const START = 0.5;
+const CAP = [   // mỗi đoạn tối đa hai dòng; câu 1 là đoạn 0–3, câu 2 là đoạn 4–5
+  [START + 0.0, START + 1.9, 'Bạn đã thử LIVE bao giờ chưa?'],
+  [START + 2.0, START + 3.4, 'Nhấn vào liên\u00A0kết “Phát\u00A0LIVE”'],
+  [START + 3.4, START + 4.6, 'ngay trên video này'],
+  [START + 4.6, START + 6.9, 'để bắt đầu buổi LIVE đầu tiên của bạn.'],
+  [START + 7.2, START + 8.8, 'Và đừng quên bấm theo dõi'],
+  [START + 8.8, START + 10.6, 'để ủng hộ Bàn\u00A0Lịch\u00A0Sử nhé!'],
+];
+let DUR = START + 11.6;
+const cs = i => CAP[i][0], ce = i => CAP[i][1];
+
+// ---------- phụ đề vàng, cả câu, căn giữa (như tập Nguyễn Chí Thanh) ----------
+const subLine = (text, y0) => {   // hai dòng dài gần bằng nhau; dấu cách cứng (\u00A0) giữ cụm từ không bị tách
+  const size = 62, maxW = 800; cvs.font = `800 ${size}px ${F_SANS}`;   // 140–940: tránh dải nút bên phải của ứng dụng
+  const ws = text.split(' '), wd = a => cvs.measureText(a.join(' ')).width;
+  let lines = [ws];
+  if (wd(ws) > maxW) { let best = null;
+    for (let k = 1; k < ws.length; k++) { const m = Math.max(wd(ws.slice(0, k)), wd(ws.slice(k))); if (!best || m < best[0]) best = [m, k]; }
+    lines = [ws.slice(0, best[1]), ws.slice(best[1])]; }
+  const top = y0 - (lines.length - 1) * 43;
+  return lines.map((li, j) => T(540, top + j * 86, li.join(' '), size, '#FFD54A', { stroke: '#120B08', sw: 12 })).join('');
+};
+const caption = t => { const c = CAP.find(x => t >= x[0] && t < x[1] + 0.15); return c ? subLine(c[2], 1300) : ''; };
+
+// ---------- đồ vẽ ----------
+const liveBadge = (x, y, s, t) => {   // huy hiệu LIVE vàng kim, chấm tròn nhịp đập
+  const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+  return G(R(-150, -58, 300, 116, 58, '#F2C84B', 7) + C(-92, 0, 20 + 8 * pulse, 'none', 4, '#1E130D', op(0.35 + 0.4 * (1 - pulse))) + C(-92, 0, 16, INK, 0) +
+    T(28, 26, 'LIVE', 74, INK), `translate(${f1(x)} ${f1(y)}) scale(${f3(s)})`);
+};
+const camIcon = (x, y, s = 1, col = INK) => G(R(-26, -17, 38, 34, 7, col, 0) + P('M12,-8 L28,-17 L28,17 L12,8 Z', col, 0), `translate(${f1(x)} ${f1(y)}) scale(${s})`);
+const heart = (x, y, s, k) => k <= 0 ? '' : G(P('M0,10 C-26,-8 -18,-30 0,-16 C18,-30 26,-8 0,10 Z', '#F2C84B', 4), `translate(${f1(x)} ${f1(y)}) scale(${f3(s)})`, op(k));
+// điện thoại: tâm (0,0), màn hình 300×600 (x −150…150, y −300…300), vẽ phóng PS lần.
+// Trước khi bấm: một video đang xem trên TikTok, dựng theo hình minh họa của trang nhiệm vụ (chủ kênh gửi 18/12/2026):
+// thẻ liên kết "Phát LIVE" nền trắng, ô hồng có máy quay trắng, chữ đen, nằm ngay trên tên kênh và mô tả, góc dưới bên trái;
+// cột nút tròn bên phải. Bấm thẻ thì màn hình thành buổi LIVE (thẻ LIVE hồng, số người xem, tim bay).
+// Màu hồng TikTok (#FE2C55) chỉ dùng cho mấy chi tiết nhỏ của giao diện, theo yêu cầu "sát với TikTok".
+const PS = 1.15, TT = '#FE2C55', TT_INK = '#161823';
+const CHIP = { x: -138, y: 134, w: 172, h: 46 };                     // thẻ "Phát LIVE" trong màn hình
+const CHIP_END = { x: CHIP.x + CHIP.w + 6, y: CHIP.y + CHIP.h / 2 };  // đầu gậy chạm mép phải thẻ
+const camW = (x, y, s = 1) => G(R(-9, -6, 12, 12, 2.5, '#FFFFFF', 0) + P('M3,-3 L9,-6 L9,6 L3,3 Z', '#FFFFFF', 0), `translate(${f1(x)} ${f1(y)}) scale(${s})`);
+const liveChip = (x, y, press = 1) => G(R(0, 0, CHIP.w, CHIP.h, 9, '#FFFFFF', 0) + R(9, 9, 28, 28, 6, TT, 0) + camW(23, 23, 1.05) +
+  T(46, 31, 'Phát LIVE', 23, TT_INK, { a: 'start', w: 800 }), `translate(${x} ${y}) translate(${CHIP.w / 2} ${CHIP.h / 2}) scale(${f3(press)}) translate(${-CHIP.w / 2} ${-CHIP.h / 2})`);
+const icoHeart = (x, y) => P(`M${x},${y + 13} C${x - 26},${y - 4} ${x - 17},${y - 25} ${x},${y - 11} C${x + 17},${y - 25} ${x + 26},${y - 4} ${x},${y + 13} Z`, '#FFFFFF', 0);
+const icoChat = (x, y) => P(`M${x - 17},${y - 11} Q${x - 17},${y - 17} ${x - 11},${y - 17} L${x + 11},${y - 17} Q${x + 17},${y - 17} ${x + 17},${y - 11} L${x + 17},${y + 5} Q${x + 17},${y + 11} ${x + 11},${y + 11} L${x - 2},${y + 11} L${x - 9},${y + 18} L${x - 8},${y + 11} Q${x - 17},${y + 11} ${x - 17},${y + 5} Z`, '#FFFFFF', 0);
+const icoMark = (x, y) => P(`M${x - 11},${y - 15} L${x + 11},${y - 15} L${x + 11},${y + 15} L${x},${y + 6} L${x - 11},${y + 15} Z`, '#FFFFFF', 0);
+const icoShare = (x, y) => P(`M${x + 16},${y - 2} L${x + 2},${y - 15} L${x + 2},${y - 8} C${x - 12},${y - 7} ${x - 17},${y + 3} ${x - 17},${y + 14} C${x - 11},${y + 5} ${x - 5},${y + 3} ${x + 2},${y + 3} L${x + 2},${y + 11} Z`, '#FFFFFF', 0);
+const small = (x, y, s, size = 13) => T(x, y, s, size, '#FFFFFF', { w: 600 });
+const feedScreen = (t, tap) => {
+  let s = R(-150, -300, 300, 600, 0, 'url(#feedBg)', 0);
+  // khung video đang chiếu: đồi núi, mặt trời lặn (như một clip của kênh)
+  s += C(-20, -60, 62, '#E9B872', 0, '', op(0.55)) + P('M-150,40 C-90,-20 -40,10 0,-10 C50,-35 100,0 150,-20 L150,300 L-150,300 Z', '#2E2118', 0) +
+    P('M-150,90 C-80,50 -20,80 40,60 C90,45 120,70 150,60 L150,300 L-150,300 Z', '#1C140E', 0);
+  s += R(-150, 60, 300, 240, 0, 'url(#feedShade)', 0);
+  s += T(0, -262, 'Dành cho bạn', 17, '#FFFFFF', { w: 800 }) + R(-22, -254, 44, 3, 1.5, '#FFFFFF', 0);
+  // cột nút bên phải
+  const RX = 120;
+  s += C(RX, -112, 22, '#E9D9B5', 3, '#FFFFFF') + T(RX, -104, 'B', 22, '#3A2414', { font: F_SERIF }) + C(RX, -88, 9, TT, 0) + P(`M${RX - 4},-88 L${RX + 4},-88 M${RX},-92 L${RX},-84`, 'none', 2.4, '#FFFFFF');
+  s += icoHeart(RX, -44) + small(RX, -18, '1,2K') + icoChat(RX, 12) + small(RX, 42, '86') + icoMark(RX, 70) + small(RX, 98, '210') + icoShare(RX, 126) + small(RX, 154, '45');
+  s += C(RX, 205, 19, '#222', 5, '#3A3A3A') + C(RX, 205, 7, '#E9D9B5', 0);
+  // thẻ liên kết, tên kênh, mô tả
+  const press = 1 - 0.07 * Math.sin(pr(t, tap - 0.12, tap + 0.12) * Math.PI);
+  s += liveChip(CHIP.x, CHIP.y, press);
+  s += T(-138, 208, 'Bàn Lịch Sử', 19, '#FFFFFF', { a: 'start', w: 800 });
+  s += R(-138, 220, 196, 9, 4.5, '#FFFFFF', 0, '', op(0.7)) + R(-138, 237, 140, 9, 4.5, '#FFFFFF', 0, '', op(0.7));
+  // thanh dưới cùng
+  s += R(-150, 258, 300, 42, 0, '#000000', 0) + C(-118, 279, 6, '#FFFFFF', 0) + C(-62, 279, 6, '#9A9A9A', 0) +
+    R(-15, 268, 30, 22, 6, TT, 0) + R(-19, 268, 30, 22, 6, '#25F4EE', 0) + R(-17, 268, 34, 22, 6, '#FFFFFF', 0) + P('M-6,279 L6,279 M0,273 L0,285', 'none', 2.6, '#000000') +
+    C(62, 279, 6, '#9A9A9A', 0) + C(118, 279, 6, '#9A9A9A', 0);
+  return s;
+};
+const liveScreen = (t, tap) => {
+  let s = R(-150, -300, 300, 600, 0, 'url(#screen)', 0);
+  s += C(0, -30, 74, '#8FA0A6', 0, '', op(0.55)) + P('M-140,200 C-120,80 -60,58 0,58 C60,58 120,80 140,200 L140,300 L-140,300 Z', '#8FA0A6', 0, '', op(0.55));
+  // góc trên: kênh, thẻ LIVE, số người xem
+  s += R(-140, -284, 150, 40, 20, '#000000', 0, '', op(0.35)) + C(-120, -264, 15, '#E9D9B5', 2, '#FFFFFF') + T(-120, -258, 'B', 15, '#3A2414', { font: F_SERIF }) +
+    T(-99, -258, 'Bàn Lịch Sử', 15, '#FFFFFF', { a: 'start', w: 800 });
+  s += R(18, -280, 56, 30, 6, TT, 0) + T(46, -259, 'LIVE', 17, '#FFFFFF');
+  const viewers = Math.min(12, Math.max(1, Math.floor((t - tap) * 3)));
+  s += R(84, -280, 54, 30, 15, '#000000', 0, '', op(0.35)) + C(100, -265, 6, 'none', 2.4, '#FFFFFF') + C(100, -265, 2, '#FFFFFF', 0) + T(122, -259, String(viewers), 15, '#FFFFFF');
+  // ô bình luận
+  s += R(-140, 246, 200, 38, 19, '#000000', 0, '', op(0.35)) + T(-124, 271, 'Thêm bình luận…', 15, '#DDDDDD', { a: 'start', w: 600 });
+  // tim bay (trắng, vàng, hồng)
+  const cols = ['#FFFFFF', '#F2C84B', '#FF8FA8'];
+  for (let i = 0; i < 7; i++) { const a = (t - tap - 0.2 - i * 0.45); if (a < 0) continue; const f = (a % 3.0) / 3.0;
+    const k = (f < 0.15 ? f / 0.15 : 1) * (1 - pr(f, 0.7, 1)); if (k <= 0) continue;
+    s += G(P('M0,10 C-26,-8 -18,-30 0,-16 C18,-30 26,-8 0,10 Z', cols[i % 3], 3, '#00000033'), `translate(${f1(110 + Math.sin(a * 3 + i) * 16)} ${f1(230 - f * 380)}) scale(${f3(0.8 + (i % 3) * 0.15)})`, op(k)); }
+  return s;
+};
+const phone = (t, tap) => {
+  const live = t >= tap + 0.25;
+  let s = R(-172, -340, 344, 680, 52, '#2A2420', 9);
+  let scr = live ? liveScreen(t, tap) : feedScreen(t, tap);
+  // chớp sáng khi chuyển màn hình, gợn sóng khi bấm
+  const fl = 1 - pr(t, tap + 0.25, tap + 0.55);
+  if (t >= tap + 0.25 && fl > 0) scr += R(-150, -300, 300, 600, 0, '#FFFFFF', 0, '', op(fl * 0.6));
+  const r = pr(t, tap - 0.05, tap + 0.6), cx = CHIP.x + CHIP.w / 2, cy = CHIP.y + CHIP.h / 2;
+  if (r > 0 && r < 1) scr += C(cx, cy, 30 + 110 * r, 'none', 6, '#FFFFFF', op(1 - r));
+  s += `<g clip-path="url(#scr)">${scr}</g>` + R(-44, -326, 88, 16, 8, '#120D0A', 0);
+  return G(s, `scale(${PS})`);
+};
+// thẻ theo dõi: vòng tròn ghi tên kênh (không vẽ giả ảnh đại diện), dấu cộng vàng thành dấu tích khi đã theo dõi
+const followCard = (t, t0) => {
+  const done = t > t0 + 1.2;   // đổi thành dấu tích ngay khi Nhân nói "bấm theo dõi"
+  let s = C(0, 0, 150, '#E9D9B5', 8) + C(0, 0, 128, 'none', 3, '#C9A45C');
+  s += T(0, -14, 'BÀN', 58, '#3A2414', { font: F_SERIF }) + T(0, 46, 'LỊCH SỬ', 50, '#3A2414', { font: F_SERIF }) + T(0, 96, '@banlichsu', 24, '#8A6A3C', { w: 600 });
+  const p = popS(t, t0 + 0.2, 0.4), tap = pr(t, t0 + 0.9, t0 + 1.2);
+  if (p > 0) s += G(C(0, 0, 46, '#F2C84B', 7) + (done ? P('M-20,2 L-6,18 L22,-16', 'none', 10) : P('M-22,0 L22,0 M0,-22 L0,22', 'none', 10)),
+    `translate(0 150) scale(${f3(p * (1 - 0.12 * Math.sin(tap * Math.PI)))})`);
+  const k = eo(pr(t, t0 + 0.4, t0 + 0.9));
+  if (k > 0) s += G(R(-150, -40, 300, 80, 40, done ? '#C9A45C' : '#F2C84B', 5) + T(0, 14, done ? 'ĐÃ THEO DÕI' : 'THEO DÕI', 34, INK), 'translate(0 262)', op(k));
+  return s;
+};
+// mũi tên vàng nhún nhảy chỉ xuống chỗ liên kết hiện trên video (góc dưới bên trái)
+const arrowDown = (x, y, t, k) => { if (k <= 0) return ''; const b = 16 * Math.abs(Math.sin(t * 4.2));
+  return G(P('M-26,-70 L26,-70 L26,0 L58,0 L0,62 L-58,0 L-26,0 Z', '#F2C84B', 7), `translate(${f1(x)} ${f1(y + b)}) scale(${f3(k)})`); };
+
+let NOW = 0;
+const host = (x, y, h, o) => { const L = BLS.song(NOW, 11); const f = () => BLS.host(o); return BLS.place(L.blink ? BLS.blinking(f) : f(), { x, y, h }); };
+
+// ---------- cảnh ----------
+const HX = 740, HY = 1160, HH = 760, RU = HH / 5.2;   // Nhân đứng bên phải, tránh dải nút của ứng dụng (x > 930)
+const PX = 300, PY = 760;                            // điện thoại bên trái
+const TAP = () => cs(1) + 0.9;
+function scene(t) {
+  NOW = t;
+  let s = R(0, 0, W, H, 0, '#1B0F0B', 0) + dust(t, 40, 7);
+  s += R(56, 56, W - 112, H - 112, 28, 'none', 6, '#C9A45C') + R(76, 76, W - 152, H - 152, 20, 'none', 2, '#8A6A3C');
+  s += C(PX, PY, 360, 'url(#warmGlow)', 0);
+  // huy hiệu LIVE trên cùng
+  const kb = popS(t, 0.15, 0.4);
+  if (kb > 0) s += liveBadge(540, 250, kb, t);
+  // điện thoại (câu 1), đổi sang thẻ theo dõi (câu 2)
+  const sw = eio(pr(t, cs(4) - 0.35, cs(4) + 0.15));
+  const kp = eo(pr(t, 0.3, 0.9));
+  if (sw < 1 && kp > 0) s += G(phone(t, TAP()), `translate(${f1(PX - 260 * (1 - kp))} ${PY}) scale(${f3(1 - 0.15 * sw)})`, op(kp * (1 - sw)));
+  if (sw > 0) s += G(followCard(t, cs(4)), `translate(${PX} ${PY - 40}) scale(${f3(0.85 + 0.15 * sw)})`, op(sw));
+  // Nhân: câu 1 cầm gậy chỉ vào nút; câu 2 vẫy tay
+  const kh = popS(t, 0.35, 0.45);
+  if (kh > 0) {
+    const two = t >= cs(4) - 0.1, end = t > DUR - 1.3;
+    // gậy chạm đầu phải nút (không che chữ); tay hạ xuống cầm gậy chỉ chéo xuống (tay giơ cao mà gậy chĩa xuống trông như gãy tay); bấm xong thì đổi sang dáng giảng giải
+    const o = two ? { pose: 'wave', expr: end ? 'wink' : 'happy' }
+      : t < TAP() + 0.2 ? { pose: 'point_left', expr: t < cs(1) ? 'smile' : 'happy', armB: [[-0.66, -2.2], [-0.95, -1.74], [-1.16, -1.44]], point: [(PX + CHIP_END.x * PS - HX) / RU, (PY + CHIP_END.y * PS - HY) / RU] }
+      : { pose: 'explain', expr: 'happy' };
+    s += G(host(0, 0, HH, o), `translate(${HX} ${HY}) scale(${f3(kh)})`);
+  }
+  // mũi tên chỉ xuống liên kết (khi nói "nhấn vào liên kết…")
+  const ka = popS(t, cs(1) + 0.2, 0.35) * (1 - pr(t, cs(4) - 0.3, cs(4)));
+  s += arrowDown(190, 1450, t, ka);
+  s += R(0, 1150, W, 770, 0, 'url(#bot)', 0) + caption(t);
+  // vào: không tối đầu, vì ghép sau thẻ kết bằng crossfade 0,4 giây (cùng nền); ra: tối dần 0,5 giây cuối
+  const dk = pr(t, DUR - 0.5, DUR);
+  if (dk > 0) s += R(0, 0, W, H, 0, '#000', 0, '', op(dk * 0.9));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${s}</svg>`;
+}
+
+const stage = document.getElementById('stage');
+window.seek = t => { stage.innerHTML = scene(t); return true; };
+window.getDur = () => DUR;
+window.setCap = (cap, dur) => { cap.forEach((c, i) => { CAP[i][0] = c[0]; CAP[i][1] = c[1]; }); DUR = dur; return true; };
+const q = new URLSearchParams(location.search);
+seek(parseFloat(q.get('t') || '3'));
+if (q.get('play')) { const t0 = performance.now(); const loop = () => { seek((performance.now() - t0) / 1000 % DUR); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

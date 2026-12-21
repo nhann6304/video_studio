@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#2A1E18;font-family:'Segoe UI',sans-serif}</style></head><body>
+<script src="../../../thu-vien-nhan-vat/characters.js"></script>
+<script src="../../../thu-vien-nhan-vat/nguoi.js"></script>
+<script src="nct-ban1.js"></script><script>window.NCT1 = window.NCT;</script>
+<script src="nhan-vat.js"></script>
+<script>
+const W = 1800, H = 1500;
+let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+o += `<text x="60" y="80" fill="#F3E6CC" font-size="50" font-weight="700">Mặt ông Thanh · bản 1 và bản 2 (nét dịu hơn)</text>`;
+const panel = (x, y, w, h, vb, inner, label, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#F3EAD6" stroke="#6B5240" stroke-width="3"/>` +
+  `<svg x="${x}" y="${y}" width="${w}" height="${h - 90}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${inner}</svg>` +
+  `<text x="${x + w / 2}" y="${y + h - 48}" text-anchor="middle" fill="#2A1E18" font-size="34" font-weight="700">${label}</text>` +
+  `<text x="${x + w / 2}" y="${y + h - 14}" text-anchor="middle" fill="#6B5240" font-size="24">${sub || ''}</text>`;
+o += panel(60, 120, 520, 640, '-1.6 -5.1 3.2 3.4', NCT1.ve({ ao: 'dai_tuong', expr: 'cuoi' }), 'Bản 1 (bạn chê)', 'mắt có mí, rãnh cười, mũi to');
+o += panel(640, 120, 520, 640, '-1.6 -5.1 3.2 3.4', NCT.ve({ ao: 'dai_tuong', expr: 'cuoi' }), 'Bản 2 · cười', 'mắt tròn, má hồng, mũi nhỏ');
+o += panel(1220, 120, 520, 640, '-1.6 -5.1 3.2 3.4', NCT.ve({ ao: 'dai_tuong', expr: 'mim' }), 'Bản 2 · mỉm cười', '');
+o += panel(60, 800, 1680, 640, '-6.2 -5.5 12.4 5.8',
+  `<g transform="translate(-4.2 0)">${BLS.host({ pose: 'wave', expr: 'happy' })}</g>` +
+  `<g transform="translate(-1.4 0)">${NCT.ve({ ao: 'bo_doi_1951', expr: 'cuoi', gay: 1 })}</g>` +
+  `<g transform="translate(1.4 0)">${NCT.ve({ ao: 'dai_tuong', expr: 'nghiem', pose: 'sau_lung' })}</g>` +
+  `<g transform="translate(4.2 0)">${BLS.nguoi(Object.assign({}, BLS.NGUOI.can_bo, { expr: 'smile' }))}</g>`,
+  'Đứng cạnh Nhân và người thường của kênh', 'Nhân · ông Thanh 1951 · ông Thanh 1967 · cán bộ (nguoi.js)');
+document.body.innerHTML = o + '</svg>';
+</script></body></html>

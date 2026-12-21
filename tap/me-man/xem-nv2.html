@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#C9B48A}</style></head><body><div id="s"></div>
+<script src="../../thu-vien-nhan-vat/characters.js"></script><script>
+const L=[['tram','stand','happy',{}],['han_nho','stand','smile',{}],['man_gia','stand','calm',{}],['man_gia','stand','tender',{cane:true}],['man_gia','reach','teary',{}],['man_32','cradle','tender',{baby:true}]];
+let o='';L.forEach(([v,p,e,x],i)=>{o+=BLS.place(BLS.mien_tay(Object.assign({variant:v,pose:p,expr:e},x)),{x:150+i*300,y:1050,h:900})});
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100">${o}</svg>`;</script></body></html>

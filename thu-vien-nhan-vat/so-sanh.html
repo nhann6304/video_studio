@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>So sánh cỡ lớn</title>
+<style>body{margin:0;background:#271A11;display:flex;gap:8px;padding:8px;flex-wrap:wrap}img,svg{display:block;background:#E9DCC0}</style></head>
+<body>
+<img src="../img/so_sanh_ref.jpg" height="600">
+<div id="a"></div>
+<script src="characters.js"></script>
+<script>
+  const sv = (s, vb, w, h) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  document.getElementById('a').outerHTML =
+    sv(BLS.host({ pose: 'point', expr: 'happy' }), '-1.6 -5.0 4.2 4.0', 470, 448) +
+    sv(BLS.host({ pose: 'point', expr: 'shocked' }), '-1.6 -5.0 4.2 4.0', 470, 448) +
+    sv(BLS.gia_long({ expr: 'shout' }), '-1.6 -5.6 4.0 4.8', 400, 480) +
+    sv(BLS.tran_thu_do({ expr: 'stern', pose: 'point_finger' }), '-1.8 -5.6 4.6 5.6', 380, 463);
+</script></body></html>
