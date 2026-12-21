@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@600;700&display=swap" rel="stylesheet"></head><body style="margin:0"><div id="s"></div><script src="../nguoi/tran-phu.js"></script><script src="../../ban-do/ban-do.js"></script><script>
+const t=parseFloat(new URLSearchParams(location.search).get('t')||'1'); const W=1080,H=1920; let s='';
+s+=`<defs><linearGradient id="tuong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3026"/><stop offset="1" stop-color="#5a4a38"/></linearGradient>
+<linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5230"/><stop offset="1" stop-color="#3e2614"/></linearGradient>
+<radialGradient id="den" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>`;
+s+=`<rect width="${W}" height="${H}" fill="url(#tuong)"/>`;
+// tường gạch cũ, kệ sách, cửa chớp đóng
+for(let r=0;r<14;r++)for(let c=0;c<9;c++) s+=`<rect x="${c*130-(r%2)*65}" y="${200+r*60}" width="124" height="54" fill="none" stroke="#2a2018" stroke-width="3" opacity="0.35"/>`;
+s+=`<rect x="60" y="300" width="250" height="560" fill="#3a2a1c" stroke="#1e130d" stroke-width="7"/>`+[0,1,2].map(i=>`<rect x="72" y="${330+i*170}" width="226" height="10" fill="#1e130d"/>`).join('');
+for(let i=0;i<3;i++) for(let k=0;k<6;k++) s+=`<rect x="${82+k*35}" y="${340+i*170-100+ (k%2)*10}" width="28" height="${100-(k%2)*10}" fill="${['#6a3a2a','#3a4a5a','#5a5a3a','#4a3a5a','#7a6a4a','#3a5a4a'][k]}" stroke="#1e130d" stroke-width="3" transform="translate(0 100)"/>`;
+s+=`<path d="M720,280 h260 v520 h-260 z" fill="#4a3a2a" stroke="#1e130d" stroke-width="7"/>`+[0,1,2,3,4,5,6,7].map(i=>`<path d="M732,${300+i*62} h236" stroke="#2a1e14" stroke-width="10"/>`).join('');
+s+=`<circle cx="830" cy="1000" r="${330+10*Math.sin(t*6)}" fill="url(#den)"/>`;
+// nhân vật
+s+=`<g transform="translate(470 720) scale(1.6)">${NV_TRAN_PHU.ve({tt:'nghi',nhin:0.5,tay:'viet',dich:{x:70,y:330},tayRieng:true,t})}</g>`;
+// bàn + giấy + đèn dầu
+s+=`<path d="M40,1040 L1040,1040 L1070,1460 L10,1460 Z" fill="url(#go)" stroke="#1e130d" stroke-width="8"/>`;
+s+=`<path d="M330,1080 L760,1070 L790,1300 L300,1310 Z" fill="#f2e8d0" stroke="#1e130d" stroke-width="5"/>`;
+s+=[0,1,2,3,4,5,6].map(i=>`<path d="M${350+i*2},${1120+i*26} Q${450},${1112+i*26} ${(i==6?560:740)-i},${1116+i*26}" fill="none" stroke="#5a4a3a" stroke-width="3" stroke-dasharray="${8+i%3*4} 6" opacity="0.8"/>`).join('');
+s+=`<path d="M800,1040 h70 l-10,-70 h-50 z" fill="#c9a24a" stroke="#1e130d" stroke-width="5"/><ellipse cx="835" cy="930" rx="26" ry="44" fill="#fff4d0" opacity="0.5" stroke="#1e130d" stroke-width="3"/><path d="M835,960 q-12,-26 0,-48 q12,22 0,48 z" fill="#ffd25a"/>`;
+s+=`<g transform="translate(470 720) scale(1.6)">${NV_TRAN_PHU.tay({tay:'viet',dich:{x:70,y:330}})}</g>`;
+s+=`<path d="M0,1450 L1080,1450 L1080,1500 L0,1500 Z" fill="#2a1a0e"/>`;
+s+=BD.giayNam(540,140,'NĂM 1930',1);
+s+=BD.giay(W,H,{vet:0.15,tho:0.12,chay:0.5,dom:80});
+s+=`<rect y="1500" width="${W}" height="420" fill="#140c08"/><text x="540" y="1590" font-family="Be Vietnam Pro" font-weight="800" font-size="56" fill="#FFD54A" stroke="#120B08" stroke-width="12" paint-order="stroke" text-anchor="middle">Trần Phú khởi thảo</text><text x="540" y="1668" font-family="Be Vietnam Pro" font-weight="800" font-size="56" fill="#FFD54A" stroke="#120B08" stroke-width="12" paint-order="stroke" text-anchor="middle">Luận cương chính trị.</text>`;
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${BD.defs()}${s}</svg>`;
+</script></body></html>

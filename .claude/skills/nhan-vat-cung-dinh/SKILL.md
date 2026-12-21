@@ -55,6 +55,7 @@ Chụp từng trạng thái và một cảnh. Phóng to vùng mặt và vùng ta
 ## Tệp
 
 - `nguoi/hitler.js`: mẫu vẽ tay.
+- `nguoi/tran-phu.js`: Tổng Bí thư Trần Phú, vẽ theo ảnh tư liệu trước 1930. Nghiên cứu và nguồn trong `nguoi/tran-phu-nghien-cuu.md`. Cảnh mẫu `vi-du/tran-phu-luan-cuong.html` (ảnh `anh/tran-phu-*.jpg`).
 - `nv.js`: bộ ráp cũ, rèm nhung, tay.
 - `vi-du/hitler-ban-do.html`: cảnh mẫu, cần `../../ban-do/ban-do.js`.
 - `vi-du/canh-cung-dinh.html`, `vi-du/bang-nhan-vat.html`: bản thử nét ráp ban đầu.
