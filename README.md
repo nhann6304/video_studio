@@ -75,3 +75,8 @@ Video, tệp giọng, nhạc, ảnh chụp từ video YouTube, khoá API, mật 
 - `cong-cu-yt/`: công cụ phân tích YouTube (viral, retention).
 - `anh-mung-1k/`: ảnh mừng 1.000 follow TikTok.
 - `banlichsu_prompt.md`: prompt gốc của kênh.
+
+## Cập nhật 21/12/2026 (chiều)
+
+- `.claude/skills/nhan-vat-cung-dinh/`: nét nhân vật mới đã duyệt, lấy từ style nation-animated-chronicle của repo doorlessai/explainer-video. Mỗi nhân vật chính vẽ tay một tệp riêng trong `nguoi/`; mẫu là `nguoi/hitler.js`.
+- `.claude/skills/ban-do/`: bộ bản đồ cổ `ban-do.js`: bờ biển vẽ tay, núi đổ bóng, rừng, mũi tên chiến dịch, khối quân, huy hiệu tướng, dải năm giấy rách, la bàn.

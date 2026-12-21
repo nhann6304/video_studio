@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet"></head>
+<body style="margin:0"><div id="s"></div><script src="../nv.js"></script><script src="../../ban-do/ban-do.js"></script><script>
+const t=parseFloat(new URLSearchParams(location.search).get('t')||'1');
+const W=1080,H=1920; let s='';
+// phông: tường + cửa sổ vòm + ánh sáng
+s+=`<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22304a"/><stop offset="1" stop-color="#3a4a66"/></linearGradient>
+<linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e6b8"/><stop offset="1" stop-color="#e9c98a"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c8" stop-opacity="0.45"/><stop offset="1" stop-color="#fff2c8" stop-opacity="0"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#4a2c16"/></linearGradient></defs>`;
+s+=`<rect width="${W}" height="${H}" fill="url(#wall)"/>`;
+for(const x of [250,830]) s+=`<path d="M${x-120},900 L${x-120},420 Q${x},260 ${x+120},420 L${x+120},900 Z" fill="url(#win)" stroke="#1e130d" stroke-width="8"/><path d="M${x},300 L${x},900 M${x-120},600 L${x+120},600" stroke="#6a4a2a" stroke-width="10"/>`;
+s+=`<polygon points="130,420 370,420 760,1300 260,1300" fill="url(#beam)" style="mix-blend-mode:screen"/>`;
+s+=NV.rem(-40,1,330,1250,t)+NV.rem(1120,-1,330,1250,t);
+// nhân vật sau bàn (thân bị bàn che dưới)
+const glance=(t%3)<1.5?1:0;
+s+=NV.dat(NV.nguoi({da:'ngam',mu:'khan',rau:'ria_de',ao:'ao_dai',mauAo:'#3e6e56',choang:'#c9a24a',tt:'gian',nhin:-glance},t),{x:800,y:780,s:1.45,flip:true});
+s+=NV.dat(NV.nguoi({da:'benh',toc:'ngan',mauToc:'#d6ae5c',mu:'vuong_mien',matNa:true,ao:'ao_dai',mauAo:'#f1e6cc',choang:'#2f4c86',kepChoang:true,tt:'quyet'},t),{x:280,y:780,s:1.45});
+// bàn + bản đồ
+s+=`<path d="M40,1040 L1040,1040 L1080,1420 L0,1420 Z" fill="url(#wood)" stroke="#1e130d" stroke-width="8"/>`;
+s+=`<path d="M140,1010 L940,1010 L1000,1330 L80,1330 Z" fill="#e8d6ac" stroke="#1e130d" stroke-width="6"/>`;
+const reg=BD.etch([[300,1070],[460,1050],[640,1080],[760,1120],[800,1200],[700,1260],[520,1280],[360,1250],[250,1180],[260,1110]],9,0.3);
+s+=`<clipPath id="mapc"><path d="M140,1010 L940,1010 L1000,1330 L80,1330 Z"/></clipPath><g clip-path="url(#mapc)">${BD.vung(reg,'#7fa0c8',{ke:'#2f4c86'})}${BD.duongDut([[240,1300],[420,1200],[560,1150]],Math.min(1,t/2),{mau:'#3e6e56'})}${BD.ghim(560,1150,1,{mau:'#e2b43a'})}${BD.laBan(860,1250,40)}</g>`;
+s+=`<path d="M140,1010 L940,1010 L1000,1330 L80,1330 Z" fill="none" stroke="#1e130d" stroke-width="6"/>`;
+// tay đặt lên bản đồ (vẽ sau bàn): đầu ngón chạm mặt giấy
+s+=NV.dat(NV.tay(80,198,62,0.8,'#3e6e56',70,110),{x:800,y:780,s:1.45,flip:true});
+s+=NV.dat(NV.tay(80,191,60,0.8,'#f1e6cc',70,110),{x:280,y:780,s:1.45});
+// bàn che thân dưới
+s+=`<path d="M0,1330 L1080,1330 L1080,1460 L0,1460 Z" fill="#3a2212" stroke="#1e130d" stroke-width="8"/>`;
+// tiền cảnh: hiệp sĩ quay lưng một nửa ở góc phải dưới
+s+=NV.dat(NV.nguoi({da:'sang',mu:'mu_sat',ao:'giap',mauAo:'#f4f1ea',thapTu:'#8e2a26',tt:'quyet',nhin:-1,rau:'ria',mauRau:'#5a3a22'},t),{x:960,y:1420,s:1.55,flip:true});
+s+=`<rect width="${W}" height="${H}" fill="#000" opacity="0" />`;
+s+=BD.giay(W,H,{vet:0.18,tho:0.12,chay:0.45,dom:120});
+s+=`<rect y="1460" width="${W}" height="460" fill="#140c08"/><text x="540" y="1560" font-family="Be Vietnam Pro" font-weight="800" font-size="58" fill="#FFD54A" stroke="#120B08" stroke-width="12" paint-order="stroke" text-anchor="middle">Hai bên cùng nhìn về Jerusalem.</text>`;
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${BD.defs()}${s}</svg>`;
+</script></body></html>

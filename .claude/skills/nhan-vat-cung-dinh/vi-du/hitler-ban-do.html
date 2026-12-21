@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@600;700&display=swap" rel="stylesheet"></head><body style="margin:0"><div id="s"></div><script src="../nguoi/hitler.js"></script><script src="../../ban-do/ban-do.js"></script><script src="../nv.js"></script><script>
+const t=parseFloat(new URLSearchParams(location.search).get('t')||'1'); const W=1080,H=1920; let s='';
+s+=`<defs><linearGradient id="tuong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2622"/><stop offset="1" stop-color="#4a4036"/></linearGradient>
+<linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset="1" stop-color="#3a2212"/></linearGradient>
+<radialGradient id="den" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0.55"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient></defs>`;
+s+=`<rect width="${W}" height="${H}" fill="url(#tuong)"/>`;
+// tấm ốp gỗ + cửa sổ cao có rèm xám
+for(let i=0;i<4;i++) s+=`<rect x="${40+i*260}" y="200" width="220" height="760" rx="10" fill="none" stroke="#1e130d" stroke-width="6" opacity="0.6"/>`;
+s+=`<path d="M380,180 L700,180 L700,900 L380,900 Z" fill="#c8d0d8" stroke="#1e130d" stroke-width="8"/><path d="M540,180 V900 M380,520 H700" stroke="#4a4036" stroke-width="12"/>`;
+s+=`<polygon points="380,180 700,180 900,1200 300,1200" fill="#f4f0e0" opacity="0.16"/>`;
+s+=NV.rem(-60,1,300,1200,t,['#2a2a2e','#4a4a52','#6a6a74','#3a3a40','#56565e','#26262a'])+NV.rem(1140,-1,300,1200,t,['#2a2a2e','#4a4a52','#6a6a74','#3a3a40','#56565e','#26262a']);
+// đèn bàn
+s+=`<circle cx="160" cy="980" r="260" fill="url(#den)"/>`;
+// nhân vật (sau bàn)
+s+=`<g transform="translate(560 770) scale(1.55)">${NV_HITLER.ve({tt:'lanh',nhin:0.3,tay:'chi',chi:{x:30,y:300},tayRieng:true,t})}</g>`;
+// bàn + bản đồ châu Âu giấy cũ
+s+=`<path d="M30,1060 L1050,1060 L1080,1460 L0,1460 Z" fill="url(#go)" stroke="#1e130d" stroke-width="8"/>`;
+const mapD='M120,1080 L960,1080 L1010,1400 L70,1400 Z';
+const coast=BD.etch([[150,1120],[260,1100],[360,1140],[420,1110],[520,1130],[600,1100],[700,1140],[820,1120],[940,1160],[960,1260],[860,1300],[760,1340],[640,1320],[560,1360],[460,1330],[360,1360],[240,1320],[160,1280],[120,1200],[150,1120]],21,0.35);
+s+=`<clipPath id="mc"><path d="${mapD}"/></clipPath><g clip-path="url(#mc)"><path d="${mapD}" fill="#9cbac4"/>${(()=>{const L=BD.dat(coast,'#e6d6ac');return L.duoi+L.tren;})()}${BD.vung(BD.etch([[420,1150],[560,1140],[620,1200],[580,1280],[460,1290],[400,1220]],5,0.3),'#8a8a92',{ke:'#3a3a40'})}${BD.muiTen([[520,1240],[640,1250],[790,1230]],Math.min(1,t/2),{mau:BD.MAU_TEN.nau,w:26})}${BD.giay(1080,1920,{vet:0.25,tho:0.2,chay:0,dom:60})}</g>`;
+s+=`<path d="${mapD}" fill="none" stroke="#1e130d" stroke-width="6"/>`;
+s+=`<path d="M0,1400 L1080,1400 L1080,1470 L0,1470 Z" fill="#2a1a0e" stroke="#1e130d" stroke-width="6"/>`;
+s+=`<g transform="translate(560 770) scale(1.55)">${NV_HITLER.tay('chi',{chi:{x:30,y:300}})}</g>`;
+s+=BD.chu('ĐỨC',500,1180,'vung',{co:34})+BD.chu('BA LAN',720,1190,'vung',{co:30})+BD.chu('Biển Baltic',560,1110,'nuoc',{co:24});
+s+=BD.giayNam(540,140,'NĂM 1939',1);
+s+=BD.giay(W,H,{vet:0.15,tho:0.1,chay:0.5,dom:80});
+s+=`<rect y="1470" width="${W}" height="450" fill="#140c08"/><text x="540" y="1580" font-family="Be Vietnam Pro" font-weight="800" font-size="56" fill="#FFD54A" stroke="#120B08" stroke-width="12" paint-order="stroke" text-anchor="middle">Hitler nhìn về phía đông.</text>`;
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${BD.defs()}${s}</svg>`;
+</script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&family=Lora:wght@700&display=swap" rel="stylesheet"></head>
+<body style="margin:0;background:#2a1e22"><div id="s"></div><script src="../nv.js"></script><script>
+const T=(x,y,s)=>`<text x="${x}" y="${y}" font-family="Be Vietnam Pro" font-weight="800" font-size="26" fill="#fff5dc" text-anchor="middle">${s}</text>`;
+const cast=[
+ ['Baldwin 9 tuổi',{da:'hong',toc:'ngan',mauToc:'#d6ae5c',ao:'ao_dai',mauAo:'#6e8fb8',tt:'vui'}],
+ ['Baldwin 16 (mặt nạ)',{da:'benh',toc:'ngan',mauToc:'#d6ae5c',mu:'vuong_mien',matNa:true,ao:'ao_dai',mauAo:'#f1e6cc',choang:'#2f4c86',kepChoang:true,tt:'quyet'}],
+ ['Saladin',{da:'ngam',mu:'khan',rau:'ria_de',ao:'ao_dai',mauAo:'#3e6e56',choang:'#c9a24a',tt:'quyet'}],
+ ['Hiệp sĩ',{da:'sang',mu:'mu_sat',ao:'giap',mauAo:'#f4f1ea',thapTu:'#8e2a26',tt:'gian',rau:'ria',mauRau:'#5a3a22'}],
+ ['Giám mục',{da:'sang',mu:'mu_giam_muc',rau:'rau_dai',ao:'ao_le',mauAo:'#e9e2d0',tt:'tram'}],
+ ['Thầy William',{da:'sang',toc:'hoi',mauToc:'#6a4a30',ao:'ao_dai',mauAo:'#2e2a30',tt:'buon'}],
+];
+let s='<rect width="2400" height="2100" fill="#2a1e22"/>';
+cast.forEach(([n,o],i)=>{const x=200+i*400; s+=NV.dat(NV.nguoi(o,0.4),{x,y:300,s:1.25})+T(x,700,n);});
+const moods=['binh','quyet','gian','vui','buon','ngac','tram'];
+moods.forEach((m,i)=>{const x=180+i*340; s+=NV.dat(NV.nguoi({da:'sang',toc:'ngan',mauToc:'#d6ae5c',mu:'vuong_mien',ao:'ao_dai',mauAo:'#f1e6cc',choang:'#2f4c86',kepChoang:true,tt:m},0.4),{x,y:900,s:1.05})+T(x,1240,m);});
+// nhìn trái/phải, tay chỉ, toàn thân
+s+=NV.dat(NV.nguoi({da:'ngam',mu:'khan',rau:'ria_de',ao:'ao_dai',mauAo:'#3e6e56',tt:'gian',nhin:1,chi:{x:190,y:150,r:20}},0.4),{x:260,y:1500,s:1.1});
+s+=NV.dat(NV.nguoi({da:'sang',mu:'mu_sat',ao:'giap',mauAo:'#f4f1ea',thapTu:'#8e2a26',tt:'quyet',chan:true},0.4),{x:800,y:1500,s:1.1});
+s+=NV.dat(NV.nguoi({da:'hong',toc:'ngan',mauToc:'#d6ae5c',ao:'ao_dai',mauAo:'#6e8fb8',tt:'ngac',chan:true,nhin:-1},0.4),{x:1300,y:1500,s:1.1,flip:true});
+s+=NV.dat(NV.nguoi({da:'nau',toc:'dai',ao:'quan_phuc',mauAo:'#7a5a2a',tt:'vui',chop:true},0.4),{x:1800,y:1500,s:1.1});
+document.getElementById('s').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2100">${s}</svg>`;
+</script></body></html>
