@@ -1,0 +1,47 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Cảnh thử: người lính qua chiến trường</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@800&family=Lora:wght@700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#1a1410;color:#fff;font:20px/1.5 sans-serif}#s svg{display:block}</style></head><body><div id="s"></div>
+<!-- CHÉP TỆP NÀY rồi chỉ sửa: (1) hai thẻ nhân vật mới, (2) phần giữa hai vạch CẢNH và KHUNG CHẠY. Thứ tự nạp là bắt buộc.
+     Tệp nằm ngoài thư mục khuon/ thì sửa "../" ở mọi thẻ src cho đúng. Đừng khai lại các tên đã có: P E G INK f1 lp cl W H pr io key R phuDe. -->
+<script>window.onerror = (m, f, dong) => { const e = document.createElement('pre'); e.id = 'hong'; e.style.cssText = 'color:#ff8a80;font-size:34px;white-space:pre-wrap;padding:40px'; e.textContent = `TRANG HỎNG: ${m}\n${String(f).split('/').pop()} dòng ${dong}`; document.body.prepend(e); };</script>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../dung-nguoi.js"></script>
+<script src="../nen.js"></script>
+<script src="../nguoi/thac.js"></script><script src="../nguoi/sinh-vien.js"></script><script src="../nguoi/nhu-anh.js"></script>
+<!-- nhân vật mới: đổi thành ../nguoi/<ten>.js của bạn -->
+<script src="../khuon/nhan-vat-mau.js"></script><script src="../khuon/nhan-vat-nu-mau.js"></script>
+<script src="../nguoi/linh-tran.js"></script>
+<script src="../soat.js"></script>
+<script>
+const { P, E, G, INK, f1, lp, cl } = KS.KIT, W = 1080, H = 1920;
+// pr: tiến độ 0..1 giữa hai mốc · io: êm hai đầu · key: giá trị theo mốc [[giây, giá trị, thời gian chuyển]]
+const pr = (t, a, b) => cl((t - a) / (b - a)), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const key = (t, k) => { let v = k[0][1]; for (let i = 1; i < k.length; i++) { const [t0, x, d = .5] = k[i]; if (t <= t0) break; const u = io(pr(t, t0, t0 + d)); v = Array.isArray(x) ? x.map((q, j) => lp(v[j], q, u)) : lp(v, x, u); } return v; };
+const R = (x, y, w, h, f, vien = 0) => `<rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" fill="${f}"${vien ? ` stroke="${INK}" stroke-width="${vien}"` : ''}/>`;
+const phuDe = (...d) => d.map((s, i) => `<text x="540" y="${1390 + i * 72}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="800" font-size="56" fill="#FFD93D" stroke="${INK}" stroke-width="12" paint-order="stroke" stroke-linejoin="round">${s}</text>`).join('');
+
+// ======================= CẢNH: mỗi cảnh { dai: giây, ve(t) } với t tính từ đầu cảnh =======================
+const LINH = { ao: 'bo_doi', mu: 'coi' }, THAC = LT.damSuong(NV_THAC);
+const CANH = [
+  // 1 · hành quân qua vùng đất vừa bị bom
+  { dai: 4.4, ve(t) {
+    const k = 1.2, d = KS.di(t, { huong: 1 }), n = NEN.chienTruong(t, { dx: -DN.vanToc(k) * t, linh: true });
+    return n.sau + DN.nguyenNguoi(THAC, 540, 1150, k, { t, ...LINH, tt: KS.dien([[0, 'binh'], [1.5, 'tram', .6], [3, 'vung', .6]], t), quay: key(t, [[0, .8], [1.5, .3, .6], [3, .75, .6]]), nhin: key(t, [[0, [0, 0]], [1.35, [-.5, .2], .16], [2.9, [.3, 0], .16]]), cui: key(t, [[0, 0], [1.5, .2, .6], [3, -.1, .6]]), than: .7, balo: true, baloX: -20, nhunY: d.y, ...d.o }) + n.truoc + phuDe('Mỗi bước chân đi qua', 'một vùng đất cháy.'); } },
+  // 2 · đồng đội dừng nghỉ: người đặt tay lên ngực, người chỉ hướng
+  { dai: 4.2, ve(t) {
+    const n = NEN.chienTruong(t + 6, { dx: 300 });
+    return n.sau + DN.nguyenNguoi(LINH_TRAN[3], 532, 1035, .7, { t: t + 2, ...LINH, tt: 'tram', quay: .4, cui: .12 }) + DN.nguyenNguoi(LINH_TRAN[1], 125, 1050, .74, { t: t + 4, ...LINH, tt: 'binh', quay: .5 })
+      + DN.nguyenNguoi(THAC, 355, 1150, 1.12, { t, ...LINH, tt: KS.dien([[0, 'binh'], [1.6, 'thuong', .7]], t), quay: key(t, [[0, .5], [2.2, .75, .5]]), nhin: key(t, [[0, [.3, 0]], [2, [.8, -.2], .16]]), tayT: KS.dua('buong', DN.tay('len_nguc', 'T'), pr(t, 1.4, 2.15)) })
+      + DN.nguyenNguoi(LINH_TRAN[0], 700, 1155, 1.12, { t: t + 1.3, ...LINH, tt: KS.dien([[0, 'am'], [1, 'vung', .5]], t), quay: key(t, [[0, -.6], [.6, .6, .45], [2.9, -.55, .6]]), nhin: key(t, [[0, [-.4, 0]], [.45, [.8, -.2], .15], [2.75, [-.6, 0], .2]]), tayP: KS.dua('buong', DN.tay('chi_xa', 'P'), pr(t, .7, 1.4)) }) + n.truoc + phuDe('Áo bạc màu, da sạm nắng,', 'lòng vẫn vững.'); } },
+];
+
+// ======================= KHUNG CHẠY: không cần sửa =======================
+const DAU = CANH.reduce((a, c) => a.concat(a[a.length - 1] + c.dai), [0]), DUR = DAU[CANH.length];
+const khung = t => { let i = CANH.findIndex((c, j) => t < DAU[j + 1]); if (i < 0) i = CANH.length - 1; const mo = i && t - DAU[i] < .25 ? 1 - (t - DAU[i]) / .25 : 0; return CANH[i].ve(t - DAU[i]) + (mo ? `<rect width="${W}" height="${H}" fill="#0b0705" opacity="${mo.toFixed(2)}"/>` : ''); };
+const trang = (noi, w = W, h = H) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${W} ${H}">${noi}</svg>`;
+window.getDur = () => DUR; window.seek = t => { document.getElementById('s').innerHTML = trang(khung(t)); return true; };
+Promise.all(['800 56px "Be Vietnam Pro"', '700 40px Lora'].map(f => document.fonts.load(f, 'Tiếng Việt ễ ờ đ').catch(() => 0))).then(() => { const q = new URLSearchParams(location.search), s = document.getElementById('s'), so = (k, m) => q.has(k) ? +q.get(k) : m;
+  if (q.has('soat')) { const r = SOAT.chay({ ve: khung, dur: DUR, cat: DAU.slice(1, -1) }); s.innerHTML = '<pre id="soat"></pre>'; document.getElementById('soat').textContent = `Đã soát ${r.khung} khung, ${DUR} giây\nLỖI: ${r.loi.length}\n${r.loi.map(x => '  - ' + x + '\n').join('')}CẢNH BÁO: ${r.canhBao.length}\n${r.canhBao.map(x => '  - ' + x + '\n').join('')}`; }
+  else if (q.has('bang')) { const n = so('bang', 12), a = so('tu', 0), b = so('den', DUR), cot = so('cot', 6), w = Math.floor(1900 / cot), h = Math.round(w * H / W); s.innerHTML = `<div style="display:grid;grid-template-columns:repeat(${cot},${w}px)">` + Array.from({ length: n }, (_, i) => { const t = a + (b - a) * (n > 1 ? i / (n - 1) : 0); return `<div style="position:relative">${trang(khung(Math.min(t, DUR - .001)), w, h)}<b style="position:absolute;left:6px;top:2px;color:#000;background:#fffa;padding:0 6px">${t.toFixed(2)}</b></div>`; }).join('') + '</div>'; }
+  else if (q.has('play')) { const t0 = performance.now(), f = () => { seek((performance.now() - t0) / 1000 % DUR); requestAnimationFrame(f); }; f(); }
+  else seek(so('t', 1)); });
+</script></body></html>

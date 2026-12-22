@@ -13,8 +13,8 @@ Khung đã lo sẵn xương, khớp, thở, chớp mắt, hướng bàn tay. **B
 
 1. **Chép khuôn.** Chép `khuon/canh-mau.html` thành `khuon/<cảnh>.html`. Chỉ sửa thẻ nạp nhân vật mới và phần nằm giữa hai vạch `CẢNH` và `KHUNG CHẠY`. Để ngoài thư mục `khuon/` thì sửa `../` ở các thẻ `src`. Khuôn có bốn cảnh chạy được: đi ngang, gặp nhau và vẫy, trò chuyện có chỉ tay, đêm ngồi viết. Phải thay hết lời phụ đề, hành động và nền của khuôn bằng nội dung của bạn.
 2. **Viết một câu cho mỗi cảnh:** "Người xem thấy [ai] làm [gì] ở [đâu], hiểu ra [ý]". Không viết được thì cảnh chưa có hành động.
-3. **Chọn người.** Người vô danh (lính, sinh viên): `SINH_VIEN[0..3]`; đầu trần cận cảnh thì chọn số 1 hoặc 3 vì tóc bồng hơn. Không dùng `NV_THAC` vì đó là liệt sĩ có thật. Người mới: nam chép `khuon/nhan-vat-mau.js`, nữ chép `khuon/nhan-vat-nu-mau.js`, thành `nguoi/<tên>.js`; đổi tên biến, tóc, hàm, mày, áo, rồi thêm thẻ `<script>` trong cảnh. Nữ phải có tóc buông (`tocTruoc`), nếu không tóc trông như mũ úp. Người thật thì tra ảnh tư liệu và ghi nguồn đầu tệp.
-4. **Dựng cảnh.** Tay: gọi thế có tên bằng `DN.tay`. Nền: `NEN.langQue`, `NEN.rung`, `NEN.phongDem`, `NEN.thuVien`, hoặc ghép từ đồ rời. Mọi công thức ở `tham-so.md`. Lấy đúng ở đó rồi chỉnh nhẹ, đừng đoán toạ độ từ đầu.
+3. **Chọn người.** Người vô danh (lính, sinh viên): `SINH_VIEN[0..3]`; đầu trần cận cảnh thì chọn số 1 hoặc 3 vì tóc bồng hơn. Lính ở chiến trường: `LINH_TRAN[0..3]` (da sạm, áo bạc lấm bùn, mũ cài lá). Không dùng `NV_THAC` vì đó là liệt sĩ có thật. Người mới: nam chép `khuon/nhan-vat-mau.js`, nữ chép `khuon/nhan-vat-nu-mau.js`, thành `nguoi/<tên>.js`; đổi tên biến, tóc, hàm, mày, áo, rồi thêm thẻ `<script>` trong cảnh. Nữ phải có tóc buông (`tocTruoc`), nếu không tóc trông như mũ úp. Người thật thì tra ảnh tư liệu và ghi nguồn đầu tệp.
+4. **Dựng cảnh.** Tay: gọi thế có tên bằng `DN.tay`. Nền: `NEN.langQue`, `NEN.rung`, `NEN.chienTruong`, `NEN.phongDem`, `NEN.thuVien`, hoặc ghép từ đồ rời. Mọi công thức ở `tham-so.md`. Lấy đúng ở đó rồi chỉnh nhẹ, đừng đoán toạ độ từ đầu.
 5. **Máy soát:** `python3 cong-cu/xem.py khuon/<cảnh>.html --soat`. Phải ra `LỖI: 0`. Hiện `TRANG HỎNG` là lỗi code, sửa đúng dòng nó chỉ (hay gặp nhất: khai lại tên đã có trong khuôn). Cảnh báo thì sửa, hoặc giải thích được vì sao để vậy.
 6. **Mắt soát:** chụp, MỞ ẢNH RA XEM, đối chiếu mục "Tự chấm". Sửa rồi soát lại từ bước 5.
    - cả đoạn: `python3 cong-cu/xem.py khuon/<cảnh>.html bang.png --bang 18`
@@ -47,6 +47,7 @@ Khung đã lo sẵn xương, khớp, thở, chớp mắt, hướng bàn tay. **B
 **Nét**
 - Giữ `KS.phang = true`: màu trơn, viền mực, không bóng loáng. Người và nền cùng mức chi tiết.
 - Mọi cảnh phải có nền thật: trời hoặc tường, một lớp xa, một lớp gần, mặt đất. Không để mảng màu trống sau lưng người. Dùng `nen.js` thì đã đủ các lớp.
+- Người và cảnh phải cùng hoàn cảnh: lính mới nhập ngũ mặc áo mới; lính ở chiến trường dùng `LINH_TRAN` hoặc `LT.damSuong(NV)`. Chiến tranh kể bằng nắng, bùn, khói xa, cây cháy, hố bom. Không máu, không vết thương, không người đang cháy.
 - Nền dùng màu thật, trầm và đủ màu. Không loè loẹt, không phủ một tông nâu hay xám lên cả cảnh.
 - Phụ đề tối đa hai dòng, mỗi dòng không quá 26 chữ cái.
 - Tâm trạng nhẹ là chính: `binh`, `am`, `thuong`, `vui`. `vung` và `kien` có nhíu mày: hợp lúc chào, lên đường; dùng khi trò chuyện trông như đang giận. `het` và `cuoi` chỉ dùng đúng lúc cao trào. Không vẽ ký hiệu kiểu emoji (giọt mồ hôi, gân giận, dấu hỏi).
@@ -106,4 +107,5 @@ Nhìn ảnh và trả lời từng câu. Một câu "không" là chưa xong.
 | `khung-song.js` (`KS`), `ban-tay.js` (`BT`), `dung-nguoi.js` (`DN`) | Khung xương, bàn tay, đặt người vào cảnh |
 | `nguoi/thac.js`, `nhu-anh.js`, `nhan-song.js`, `sinh-vien.js` | Nhân vật có sẵn: thanh niên và bộ đội, nữ sinh, người dẫn Nhân, bốn mặt cho cảnh đông |
 | `vi-du/` | Bảng soi: `the-tay`, `nen-bang`, `di-bo-bang`, `chuyen-tay-bang`, `dung-nguoi`, `khung-song-bang.html?b=cam\|quay\|dang\|tay&ai=thac\|nhu_anh`, cảnh hoàn chỉnh `canh-thac.html` |
+| `nguoi/linh-tran.js` (`LT`, `LINH_TRAN`) | Biến một nhân vật thành lính qua chiến trận, chủ kênh duyệt 22/12/2026. Ảnh `anh/linh-tran.jpg`, cảnh mẫu `vi-du/linh-tran-canh.html` |
 | `net-cu.md` | Cách vẽ tay cũ |

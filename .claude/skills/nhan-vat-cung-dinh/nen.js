@@ -4,9 +4,10 @@
  *   NEN.langQue(t, { dx, cong, rao })   đường làng ban ngày. dx = số px mặt đất đã trôi (âm khi người đi sang phải); cong: x đặt cổng tre
  *   NEN.rung(t, { dx, linh, huong })    rừng hành quân; linh: true có bóng đoàn quân đi phía xa, huong 1 sang phải, -1 sang trái
  *   NEN.phongDem(t, { x })              trong nhà ban đêm, x = mép trái cửa sổ trăng; `truoc` rỗng. Vẽ tiếp người, NEN.ban(mep), giấy, tay, NEN.denDau
+ *   NEN.chienTruong(t, { dx, linh })   vùng đất sau trận bom: khói xa, cây cháy trụi, hố bom, lều bạt; không lửa trên người, không máu
  *   NEN.thuVien(t)                      phòng đọc, cửa vòm xanh, kệ sách
  *   Mặt đất: người đứng ở Y 1110 tới 1170. Từ Y 1190 xuống là dải phụ đề, để trơn.
- * ĐỒ RỜI: troi may nui ruong tre nhaTranh chuoi cay co bui hangRao cong nhaPho thanRung linhXa cuaSo keSach ban denDau dongChu quang
+ * ĐỒ RỜI: khoi cayChay hoBom baoCat troi may nui ruong tre nhaTranh chuoi cay co bui hangRao cong nhaPho thanRung linhXa cuaSo keSach ban denDau dongChu quang
  */
 (function (root) {
   const { P, E, G, INK, f1, cl, clip } = KS.KIT, W = 1080;
@@ -56,6 +57,21 @@
   function phongDem(t, o = {}) { const x = o.x ?? 700; let s = troi('#3c3442', '#5a4a4a', '#6d5648') + P('M-20 210H1100', 'none', INK, 40) + P('M-20 210H1100', 'none', '#6b4a32', 28); for (let i = 0; i < 6; i++) s += P(`M${70 + i * 190} 236V1160`, 'none', '#4c3d40', 6, 'opacity="0.5"');
     const c = `M${x} 330H${x + 290}V700H${x}Z`; s += P(c, '#22365a', INK, 9) + clip(c, troi('#1b2c52', '#2f4a72', '#3a5a78').replace('<rect ', '<rect opacity="1" ') + [0, 1, 2, 3, 4, 5, 6].map(i => E(x + 20 + rn(i, 1) * 250, 350 + rn(i, 2) * 200, 3, 3, '#f6eec8')).join('') + E(x + 205, 430, 40, 40, '#f7efcf', INK, 5) + tre(x + 60, 720, .55, t)) + P(`M${x + 145} 330V700M${x} 515H${x + 290}`, 'none', INK, 20) + P(`M${x + 145} 330V700M${x} 515H${x + 290}`, 'none', '#7d5a36', 10) + P(c, 'none', INK, 30) + P(c, 'none', '#7d5a36', 18) + R(x - 26, 704, 342, 28, 4, '#8f6840', INK, 6);
     return { sau: s, truoc: '' }; }
+  const tronMau = (a, b, u) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - u) + parseInt(b.substr(i, 2), 16) * u).toString(16).padStart(2, '0')).join('');
+  // cột khói: chuỗi cụm khói to dần, trôi lên và ngả theo gió; phụ thuộc t nên không bao giờ đứng yên
+  const khoi = (x, y, k, t, m = '#6f6a66', a = .62) => { const cum = (dx, dy, f, mau) => { let s = ''; for (let i = 0; i < 12; i++) { const u = (i / 12 + t * .03) % 1, r = (24 + 84 * u) * k * f * Math.min(1, u * 8) * Math.min(1, (1 - u) * 3.2); s += E(x + (170 * u * u + 20 * Math.sin(i * 2.4)) * k + dx * r, y - 540 * u * k + dy * r, r, r * .86, mau); } return s; }; return `<g opacity="${a}">${cum(0, 0, 1, m)}${cum(.26, -.24, .62, tronMau(m, '#c9bda8', .28))}</g>`; };
+  const cayChay = (x, y, k = 1, i = 0) => at(G(P('M-17 0Q-10 -150 -13 -300L-6 -330L2 -306L9 -340L13 -296Q8 -150 20 0Z', '#3b322d', INK, 6) + P('M-10 -196Q-50 -224 -72 -282M8 -148Q52 -176 74 -238M-60 -252L-88 -262M6 -240Q28 -262 34 -300', 'none', INK, 17) + P('M-10 -196Q-50 -224 -72 -282M8 -148Q52 -176 74 -238M-60 -252L-88 -262M6 -240Q28 -262 34 -300', 'none', '#3b322d', 8) + P('M-4 -30Q0 -140 -3 -250', 'none', '#5d5047', 5), i % 2 ? 'scale(-1 1)' : ''), x, y, k);
+  const hoBom = (x, y, k = 1) => at(P('M-128 0Q-108 -26 -60 -28Q0 -44 62 -28Q112 -24 128 0Q96 30 0 32Q-96 30 -128 0Z', '#8a6d4a', INK, 6) + P('M-94 0Q-60 -18 0 -20Q62 -18 94 0Q60 18 0 19Q-62 18 -94 0Z', '#4f3c2a', INK, 4) + E(-140, 12, 13, 8, '#7a6040', INK, 4) + E(146, 6, 10, 7, '#7a6040', INK, 4), x, y, k);
+  const baoCat = (x, y, n = 4, h = 3) => { let s = ''; for (let j = 0; j < h; j++) for (let i = 0; i < n - (j % 2); i++) s += P(`M${x + i * 84 + (j % 2) * 42 + 6} ${y - j * 40}q-14 -20 0 -40h70q14 20 0 40Z`, (i + j) % 2 ? '#b59c6c' : '#a58c5e', INK, 5) + P(`M${x + i * 84 + (j % 2) * 42 + 22} ${y - j * 40 - 20}h36`, 'none', '#7f6942', 3.4); return s; };
+  function chienTruong(t, o = {}) { const dx = o.dx || 0; let s = troi('#8a9a9e', '#c4b48e', '#dfb783', '#dfb783') + quang(790, 640, 460, '#ffd89a', .6) + E(790, 640, 62, 62, '#f8dfae', null, 0, 'opacity="0.85"');
+    s += khoi(190 + dx * .06, 770, 1.25, t, '#5f5b5a', .62) + khoi(620 + dx * .06, 790, .8, t + 7, '#77706a', .5) + khoi(1010 + dx * .06, 780, 1.05, t + 13, '#655f5c', .58) + nui(790, '#7d7a63', '#98947a');
+    for (let i = 0; i < 9; i++) { const x = vong(i * 210 + rn(i, 4) * 90 + dx * .18, 1700) - 300; s += `<g opacity="0.7">${at(P('M-9 0Q-5 -90 -7 -170L0 -190L7 -166Q5 -90 11 0ZM-4 -100L-34 -146M4 -80L32 -128', '#5c5648', '#5c5648', 7), x, 884, .62 + rn(i, 8) * .4)}</g>`; }
+    s += P('M-40 872Q160 852 340 876T760 868T1120 880V1000H-40Z', '#8d8154', INK, 6);
+    if (o.linh) for (let i = 0; i < 4; i++) { const h = o.huong || (dx > 0 ? -1 : 1); s += linhXa(vong(i * 170 + 60 * h * t + dx * .2, 1400) - 160, 800, .62, t, i, '#59553f', h); }
+    for (let i = 0; i < 4; i++) { const x = vong(i * 470 + 90 + dx * .5, 1880) - 300; s += cayChay(x, 962 + (i % 2) * 12, 1.25 - (i % 3) * .22, i); }
+    s += R(-40, 960, 1160, 1000, 0, '#a58457', INK, 7) + P('M-40 1000Q300 990 560 1002T1120 996', 'none', '#8a6b43', 5); for (let i = 0; i < 3; i++) s += hoBom(vong(i * 640 + 330 + dx, 1920) - 400, 1036, .82 - (i % 2) * .2); for (let i = 0; i < 6; i++) { const x = vong(i * 300 + 60 + dx, 1800) - 300; s += E(x, 1094 + (i % 3) * 12, 20, 7, '#86683f') + (i % 2 ? co(x + 90, 1004, .8, '#7a7a42') : ''); }
+    let tr = datTruoc('#85683f', '#6d5432'); for (let i = 0; i < 8; i++) tr += co(vong(i * 230 + dx, 1840) - 300, 1204, 1.15, i % 3 ? '#66703a' : '#8a7a42'); for (let i = 0; i < 5; i++) { const x = vong(i * 380 + 60 + dx * 1.2, 1900) - 300; tr += co(x, 1905, 3 + (i % 2), i % 2 ? '#6f6a38' : '#7d7040') + co(x + 46, 1915, 2.4, '#8f7f48'); }
+    for (let i = 0; i < 16; i++) { const u = (rn(i, 31) + t * (.05 + rn(i, 32) * .05)) % 1; tr += E(rn(i, 33) * W + 60 * Math.sin(t * .5 + i), 1150 - 900 * u, 3.4, 2.6, '#4a4440', null, 0, `opacity="${(.5 * Math.sin(Math.PI * u)).toFixed(2)}"`); } return { sau: s, truoc: tr }; }
   const thuVien = t => ({ sau: troi('#7a5636', '#a98254', '#a98254') + cuaSo(t, { x: 640, y: -110, k: .92 }) + keSach(false) , truoc: '' });
-  root.NEN = { langQue, rung, phongDem, thuVien, troi, may, nui, ruong, tre, nhaTranh, chuoi, cay, co, bui, hangRao, cong, nhaPho, thanRung, linhXa, cuaSo, keSach, ban, denDau, dongChu, quang, R };
+  root.NEN = { langQue, chienTruong, khoi, cayChay, hoBom, baoCat, rung, phongDem, thuVien, troi, may, nui, ruong, tre, nhaTranh, chuoi, cay, co, bui, hangRao, cong, nhaPho, thanRung, linhXa, cuaSo, keSach, ban, denDau, dongChu, quang, R };
 })(typeof window !== 'undefined' ? window : globalThis);

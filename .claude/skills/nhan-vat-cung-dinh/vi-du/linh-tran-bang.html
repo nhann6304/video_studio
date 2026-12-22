@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Bảng người lính qua chiến trận: linh-tran.js</title><body style="margin:0;background:#c9cbb4"><div id="x"></div>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../dung-nguoi.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/sinh-vien.js"></script><script src="../nguoi/linh-tran.js"></script>
+<script>const T = LT.damSuong(NV_THAC), B = { ao: 'bo_doi', mu: 'coi' }; let s = '';
+[[NV_THAC, 'cũ', B, 0], [T, 'mới', B, 0], [T, '', B, -.8], [T, '', B, .8], [T, 'đầu trần', { ao: 'bo_doi' }, .3]].concat(LINH_TRAN.map((n, i) => [n, 'lính ' + i, B, [.3, -.3, 0, .5][i]])).forEach(([n, ten, o, q], i) => { const c = i % 5, r = i / 5 | 0; s += DN.nguyenNguoi(n, 200 + c * 375, 620 + r * 660, .92, { t: i, chop: 0, tt: ['binh', 'vung', 'am', 'vung', 'thuong'][i % 5], quay: q, ...o }) + `<text x="${200 + c * 375}" y="${660 + r * 660}" text-anchor="middle" font-size="26">${ten}</text>`; });
+document.getElementById('x').innerHTML = `<svg width="1900" height="1340">${s}</svg>`;</script>

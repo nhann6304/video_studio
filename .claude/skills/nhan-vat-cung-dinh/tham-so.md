@@ -111,16 +111,27 @@ Vẽ theo thứ tự `n.sau`, người, `n.truoc`, phụ đề. Người đứng
 |---|---|
 | `NEN.langQue(t, { dx, cong, rao })` | `dx` đất đã trôi; `cong` x đặt cổng tre; `rao: [x0, x1]` hàng rào |
 | `NEN.rung(t, { dx, linh, huong })` | `linh: true` có bóng đoàn quân phía xa |
+| `NEN.chienTruong(t, { dx, linh, huong })` | đất sau trận bom: khói xa, cây cháy trụi, hố bom, cỏ khô |
 | `NEN.phongDem(t, { x })` | `x` mép trái cửa sổ. Vẽ tiếp `NEN.ban(mep)` rồi `NEN.denDau(880, mep + 106, t)` |
 | `NEN.thuVien(t)` | cửa vòm xanh, kệ sách. Vẽ tiếp `NEN.ban(mep)` |
 
-Đồ rời, (x, y) là chân đồ vật: `tre(x, y, k, t)`, `nhaTranh(x, y, k)`, `chuoi(x, y, k, t)`, `cay(x, y, k)`, `co(x, y, k)`, `bui(x, y, k)`, `may(x, y, k)`, `hangRao(x0, x1, y)`, `cong(x, y)`, `nhaPho(x, y, rộng, cao, màu)`, `linhXa(x, y, k, t, i)`, `cuaSo(t, { x, y, k })`, `keSach(lật)`, `ban(mep)`, `denDau(x, y, t)`, `dongChu(x, y, rộng, số dòng, tiến độ 0..1)`, `quang(x, y, r, màu, độ đậm)`, `troi(màu trên, ..., màu dưới)`, `nui(y)`, `ruong(y)`.
+Đồ rời, (x, y) là chân đồ vật: `tre(x, y, k, t)`, `nhaTranh(x, y, k)`, `chuoi(x, y, k, t)`, `cay(x, y, k)`, `co(x, y, k)`, `bui(x, y, k)`, `may(x, y, k)`, `hangRao(x0, x1, y)`, `cong(x, y)`, `nhaPho(x, y, rộng, cao, màu)`, `linhXa(x, y, k, t, i)`, `khoi(x, y, k, t, màu, độ đậm)`, `cayChay(x, y, k, i)`, `hoBom(x, y, k)`, `baoCat(x, y, số bao, số hàng)`, `cuaSo(t, { x, y, k })`, `keSach(lật)`, `ban(mep)`, `denDau(x, y, t)`, `dongChu(x, y, rộng, số dòng, tiến độ 0..1)`, `quang(x, y, r, màu, độ đậm)`, `troi(màu trên, ..., màu dưới)`, `nui(y)`, `ruong(y)`.
 
 Cảnh mới (chiến khu, phố, bến sông...) thì ghép: `troi` + lớp xa (`nui`, `nhaPho`) + lớp gần (`cay`, `tre`) + `NEN.R(-40, 960, 1160, 1000, 0, màu đất)`. Đổi giờ trong ngày bằng màu của `troi`.
 
 ## Nhân vật mới
 
 Nam chép `khuon/nhan-vat-mau.js`, nữ chép `khuon/nhan-vat-nu-mau.js`. Áo dựng sẵn, chỉ đổi màu: `AO_MAU.soMi(màu, quần, giày)`, `AO_MAU.quanPhuc(màu, quần, giày)`, `AO_MAU.nu(màu, { quan, dep })`. `màu = { mau, toi, sang, bong, co, cuc, dai }`. Cả ba đều bước đi được.
+
+**Lính qua chiến trận** (nạp `nguoi/linh-tran.js` sau `sinh-vien.js`):
+
+```js
+const ANH = LT.damSuong(NV_THAC);                       // bất kỳ nhân vật nào
+const NHE = LT.damSuong(SINH_VIEN[1], { sam: .15, bun: 0, la: false });   // chỉ sạm nhẹ, không bùn, không lá
+DN.nguyenNguoi(LINH_TRAN[2], x, 1150, k, { t, ao: 'bo_doi', mu: 'coi', tt: 'vung' })
+```
+
+`sam` 0 tới 0.4 là độ sạm da (mặc định 0.3), `bun` 0 bỏ bùn và vệt khói, `la: false` bỏ lá ngụy trang.
 
 Soát người mới: thêm người đó vào một cảnh, chụp `quay` −0,9, 0, 0,9 và ba tâm trạng `binh`, `vui`, `thuong`. Tóc phải liền với trán, không lộ da đầu, tai không trôi.
 
