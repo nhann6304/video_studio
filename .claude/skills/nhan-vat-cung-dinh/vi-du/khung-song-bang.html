@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&display=swap" rel="stylesheet"></head><body style="margin:0;background:#4a3a30">
-<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/nhu-anh.js"></script><script>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/nhu-anh.js"></script><script src="../nguoi/nhan-song.js"></script><script>
 // ?b=cam (biểu cảm) | quay (xoay đầu) | dang (dáng, bộ đồ)   &ai=thac|nhu_anh
-const q=new URLSearchParams(location.search),b=q.get('b')||'cam',NV=q.get('ai')==='nhu_anh'?NV_NHU_ANH:NV_THAC;
+const q=new URLSearchParams(location.search),b=q.get('b')||'cam',NV={nhu_anh:window.NV_NHU_ANH,nhan:window.NV_NHAN_S}[q.get('ai')]||NV_THAC;
 if(q.get('khoi'))KS.phang=false;const chu=(x,y,s)=>`<text x="${x}" y="${y}" font-family="Be Vietnam Pro" font-weight="800" font-size="25" fill="#F6E7C6" text-anchor="middle">${s}</text>`;
 const mu=q.get('mu')?{ao:'bo_doi',mu:'coi'}:{};let L=[],C=5,w=300,h=370,k=0.86,y0=205;
 if(b==='cam')L=Object.keys(KS.TT).map((tt,i)=>[KS.TEN[tt],{tt,t:.5,quay:[.45,0,-.45][i%3],chop:0}]);

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Đặt người vào cảnh: đoàn người có chân, cầm giấy, ôm sách</title>
+<body style="margin:0;background:#c9bd9a"><div id="x"></div>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../dung-nguoi.js"></script>
+<script src="../nguoi/thac.js"></script><script src="../nguoi/sinh-vien.js"></script>
+<script>
+const { P, E, G, INK } = KS.KIT, chu = (s, x, y, c, m) => `<text x="${x}" y="${y}" font-family="Lora,Georgia,serif" font-weight="700" font-size="${c}" fill="${m}" text-anchor="middle">${s}</text>`;
+let s = '<rect y="620" width="1900" height="380" fill="#a98a5c"/>';
+// đoàn người đi về phía người xem: hàng xa vẽ trước, so le
+[[90, 760, .56, 2, 1], [290, 770, .56, 0, 3], [490, 760, .56, 1, 2], [190, 940, .76, 3, 1], [400, 950, .76, 1, 0]].forEach(([x, y, k, f, a], i) => { const d = KS.di(.3, { lech: i * 1.9 }); s += SV_DOI_AO(DN.nguyenNguoi(SINH_VIEN[f], x, y, k, { t: i, tt: 'binh', nhunY: d.y, ...d.o }), SV_AO[a]); });
+const e = KS.di(.42, { huong: .9 });
+s += DN.nguyenNguoi(NV_THAC, 760, 950, .95, { t: 1, tt: 'vung', ao: 'bo_doi', mu: 'coi', quay: .7, than: .3, balo: true, baloX: -20, nhunY: e.y, ...e.o });
+s += DN.nguyenNguoi(NV_THAC, 1120, 950, .95, { t: 1, tt: 'am', quay: .6, than: .3, cam: 'P', nhunY: e.y, ...e.o, tayP: { x: 32, y: 232, kieu: 'cam', cham: 'long', nguc: true, z: 46 } }, G(P('M-46 -66H48V62H-46Z', '#c9534a', INK, 6) + P('M-46 -66H-28V62H-46Z', '#94362f', INK, 5), 'translate(38 222) rotate(-9)'));
+s += DN.camGiay(NV_THAC, 1570, 330, 1.5, { t: 1, tt: 'vui', chan: false }, chu('GIẢI NHẤT', 0, -10, 50, '#b8392f') + chu('Học sinh giỏi Văn', 0, 50, 36, '#3a2418'));
+document.getElementById('x').innerHTML = `<svg width="1900" height="1000">${s}</svg>`;
+</script>

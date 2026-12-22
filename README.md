@@ -84,5 +84,5 @@ Video, tệp giọng, nhạc, ảnh chụp từ video YouTube, khoá API, mật 
 ### Cập nhật 22/12/2026
 - `.claude/skills/nang-cap-hinh/`: thư viện `nang-cap.js` (biến `NCH`) thêm ánh sáng theo bầu không khí, tia sáng, viền sáng nhân vật, bụi bay, tiền cảnh, camera đẩy chậm, giấy bản đồ; `kiem-hinh.py` soát mp4 trước khi đăng (khung đứng yên, khung đen, cảnh dài, đoạn tối).
 - `.claude/skills/nhan-vat-cung-dinh/`: thêm người dẫn Nhân nét mới (`nguoi/nhan.js`), tay với `nguoi/tay-truoc.js`, quay đầu, cúi, ngẩng.
-- `.claude/skills/nhan-vat-cung-dinh/`: thêm khung nhân vật sống (`khung-song.js`, `ban-tay.js`): 2D phẳng, đầu quay thật, 14 biểu cảm, bàn tay có khớp tự xoay đúng chiều. Nhân vật mẫu: Nguyễn Văn Thạc, Như Anh.
+- `.claude/skills/nhan-vat-cung-dinh/`: thêm khung nhân vật sống (`khung-song.js`, `ban-tay.js`): 2D phẳng, đầu quay thật, 14 biểu cảm, bàn tay có khớp tự xoay đúng chiều. Nhân vật mẫu: Nguyễn Văn Thạc, Như Anh. Có chân biết bước (`KS.di`), đặt người vào cảnh và cầm giấy (`dung-nguoi.js`), đoàn sinh viên, người dẫn Nhân trên khung mới.
 - `tap/tran-phu/`: tập Trần Phú, kèm bộ dựng video trên Mac (`render-mac.mjs`, `nhan_dang.py`, `tao_loi.py`, `lam_deu_giong.py`, `tron_tieng.py`).

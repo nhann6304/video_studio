@@ -26,7 +26,7 @@
       const no = P(`M${f1(z[0])} ${f1(z[1])}Q${f1(z[0] - 22)} ${f1(z[1] - 14)} ${f1(z[0] - 22)} ${f1(z[1] + 6)}Q${f1(z[0] - 12)} ${f1(z[1] + 12)} ${f1(z[0])} ${f1(z[1] + 2)}Q${f1(z[0] + 14)} ${f1(z[1] + 14)} ${f1(z[0] + 22)} ${f1(z[1] + 4)}Q${f1(z[0] + 20)} ${f1(z[1] - 14)} ${f1(z[0])} ${f1(z[1])}Z`, '#e2574c', INK, 4) + E(z[0], z[1] + 1, 5.5, 5.5, '#f07a6c', INK, 3);
       return r + duoi + no;
     },
-    daTay: '#feeadb', dang: { vai: 51, co: 19, tay: [78, 74], ong: [38, 32, 28], ban: 0.88 },
+    daTay: '#feeadb', dang: { vai: 51, co: 19, tay: [79, 68], ong: [40, 32, 26], ban: 0.88 },
     aoMacDinh: 'nu_sinh',
     ao: { nu_sinh: Object.assign({
       chan: K => { const { P, INK, clip } = K, o = e => `M${e * 2} 312L${e * 60} 312Q${e * 64} 400 ${e * 58} 484H${e * 8}Q${e * 6} 400 ${e * 2} 330Z`;

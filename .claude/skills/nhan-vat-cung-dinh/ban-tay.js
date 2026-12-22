@@ -21,10 +21,10 @@
     cam:  { n: [[26, 30, 16], [30, 32, 16], [34, 34, 18], [40, 36, 18]], x: [-7, -1, 4, 9], cai: [30, 46, 14, 14], lan: [14, 160] },
     dat:  { n: [[8, 12, 8], [8, 12, 8], [10, 14, 9], [13, 16, 10]], x: [-7, -1, 5, 12], cai: [38, 14, 8, 8], lan: [12, 12] },
     chao: { n: [[2, 4, 3], [1, 4, 3], [2, 5, 3], [5, 7, 4]], x: [-1, 0, 0, 1], cai: [12, 16, 8, 10], lan: [128, 128] },
-    do:   { n: [[20, 22, 12], [22, 24, 12], [25, 26, 14], [28, 28, 14]], x: [-8, -2, 4, 11], cai: [48, 10, 6, 4], lan: [90, 212] },   // ngửa tay đỡ, mời
+    do:   { n: [[20, 22, 12], [22, 24, 12], [25, 26, 14], [28, 28, 14]], x: [-8, -2, 4, 11], cai: [48, 10, 6, 4], lan: [90, 212], mo: true },   // ngửa tay đỡ, mời
   };
   const lay = t => typeof t === 'object' ? t : (THE[t] || THE.nghi);
-  const tron = (a, b, u) => { const A = lay(a), B = lay(b), m = (p, q) => Array.isArray(p) ? p.map((v, i) => m(v, q[i])) : lp(p, q, u); return { n: m(A.n, B.n), x: m(A.x, B.x), cai: m(A.cai, B.cai), lan: m(A.lan, B.lan), but: u < 0.5 ? A.but : B.but }; };
+  const tron = (a, b, u) => { const A = lay(a), B = lay(b), m = (p, q) => Array.isArray(p) ? p.map((v, i) => m(v, q[i])) : lp(p, q, u); return { n: m(A.n, B.n), x: m(A.x, B.x), cai: m(A.cai, B.cai), lan: m(A.lan, B.lan), but: u < 0.5 ? A.but : B.but, mo: u < 0.5 ? A.mo : B.mo }; };
   // góc lăn tự nhiên theo hướng bàn tay trên hình: chỉ lên / ra ngoài thì ngửa lòng về phía người xem, chỉ xuống / vào trong thì thấy mu
   const lanTuNhien = (the, s, goc) => { const [a, b] = lay(the).lan, g = goc * R, v = -Math.sin(g) * 0.8 + s * Math.cos(g) * 0.6, u = Math.max(0, Math.min(1, (v + 0.25) / 0.55)); return lp(a, b, u * u * (3 - 2 * u)); };
   // bao lồi của nhiều hình tròn → đa giác mịn

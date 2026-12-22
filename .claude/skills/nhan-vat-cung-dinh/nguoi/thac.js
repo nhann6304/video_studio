@@ -40,13 +40,13 @@
     tocMu: { mau: '#2a2126', toi: '#120d12', sang: '#4b3d44', anh: '#8d7f8a',
       chom: [[-90, 14], [-97, -14], [-94, -50], [-70, -78], [0, -90], [70, -78], [94, -50], [97, -14], [90, 14], [66, 40], [0, 60], [-66, 40]],
       chan: 'M-87 20Q-84 4 -80 -8Q-78 -26 -64 -40Q-42 -52 -34 -46Q-32 -34 -18 -28Q-22 -40 -14 -48Q20 -58 52 -50Q72 -38 78 -8Q84 4 87 20', soi: [] },
-    daTay: '#fbe6d4', dang: { vai: 60, co: 23, tay: [84, 80], ong: [44, 38, 33], ban: 1 },
+    daTay: '#fbe6d4', dang: { vai: 60, co: 23, tay: [86, 74], ong: [46, 37, 30], ban: 1 },
     aoMacDinh: 'sinh_vien',
     ao: {
-      sinh_vien: Object.assign({ chan: (K) => chan(K, quanXam, dep(K)), than: (K, o) => { const b = than(K, o, SV), { P, INK } = K, x = 34 + b.c * 0.6;
+      sinh_vien: Object.assign({ quan: quanXam.quan, giay: dep, chan: (K) => chan(K, quanXam, dep(K)), than: (K, o) => { const b = than(K, o, SV), { P, INK } = K, x = 34 + b.c * 0.6;
         const tui = P(`M${x - 17} 196H${x + 17}L${x + 15} 228Q${x} 236 ${x - 15} 228Z`, K.ph() ? SV.mau : SV.co, INK, 4) + P(`M${x - 17} 204H${x + 17}`, 'none', SV.toi, 2.8) + P(`M${x + 6} 180V200`, 'none', INK, 9) + P(`M${x + 6} 181V199`, 'none', '#23324f', 5) + P(`M${x + 9} 184V196`, 'none', '#d9a94c', 2.4);
         return { sau: b.sau, g: b.g, nen: b.s + tui, co: b.co }; } }, SV),
-      bo_doi: Object.assign({ chan: (K) => chan(K, quanLinh, giayVai(K)), than: (K, o) => { const b = than(K, o, BD), { P, E, INK } = K, c = b.c;
+      bo_doi: Object.assign({ quan: quanLinh.quan, giay: giayVai, chan: (K) => chan(K, quanLinh, giayVai(K)), than: (K, o) => { const b = than(K, o, BD), { P, E, INK } = K, c = b.c;
         const tui = e => { const x = e * 38 + c * 0.6; return P(`M${x - 18} 194H${x + 18}V226Q${x} 234 ${x - 18} 226Z`, BD.mau, INK, 4) + P(`M${x - 20} 190H${x + 20}V202L${x} 211L${x - 20} 202Z`, BD.co, INK, 4) + E(x, 203, 3.4, 3.4, BD.cuc, INK, 1.6); };
         const tiet = e => P(`M${c * 0.7 + e * 17} 158L${c * 0.7 + e * 33} 160L${c * 0.5 + e * 44} 133L${c * 0.6 + e * 31} 129Z`, '#c8322c', INK, 3.4) + E(c * 0.6 + e * 31, 146, 3.4, 3.4, '#f2c84b', null);
         const dai = P('M-68 268Q0 282 68 268L69 291Q0 305 -69 291Z', '#6b4526', INK, 5) + P('M-62 275Q0 288 62 275', 'none', '#97683c', 3) + P(`M${c - 15} 271H${c + 15}V303H${c - 15}Z`, '#d9b55a', INK, 4) + P(`M${c - 7} 279H${c + 7}V295H${c - 7}Z`, '#6b4526', INK, 2.6);

@@ -95,4 +95,20 @@ Cách mới để dựng nhân vật chính, thay cho việc vẽ tay từng gó
 - Nhân vật là tệp cấu hình: `nguoi/thac.js` (sinh_vien, bo_doi, mũ cối), `nguoi/nhu-anh.js`. Người mới: chép một tệp rồi đổi `toc.chom`, `toc.chan`, `ham`, `mat`, `may`, `ao`.
 - Nạp theo thứ tự: `ban-tay.js`, `khung-song.js`, `nguoi/<tên>.js`. Bảng soát: `vi-du/khung-song-bang.html?b=cam|quay|dang|tay&ai=thac|nhu_anh`, `vi-du/ban-tay-bang.html`.
 - Ảnh: `anh/khung-song-dang.jpg`, `anh/khung-song-cam.jpg` (14 biểu cảm), `anh/tay-24-dang.jpg` (12 dáng, cả hai bên tay), `anh/ban-tay.jpg`, `anh/canh-thac.jpg`.
-- Hitler, Trần Phú và Nhân vẫn là nét cũ, chưa chuyển sang khung này. Chưa có dáng đi, chạy.
+- Hitler, Trần Phú và `nguoi/nhan.js` vẫn là nét cũ. Chưa có dáng chạy.
+- **Cánh tay (làm lại 22/12/2026 sau khi chủ kênh chê "khuỵu khuỵu", "đơ"):** khuỷu tính trong không gian 3D (`khuyu`), z dương là về phía người xem. Tay đưa ra trước thì tự ngắn lại, khuỷu rủ thấp sát hông.
+  Không bao giờ để cánh tay chìa ngang rồi gập vuông xuống. Số liệu: tay buông khuỷu co khoảng 15 độ; tay thấp hơn ngực thì cánh tay dạng dưới 35 độ; bề dày vai : khuỷu : cổ tay khoảng 1 : 0,8 : 0,65.
+  Chỉnh khi cần: `z` độ sâu cổ tay, `khuyu: [x, y, z]` hướng khuỷu rơi.
+- **Hết đơ:** thân tự ngả nhẹ quanh hông (hai nhịp lệch nhau), ngực thở khoảng 4,5 giây một nhịp, vai quay theo đầu khoảng một phần tư, vai nhô khi giơ tay. Bàn tay đang chạm đồ vật thì đứng yên. `nga` là độ nghiêng thân (độ): cho nhân vật ngả khi quay, cười, nghĩ.
+  Mắt liếc trước đầu khoảng 0,1 đến 0,2 giây. Tránh hai tay đối xứng.
+- `nguoi/nhan-song.js` (`NV_NHAN_S`): Nhân trên khung mới, chủ kênh duyệt 22/12/2026.
+
+### Chân bước, tay cầm đồ (22/12/2026)
+
+- Người đứng hay đi phải có đủ chân (`chan: true`), bàn chân đặt trên mặt đất. Chỉ cắt nửa người khi có bàn che thật.
+- Đi bộ: `const d = KS.di(t, { huong })` (0 = đi về phía người xem, ±1 = đi ngang), rồi `KS.ve(NV, { chan: true, ...d.o })` đặt ở `y + d.y * cỡ`. Tay đánh ngược chân, đầu gối gập, chân trụ đứng yên.
+- Cầm tờ giấy, tấm bảng: vẽ cả cánh tay SAU tờ giấy, chỉ vẽ bốn ngón ôm qua mép. Không để cẳng tay đè lên mặt giấy.
+- Tay nghỉ sau bàn: đan hai tay trước bụng (`kieu: 'cam', nguc: true`), không để tay thẳng đuột khuất dưới bàn.
+- Bảng soi: `vi-du/di-bo-bang.html`. Soi mỗi cảnh 6 tới 12 khung trước khi dựng. Ảnh: `anh/di-bo.jpg`.
+- **Đặt vào cảnh:** `dung-nguoi.js` (biến `DN`): `DN.nguyenNguoi` đặt cả người trên mặt đất, có bóng chân và ba lô; `DN.camGiay` cầm giấy đúng lớp. Cảnh đông người: `nguoi/sinh-vien.js` (4 gương mặt, 4 màu áo), xếp so le, hàng xa vẽ trước. Mẫu: `vi-du/dung-nguoi.html`, ảnh `anh/dung-nguoi.jpg`.
+- Muốn chân bước, bộ áo của nhân vật phải khai `quan` (màu quần) và `giay` (hàm vẽ giày), như `nguoi/thac.js`. Như Anh và Nhân chưa khai, nên chỉ đứng yên được.
