@@ -80,3 +80,8 @@ Video, tệp giọng, nhạc, ảnh chụp từ video YouTube, khoá API, mật 
 
 - `.claude/skills/nhan-vat-cung-dinh/`: nét nhân vật mới đã duyệt, lấy từ style nation-animated-chronicle của repo doorlessai/explainer-video. Mỗi nhân vật chính vẽ tay một tệp riêng trong `nguoi/`; mẫu là `nguoi/hitler.js`.
 - `.claude/skills/ban-do/`: bộ bản đồ cổ `ban-do.js`: bờ biển vẽ tay, núi đổ bóng, rừng, mũi tên chiến dịch, khối quân, huy hiệu tướng, dải năm giấy rách, la bàn.
+
+### Cập nhật 22/12/2026
+- `.claude/skills/nang-cap-hinh/`: thư viện `nang-cap.js` (biến `NCH`) thêm ánh sáng theo bầu không khí, tia sáng, viền sáng nhân vật, bụi bay, tiền cảnh, camera đẩy chậm, giấy bản đồ; `kiem-hinh.py` soát mp4 trước khi đăng (khung đứng yên, khung đen, cảnh dài, đoạn tối).
+- `.claude/skills/nhan-vat-cung-dinh/`: thêm người dẫn Nhân nét mới (`nguoi/nhan.js`), tay với `nguoi/tay-truoc.js`, quay đầu, cúi, ngẩng.
+- `tap/tran-phu/`: tập Trần Phú, kèm bộ dựng video trên Mac (`render-mac.mjs`, `nhan_dang.py`, `tao_loi.py`, `lam_deu_giong.py`, `tron_tieng.py`).
