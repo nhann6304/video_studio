@@ -61,6 +61,7 @@
   const TEN = { binh: 'bình thản', tram: 'trầm', kien: 'kiên định', ngau: 'ngầu lạnh', het: 'hét', vui: 'vui', cuoi: 'cười lớn', am: 'ấm áp', thuong: 'thương nhớ', dauxot: 'đau xót', lo: 'lo', ngac: 'ngạc nhiên', ngam: 'ngẫm nghĩ', nham: 'nhắm mắt' };
   const lay = x => typeof x === 'object' && x ? x : (TT[x] || TT.binh);
   const tron = (a, b, u) => { const A = lay(a), B = lay(b), k = cl(u), r = {}; for (const n in A) r[n] = lp(A[n], B[n], k); return r; };
+  TT.vung = tron('binh', 'kien', 0.4); TEN.vung = 'vững vàng'; TT.to = tron('binh', 'ngac', 0.45); TEN.to = 'hơi ngỡ ngàng';   // hai sắc nhẹ, hay dùng cho vai chính
   // dòng diễn: [[giây, tâm trạng, thời gian chuyển], ...] → tâm trạng tại t (chuyển mượt, hơi vọt nhẹ rồi về)
   function dien(ds, t) { let r = lay(ds[0][1]); for (let i = 1; i < ds.length; i++) { const [t0, tt, d = 0.45] = ds[i]; if (t < t0) break; const x = cl((t - t0) / d); r = tron(r, tt, 1 - Math.pow(1 - x, 3)); } return r; }
 
@@ -204,12 +205,12 @@
   // S vai, W cổ tay (2D), z độ sâu cổ tay, pr hướng khuỷu muốn rơi về. Trả { K: [x, y, z], W: [x, y] }
   function khuyu(S, W, a, b, z, pr) {
     let dx = W[0] - S[0], dy = W[1] - S[1], d2 = Math.hypot(dx, dy) || 1;
-    { const m = lp(1, cl(d2 * 1.17 / (a + b), 1, 1.38), cl((S[1] + 30 - W[1]) / 60)); a *= m; b *= m; }   // đầu to nên tay với lên mặt được phép dài thêm
+    let dan = 1; { const m = dan = lp(1, cl(d2 * 1.17 / (a + b), 1, 1.38), cl((S[1] + 30 - W[1]) / 60)); a *= m; b *= m; }   // đầu to nên tay với lên mặt được phép dài thêm
     const mx = (a + b) * 0.985; if (d2 > mx) { dx *= mx / d2; dy *= mx / d2; d2 = mx; z = 0; }
     z = Math.min(z, Math.sqrt(Math.max(0, mx * mx - d2 * d2))); const mn = Math.abs(a - b) + 46; let D = Math.hypot(d2, z); if (D < mn) { z = Math.sqrt(mn * mn - d2 * d2); D = mn; }
     const n = [dx / D, dy / D, z / D], x = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)), q = pr[0] * n[0] + pr[1] * n[1] + pr[2] * n[2];
     let r = [pr[0] - q * n[0], pr[1] - q * n[1], pr[2] - q * n[2]]; const l = Math.hypot(...r) || 1; r = r.map(v => v / l);
-    return { K: [S[0] + n[0] * x + r[0] * h, S[1] + n[1] * x + r[1] * h, n[2] * x + r[2] * h], W: [S[0] + dx, S[1] + dy], z };
+    return { K: [S[0] + n[0] * x + r[0] * h, S[1] + n[1] * x + r[1] * h, n[2] * x + r[2] * h], W: [S[0] + dx, S[1] + dy], z, dan };
   }
   // Ống tay liền một đường cong: vai → khuỷu → cổ tay, khuỷu bo tròn, bề dày thon dần (vai dày, khuỷu thắt nhẹ, bắp cẳng tay phình nhẹ, cổ tay nhỏ).
   // w = [vai, khuỷu, cổ tay]; đoạn vẽ từ tu đến den (0..0.5 là cánh tay, 0.5..1 là cẳng tay). Trả { d, e, re, goc } với e là điểm cắt ở den.
@@ -241,7 +242,7 @@
       const dich = !cfg ? 90 - s * 4 : root.BT.lay(the).but ? 90 - s * 40 : root.BT.lay(the).mo ? 90 - s * 100 : null, gap2 = g => c.xoay != null || dich == null ? (c.xoay || 0) : cl(((dich - g + 540) % 360) - 180, -48, 48);
       // khuỷu rủ thấp; nếu cẳng tay bị chiếu ngắn hơn 0.62 (cầm bút) hay 0.5 (thế khác) chiều dài thật thì đưa khuỷu ra ngoài vừa đủ (tìm nhị phân nên liên tục theo t)
       const khop = W => { const z = sau(W), g = v => khuyu(S, W, D.tay[0], D.tay[1], z, c.khuyu || [s * lp(0.42, 1.5, v), lp(0.9, 0.35, v), -0.25]), dai = q => Math.hypot(q.W[0] - q.K[0], q.W[1] - q.K[1]), can = D.tay[1] * (root.BT.lay(the).but ? 0.62 : 0.5); let q = g(0); if (!cfg || c.khuyu || dai(q) >= can) return q; let a = 0, b = 1; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (dai(g(m)) < can) a = m; else b = m; } return g(b); };
-      const huong = () => { const q = khop(W), Kh = q.K, w2 = q.W, g = Math.atan2(w2[1] - Kh[1] + (w2[1] - S[1]) * 0.12, w2[0] - Kh[0] + (w2[0] - S[0]) * 0.12) * 57.3, x = gap2(g); return { Kh, w2, z: q.z, goc: g, xoay: x, B: ban(g + x, x) }; };
+      const huong = () => { const q = khop(W), Kh = q.K, w2 = q.W, g = Math.atan2(w2[1] - Kh[1] + (w2[1] - S[1]) * 0.12, w2[0] - Kh[0] + (w2[0] - S[0]) * 0.12) * 57.3, x = gap2(g); return { Kh, w2, z: q.z, dan: q.dan, goc: g, xoay: x, B: ban(g + x, x) }; };
       let H = huong();
       if (cfg && c.cham) for (let k = 0; k < 8; k++) { const q = H.B.diem[c.cham === true ? 'tro' : c.cham], g = (H.goc + H.xoay) / 57.3; W = [c.x - (Math.cos(g) * q[0] - Math.sin(g) * q[1]) * kb, c.y - (Math.sin(g) * q[0] + Math.cos(g) * q[1]) * kb]; H = huong(); }
       return H; };
@@ -279,7 +280,9 @@
       r += vien(da.d, NV.daTay || NV.da[1], 2.9) + (d2 ? `<defs><radialGradient id="${mk2}g" gradientUnits="userSpaceOnUse" cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(r2)}"><stop offset="0.9" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="${mk2}" maskUnits="userSpaceOnUse" x="-420" y="-420" width="840" height="1000"><rect x="-420" y="-420" width="840" height="1000" fill="url(#${mk2}g)"/></mask></defs><g mask="url(#${mk2})">${P(d2, INK, INK, 6)}</g>` + P(d2, gThan, null) : '') + tayHinh;
     }
     r += gau;
-    return { vien: P(ao.d, INK, INK, 6.5), tay: r, ban: ban2 + gau };
+    const gx = (goc + xoay) / 57.3, dm = cfg && !cfg.tu && cfg.cham ? B.diem[cfg.cham === true ? 'tro' : cfg.cham] : [0, 0];
+    const xuong = { dan: H.dan || 1, vai: S, khuyu: Kh, co: w2, goc: goc + xoay, lech: cfg && !cfg.tu && dm ? Math.hypot(w2[0] + (Math.cos(gx) * dm[0] - Math.sin(gx) * dm[1]) * kb - cfg.x, w2[1] + (Math.sin(gx) * dm[0] + Math.cos(gx) * dm[1]) * kb - cfg.y) : 0 };   // cho soat.js đo
+    return { vien: P(ao.d, INK, INK, 6.5), tay: r, ban: ban2 + gau, xuong };
   }
 
   // ======================= CHÂN BƯỚC =======================
@@ -337,6 +340,7 @@
     o = Object.assign({}, o, { vaiThat: s => { const [x, y] = xoayDiem(s * NV.dang.vai * kx - (o.than || 0) * 5 - (o.ngang || 0) * 5, 153 - p.vai + tho * 1.6 - nangVai(s)); return [x - s * nangVai(s) * 0.4, y]; } });
     const gThan = `rotate(${f1(nga * 10) / 10} 0 ${y0n}) translate(0 ${f1(tho * 1.6)})`, gv = x => G(x, gThan), dauG = `rotate(${f1(nga * 10) / 10} 0 ${y0n})`;
     const aT = tayVe(NV, A, o, -1, p, than.g, gv(than.co)), aP = tayVe(NV, A, o, 1, p, than.g, gv(than.co));
+    if (KSx.theoDoi) KSx.theoDoi(NV, o, { T: aT.xuong, P: aP.xuong });
     const sau = xa < 0 ? aT : xa > 0 ? aP : null, nguoi = duoi + gv(hep(than.sau || '')) + (sau ? sau.vien + sau.tay : '') + (sau === aT ? '' : aT.vien) + (sau === aP ? '' : aP.vien) + gv(cb(NV.dang)) + gv(hep(than.nen));
     const vat = NV.tocTruoc ? G(G(NV.tocTruoc(KIT, H.C, t, o), `translate(${f1(dx * 0.5)} ${f1(dy)})`), dauG) : '';
     return { nguoi, tayT: sau === aT ? '' : aT.tay, tayP: sau === aP ? '' : aP.tay, banT: aT.ban, banP: aP.ban, co: gv(hep(than.co)), vat, dau: G(G(H.s, `translate(${f1(dx)} ${f1(dy)}) rotate(${f1(ng)} 0 88)`), dauG) };

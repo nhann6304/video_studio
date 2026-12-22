@@ -3,7 +3,9 @@ name: ve-nhan-vat
 description: Vẽ nhân vật kênh YouTube Bàn Lịch Sử (@banlichsu) đúng nét Short Gia Long bằng thư viện SVG characters.js (biến toàn cục BLS), và làm phác thảo nhân vật mới cho một tập. Dùng khi cần vẽ hoặc đặt nhân vật vào cảnh video.html (người dẫn Nhân, Chủ tịch Hồ Chí Minh, Trần Thủ Độ, Gia Long, Nguyễn Ánh, Lý Thường Kiệt, lính, dân 1945–1954), đổi biểu cảm hay tư thế, hoặc khi kịch bản cần nhân vật chưa có trong thư viện (dựng từ BLS.dan, BLS.host, BLS.bac_ho: đổi màu áo, thêm ria mép, đổi mũ, tóc, ghép đầu) rồi chụp ảnh xem trước bằng Edge/Chrome headless.
 ---
 
-# Vẽ nhân vật Bàn Lịch Sử
+# Vẽ nhân vật Bàn Lịch Sử (nét cũ)
+
+> Tập mới từ 22/12/2026 dùng skill `nhan-vat-cung-dinh`. Skill này giữ lại để sửa các tập cũ và khi chủ kênh yêu cầu đúng nét này.
 
 Kênh làm video lịch sử Việt Nam dạng hoạt hình vector 2D dựng bằng code: mỗi tập là một trang `video.html` vẽ SVG theo thời gian, xuất video bằng Edge headless + ffmpeg. Nhân vật luôn lấy từ `characters.js`, không vẽ lại từ đầu, không đổi ngoại hình nhân vật đã có.
 

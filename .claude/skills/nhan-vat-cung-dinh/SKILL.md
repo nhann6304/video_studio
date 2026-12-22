@@ -1,129 +1,109 @@
 ---
 name: nhan-vat-cung-dinh
-description: Nét nhân vật mới của Bàn Lịch Sử (chủ kênh duyệt 21/12/2026), lấy từ style nation-animated-chronicle của repo doorlessai/explainer-video. Mỗi nhân vật chính là một tệp vẽ tay riêng trong nguoi/ (mặt nghiêng 3/4, da chuyển màu, hai mảng bóng cứng, mắt bầu dục có chấm sáng, mày nêm, áo có khối và chi tiết riêng, tay với chạm đồ vật). Từ 22/12/2026 nhân vật mới dựng bằng khung-song.js + ban-tay.js: 2D phẳng, đầu quay thật, 14 biểu cảm, bàn tay có khớp. Dùng khi vẽ nhân vật mới hoặc cảnh cận, bàn bản đồ, đối thoại. Đọc kèm luat-kenh, giu-dung-lich-su, ban-do.
+description: Vẽ và cho cử động nhân vật nét mới (2D phẳng) của kênh Bàn Lịch Sử bằng khung-song.js + ban-tay.js. Đầu quay thật, 16 tâm trạng, bàn tay có khớp, chân biết bước, có khuôn cảnh để chép và máy soát lỗi tay. Dùng cho MỌI nhân vật mới, cảnh có người đi, chào, vẫy, chỉ, viết, cầm giấy, ngồi bàn, đoàn đông người. Đọc kèm luat-kenh và giu-dung-lich-su; bản đồ thì thêm ban-do.
 ---
 
 # Nhân vật nét mới
 
-Mẫu đã duyệt: `nguoi/hitler.js`. Ảnh: `anh/hitler-bang.jpg` (6 trạng thái) và `anh/hitler-ban-do.jpg` (cảnh bàn bản đồ 1939).
+Mục tiêu: cảnh bạn làm ra phải **bằng hoặc hơn** các ảnh mẫu trong `anh/`. Mở xem trước khi vẽ: `anh/khuon-canh.jpg` (cảnh khuôn chạy ra), `anh/the-tay.jpg`, `anh/nen.jpg`, `anh/di-bo.jpg`, `anh/chuyen-tay.jpg`, `anh/khung-song-cam.jpg`, `anh/dung-nguoi.jpg`.
 
-> **Nhân vật mới (từ 22/12/2026):** dùng khung nhân vật sống, xem mục cuối tệp. Các mục dưới đây là cách vẽ của Hitler, Trần Phú và Nhân.
+Khung đã lo sẵn xương, khớp, thở, chớp mắt, hướng bàn tay. **Bạn chỉ đạo diễn: đặt người, chọn tâm trạng, chọn thế tay, chọn nền. Không tự vẽ tay, mặt, chân bằng path.** Mọi lần tự vẽ đều bị chủ kênh chê. Đồ vật, nhà cửa chưa có trong `nen.js` thì được vẽ thêm bằng path, cùng nét.
 
-## Cách làm: vẽ tay riêng từng người, không ráp bộ phận
+## Làm theo thứ tự này
 
-Đã thử ráp nhân vật từ bộ phận chung (`nv.js`, hàm `NV.nguoi`). Kết quả luôn xấu hơn bản gốc. Ảnh `anh/goc-va-ban-chuyen.jpg` cho thấy lý do:
+1. **Chép khuôn.** Chép `khuon/canh-mau.html` thành `khuon/<cảnh>.html`. Chỉ sửa thẻ nạp nhân vật mới và phần nằm giữa hai vạch `CẢNH` và `KHUNG CHẠY`. Để ngoài thư mục `khuon/` thì sửa `../` ở các thẻ `src`. Khuôn có bốn cảnh chạy được: đi ngang, gặp nhau và vẫy, trò chuyện có chỉ tay, đêm ngồi viết. Phải thay hết lời phụ đề, hành động và nền của khuôn bằng nội dung của bạn.
+2. **Viết một câu cho mỗi cảnh:** "Người xem thấy [ai] làm [gì] ở [đâu], hiểu ra [ý]". Không viết được thì cảnh chưa có hành động.
+3. **Chọn người.** Người vô danh (lính, sinh viên): `SINH_VIEN[0..3]`; đầu trần cận cảnh thì chọn số 1 hoặc 3 vì tóc bồng hơn. Không dùng `NV_THAC` vì đó là liệt sĩ có thật. Người mới: nam chép `khuon/nhan-vat-mau.js`, nữ chép `khuon/nhan-vat-nu-mau.js`, thành `nguoi/<tên>.js`; đổi tên biến, tóc, hàm, mày, áo, rồi thêm thẻ `<script>` trong cảnh. Nữ phải có tóc buông (`tocTruoc`), nếu không tóc trông như mũ úp. Người thật thì tra ảnh tư liệu và ghi nguồn đầu tệp.
+4. **Dựng cảnh.** Tay: gọi thế có tên bằng `DN.tay`. Nền: `NEN.langQue`, `NEN.rung`, `NEN.phongDem`, `NEN.thuVien`, hoặc ghép từ đồ rời. Mọi công thức ở `tham-so.md`. Lấy đúng ở đó rồi chỉnh nhẹ, đừng đoán toạ độ từ đầu.
+5. **Máy soát:** `python3 cong-cu/xem.py khuon/<cảnh>.html --soat`. Phải ra `LỖI: 0`. Hiện `TRANG HỎNG` là lỗi code, sửa đúng dòng nó chỉ (hay gặp nhất: khai lại tên đã có trong khuôn). Cảnh báo thì sửa, hoặc giải thích được vì sao để vậy.
+6. **Mắt soát:** chụp, MỞ ẢNH RA XEM, đối chiếu mục "Tự chấm". Sửa rồi soát lại từ bước 5.
+   - cả đoạn: `python3 cong-cu/xem.py khuon/<cảnh>.html bang.png --bang 18`
+   - từng đoạn tay chuyển động: `python3 cong-cu/xem.py khuon/<cảnh>.html tay.png --bang 12 --tu 2.6 --den 3.4`
+   - đủ cỡ, mỗi cảnh ít nhất một khung: `python3 cong-cu/xem.py khuon/<cảnh>.html khung.png --khung 3.2`
+7. **Báo cáo** kèm ảnh. Động tác chưa có trong `tham-so.md` thì quay đoạn ngắn cho chủ kênh duyệt trước, chưa đưa vào tập.
 
-- Mũ úp sát mày, che mặt.
-- Mặt nhỏ, mắt mày nhỏ.
-- Hai bên đầu trọc.
-- Không có nét riêng.
+## Luật cứng
 
-Bản gốc đẹp vì vẽ tay từng người. Từ giờ, mỗi nhân vật chính là một tệp `nguoi/<ten>.js` có toạ độ riêng cho mặt, tóc, râu, áo, đồ đeo. Chép `hitler.js` làm khung.
+**Tay** (chỗ hay bị chê nhất)
+- Đổi thế tay luôn dùng `KS.dua(từ, đến, u)`, `u` chạy đều 0..1 trong 0,6 tới 0,8 giây. Không trộn x, y; không bọc `u` bằng hàm êm.
+- Không ghi `lan`. Khung tự chọn mặt bàn tay theo hướng. Ghi tay thì dễ bị vặn ngược.
+- Tay chạm vật phải chạm thật: dùng `cham`. Bút chạm giấy, ngón trỏ chạm điểm chỉ, lòng tay đặt lên bàn.
+- Với không tới thì dời người lại gần, không kéo dài tay.
+- Hai tay không làm giống hệt nhau như gương. Tay rảnh thì để buông (bỏ trống `tayT` / `tayP`).
+- Chào luôn bằng tay phải của nhân vật, tức `tayT` (phía trái hình).
+- Khi giơ và hạ tay cao, cánh tay quét ngang sang bên. Chừa khoảng trống bên đó, hoặc cắt cảnh trước khi hạ tay.
 
-`nv.js` chỉ còn dùng cho vai phụ đông người, và cho các hàm dùng chung `NV.rem` (rèm nhung), `NV.tay`, `NV.dat`.
+**Đi**
+- Chỉ dùng `KS.di`, không tự vẽ bước. Đi ngang phải có `than` khoảng 0,7 và `quay` cùng dấu với `huong`.
+- Mặt đất trôi, hoặc người tiến, đúng `DN.vanToc(k)` px mỗi giây. Sai là bàn chân trượt.
+- `KS.di` đã đúng các điều chủ kênh duyệt: chân và tay gần nằm trên, tay xa sau thân, tay duỗi gần thẳng đánh từ vai, lòng bàn tay úp vào đùi, ngón cái hướng về trước. Đừng ghi đè `tayT` / `tayP` khi đi, trừ tay đang ôm đồ.
 
-## Quy tắc nét (đo từ bản gốc)
+**Người trong cảnh**
+- Đứng hay đi thì có đủ chân, bàn chân trên mặt đất, có bóng chân (`DN.nguyenNguoi` lo cả ba). Chỉ cắt nửa người khi có bàn che thật.
+- Ngồi bàn: người, rồi bàn và giấy, rồi `DN.trenBan(tay)`. Cầm tờ giấy hay bảng: `DN.camGiay`, không để cẳng tay đè lên mặt giấy.
+- Đông người: hàng xa vẽ trước và nhỏ hơn, xếp so le, mỗi người lệch `t` và khác mặt, khác áo. Không ai bị che mất mặt.
+- Luôn truyền `t`. Không có `t` thì người đứng đơ.
 
-| Phần | Quy tắc |
+**Nét**
+- Giữ `KS.phang = true`: màu trơn, viền mực, không bóng loáng. Người và nền cùng mức chi tiết.
+- Mọi cảnh phải có nền thật: trời hoặc tường, một lớp xa, một lớp gần, mặt đất. Không để mảng màu trống sau lưng người. Dùng `nen.js` thì đã đủ các lớp.
+- Nền dùng màu thật, trầm và đủ màu. Không loè loẹt, không phủ một tông nâu hay xám lên cả cảnh.
+- Phụ đề tối đa hai dòng, mỗi dòng không quá 26 chữ cái.
+- Tâm trạng nhẹ là chính: `binh`, `am`, `thuong`, `vui`. `vung` và `kien` có nhíu mày: hợp lúc chào, lên đường; dùng khi trò chuyện trông như đang giận. `het` và `cuoi` chỉ dùng đúng lúc cao trào. Không vẽ ký hiệu kiểu emoji (giọt mồ hôi, gân giận, dấu hỏi).
+- Hình chỉ phụ thuộc `t`: không `Math.random`, không `Date`, không biến nhớ giữa các khung.
+- Theo `luat-kenh`: không chữ Hán, không máu, không rung màn hình, không súng chĩa vào người, phụ đề vàng trong dải Y 1200 tới 1550.
+
+## Diễn cho sống
+
+Một hành động đi theo thứ tự: mắt liếc trước 0,1 tới 0,2 giây, rồi đầu quay, rồi vai và tay, cuối cùng mới đổi tâm trạng.
+
+- Mỗi 1,5 tới 2,5 giây có một thay đổi nhỏ: liếc, quay đầu, đổi nét mặt, chuyển tay. Không đổi mọi thứ cùng một lúc.
+- `KS.dien([[0, 'binh'], [1.6, 'vung', .6]], t)` cho nét mặt; `key(t, [[giây, giá trị, thời gian]])` trong khuôn cho `quay`, `cui`, `nhin`, `nga`.
+- Mỗi cảnh dài 3 tới 5 giây (`dai`); tổng các `dai` là độ dài đoạn.
+- Hai người nói chuyện thì quay và nhìn vào nhau. Người nghe cũng phải có phản ứng.
+- Cỡ người: cận cảnh `k` 1,6 tới 2; toàn thân 1 tới 1,25; phía sau 0,55 tới 0,75.
+
+| Muốn diễn | Dùng |
 |---|---|
-| Đầu | Tâm (0,0). Mặt elip khoảng 96×90, nhìn sang phải 3/4, đầu phóng 1,12. Nét mực `#20151e`, dày 6 |
-| Da | Chuyển màu từ má xa (tối) sang phía cửa sổ (sáng). Hai mảng bóng cứng: má xa, và bóng tóc hoặc vành mũ ở phần trên mặt (không đè lên mắt). Thêm một dải sáng hẹp mép trái |
-| Mắt | Bầu dục đen khoảng 10×15, chấm sáng trắng. Liếc bằng cách dịch ngang (`nhin`) |
-| Mày | Nêm dày, phóng 1,25–1,3, xoay theo tâm trạng. Nhíu vào giữa là giận, chếch lên là buồn |
-| Miệng | Nét dày 5. Khi hét thì mở có răng và lưỡi |
-| Mũ | Đặt TRÊN đỉnh đầu, nghiêng khoảng −5°, vành cách mắt xa. Có tóc mai lộ ra hai bên |
-| Áo | Chuyển màu; nửa xa nguồn sáng phủ bóng cứng. Có đủ chi tiết nhận diện: ve, cúc, túi, đai, dây, cầu vai |
-| Tay buông | Vẽ SAU áo, để thân áo không che tay |
-| Tay chỉ vật | Hai đoạn: vai → khuỷu (tì lên bàn) → cổ tay. Cổ tay áo trắng vuông góc với cẳng tay. Bàn tay nằm theo mặt bàn, ngón trỏ duỗi chạm vật. Vẽ SAU đồ vật (`tayRieng: true` rồi `NV_HITLER.tay('chi', o)`) |
+| mỉm cười | `am` (không phải `vui`, `vui` là cười há miệng) |
+| nhớ nhà, thương | `thuong`, đầu hơi ngẩng, liếc xa |
+| nghiêm, lên đường, chào | `vung` |
+| chỉ đường, kể chuyện | `binh` rồi `am` |
+| nghe tin buồn | `lo` rồi `dauxot`, đầu cúi |
+| bất ngờ | `to` (nhẹ), `ngac` (mạnh) trong 0,3 giây rồi đổi |
+| tính toán, nghi ngờ | `ngam`. Đừng dùng cho nhớ nhung vì có nhíu mày |
 
-## Luật kênh áp vào nét này
+## Tự chấm trước khi báo xong
 
-- Không vẽ biểu tượng thù hận (chữ thập ngoặc, đại bàng Quốc xã, phù hiệu SS). Nhận diện bằng tóc, râu, áo; băng tay và phù hiệu mũ để trơn.
-- Không chữ Hán. Không máu.
-- Không rung màn hình.
-- Tay luôn chạm thật vào đồ đang cầm hoặc đang chỉ.
-- Nhân vật thật: ngoại hình theo ảnh tư liệu. Ghi nguồn ảnh tham khảo ở đầu tệp `nguoi/<ten>.js`.
+Nhìn ảnh và trả lời từng câu. Một câu "không" là chưa xong.
 
-## Soát trước khi gửi
+1. Che phụ đề đi, có hiểu cảnh đang kể gì không?
+2. Mỗi bàn tay: đủ ngón, đúng chiều, ngón cái đúng phía, không lòi khỏi tay áo?
+3. Tay có chạm thật vào đồ đang cầm, đang chỉ, đang viết không?
+4. Nền có đủ lớp xa, lớp gần, mặt đất, đúng nơi chốn và thời của câu chuyện? Có mảng nào trống trơn không?
+5. Khi đi: chân nào gần thì nằm trên, hai mũi giày cùng hướng, bàn chân không trượt?
+6. Có tay, đồ vật hay chữ nào che mặt ai không? Phụ đề có đè lên giấy, tay, chân không?
+7. Bảng khung: khung nào cũng khác khung trước, không khung nào tay co rúm hay bật?
+8. Đặt cạnh ảnh mẫu trong `anh/`: có thua về độ sạch, độ sống, màu sắc không?
 
-Chụp từng trạng thái và một cảnh. Phóng to vùng mặt và vùng tay để soát. Các lỗi đã gặp:
+## Chưa làm được, đừng cố
 
-- Mũ che mày.
-- Nắm đấm trông như cái hộp.
-- Tay buông bị áo che.
-- Tay bị mặt bàn che.
-- Tay chỉ không có khuỷu, bàn tay dựng đứng như găng rơi.
+- Đi rồi dừng lại trong một cảnh, chạy, ngồi xổm, quỳ, cưỡi ngựa, quay lưng, nhìn nghiêng hẳn 90 độ, chống cằm. Cách xử lý: cắt sang cảnh khác, che bằng tiền cảnh, hoặc hỏi chủ kênh trước khi thêm vào khung.
+- `NV_NHAN_S` (người dẫn Nhân) chưa khai `quan`, `giay`, nên chỉ đứng hoặc ngồi.
+- Hitler, Trần Phú và `nguoi/nhan.js` là nét vẽ tay cũ, đọc `net-cu.md`.
+
+Đừng sửa `khung-song.js` và `ban-tay.js` khi đang làm một tập. Thấy khung sai thì ghi lại tham số và khung giây, báo chủ kênh.
 
 ## Tệp
 
-- `nguoi/hitler.js`: mẫu vẽ tay.
-- `nguoi/tran-phu.js`: Tổng Bí thư Trần Phú, vẽ theo ảnh tư liệu trước 1930. Nghiên cứu và nguồn trong `nguoi/tran-phu-nghien-cuu.md`. Cảnh mẫu `vi-du/tran-phu-luan-cuong.html` (ảnh `anh/tran-phu-*.jpg`).
-- `nv.js`: bộ ráp cũ, rèm nhung, tay.
-- `vi-du/hitler-ban-do.html`: cảnh mẫu, cần `../../ban-do/ban-do.js`.
-- `vi-du/canh-cung-dinh.html`, `vi-du/bang-nhan-vat.html`: bản thử nét ráp ban đầu.
-
-## Cập nhật 21/12/2026: người dẫn Nhân, quay đầu, ảnh thật (dùng trong tập Trần Phú)
-
-- **Nhân nét mới** `nguoi/nhan.js` (biến `NV_NHAN`): giữ nhận diện Nhân cũ (tóc xoăn bồng có vệt bóng cong, áo đỏ nâu mở, sơ mi trắng,
-  huy chương vàng ruột đỏ bên ngực trái, 2 cúc vàng). `NV_NHAN.ve({ tt, tay, chan, quay, cui, nhin, t })`
-  - `tt`: `vui` | `binh` | `ngac` | `cuoi` | `tram`; `tay`: `xuoi` | `vay` (vẫy) | `giai` (ngửa tay như đang nói) | `hai` (hai tay giơ).
-  - Bảng: `vi-du/nhan-bang.html`, ảnh `anh/nhan-bang.jpg`.
-- **Quay đầu, cúi, ngẩng** (Trần Phú và Nhân): `quay: 1` (3/4 sang phải, mặc định) | `0` (nhìn thẳng ống kính) | `-1` (3/4 sang trái, lật cả đầu);
-  `cui: 1` cúi nhìn xuống, `-1` ngẩng lên; `nhinY` liếc lên xuống. Mắt, mày, mũi, miệng dời theo; nhìn thẳng thì hiện hai tai và mũi giữa mặt.
-  Có thể cho quay dần trong cảnh (vd. hỏi cung: `quay: 1 - 0.85 * eo(pr(t, 1.6, 2.4))` = quay mặt nhìn thẳng ống kính khi nói câu đanh thép).
-  Bảng: `vi-du/quay-dau.html`, ảnh `anh/quay-dau.jpg`.
-- **Ảnh thật trong khung vàng**: xem `theAnh()` trong `tap/tran-phu/canh.js`. Ảnh nhúng base64 trong một tệp .js (`tai-nguyen/anh-that/*.js`)
-  và được giải mã trước trong `preloadImages()` để khung chụp không thiếu ảnh. Ảnh có giấy phép CC BY-SA phải ghi nguồn ngay dưới khung (hai dòng, không tràn khung).
-- **Biểu cảm: bài học** (chủ kênh chê 21/12/2026): bộ 29 biểu cảm kiểu emoji (giọt mồ hôi, dấu hỏi, mắt ><, gân giận, nước mắt chảy dòng, gạch má)
-  bị chê "biến tướng, xấu". Không làm lại kiểu đó. Lần sau làm biểu cảm theo cách skill `banlichsu-nhan-vat-v5` đã duyệt: tham số số
-  (chân mày trong/ngoài, độ vồng, độ mở mí, mí nghiêng cắt bằng clipPath, liếc, khoé miệng, mở miệng, nhếch, má hồng, nếp nhăn),
-  6 tâm trạng trầm / ngầu lạnh / ngầu hét / bình thản / tự hào / đau xót, trộn mượt bằng hàm trộn. Gửi bảng biểu cảm cho chủ kênh duyệt trước khi đưa vào tập.
-
-## Khung nhân vật sống (22/12/2026): khung-song.js + ban-tay.js
-
-Cách mới để dựng nhân vật chính, thay cho việc vẽ tay từng góc mặt. Chủ kênh đã chê hai lần chỗ bàn tay và một lần chỗ áo quần quá bóng bẩy, nên:
-
-- **Mặc định `KS.phang = true`: 2D phẳng.** Áo màu trơn, không nếp vải, không chuyển màu, không bóng loáng, mắt đen một chấm sáng. Nhân vật phải cùng mức chi tiết với cảnh nền;
-  người đẹp hơn cảnh là hỏng. `KS.phang = false` (có đổ khối) chỉ dùng khi chủ kênh yêu cầu.
-- **Đầu là khối 3D chiếu xuống nét phẳng**: `quay` -1..1, `cui` -1..1, `nghieng`, `nhin [x, y]`. Mắt, mũi, tóc, tai, mũ quay theo đúng phối cảnh.
-- **Tâm trạng là con số** (`KS.TT`): binh, tram, kien, ngau, het, vui, cuoi, am, thuong, dauxot, lo, ngac, ngam, nham. `KS.dien([[giây, tên, thời gian chuyển], ...], t)` chuyển mượt.
-- **Bàn tay có xương** (`BT.THE`): nghi, xoe, chi, nam, but, cam, dat, chao, do. Mỗi ngón ba khớp; `BT.tron(a, b, u)` trộn hai thế.
-- **Không ghi `lan` nếu không thật cần.** Góc lăn cổ tay (0 mu, 180 lòng) được chọn theo hướng tay: chỉ lên hoặc ra ngoài thì thấy lòng, chỉ xuống hoặc vào trong thì thấy mu. Trước 22/12 mỗi thế dùng một góc cố định nên có hướng bị vặn ngược; chủ kênh đã chê.
-- Bút luôn chúc ngòi xuống giấy; tay buông luôn rủ thẳng (chỉ ghi `xoay` khi muốn khác). Cỡ bàn tay đã thu nhỏ 18% theo ý chủ kênh (`kb = 1.0`), đừng phóng lại.
-- **Tay**: `tayT` / `tayP` = `{ x, y, kieu, cham, xoay, lan, nguc, tren }`. `cham: 'tro' | 'but' | 'giua' | 'long'` đặt đúng điểm đó vào (x, y); khuỷu tự tính.
-- **Tay trên bàn**: vẽ người đủ trước, vẽ bàn, rồi vẽ lại phần tay dưới mép bàn bằng mặt nạ mép mờ, không cắt thẳng vì lộ vệt chỉ (`trenBan` trong `vi-du/canh-thac.html`).
-- Nhân vật là tệp cấu hình: `nguoi/thac.js` (sinh_vien, bo_doi, mũ cối), `nguoi/nhu-anh.js`. Người mới: chép một tệp rồi đổi `toc.chom`, `toc.chan`, `ham`, `mat`, `may`, `ao`.
-- Nạp theo thứ tự: `ban-tay.js`, `khung-song.js`, `nguoi/<tên>.js`. Bảng soát: `vi-du/khung-song-bang.html?b=cam|quay|dang|tay&ai=thac|nhu_anh`, `vi-du/ban-tay-bang.html`.
-- Ảnh: `anh/khung-song-dang.jpg`, `anh/khung-song-cam.jpg` (14 biểu cảm), `anh/tay-24-dang.jpg` (12 dáng, cả hai bên tay), `anh/ban-tay.jpg`, `anh/canh-thac.jpg`.
-- Hitler, Trần Phú và `nguoi/nhan.js` vẫn là nét cũ. Chưa có dáng chạy.
-- **Cánh tay (làm lại 22/12/2026 sau khi chủ kênh chê "khuỵu khuỵu", "đơ"):** khuỷu tính trong không gian 3D (`khuyu`), z dương là về phía người xem. Tay đưa ra trước thì tự ngắn lại, khuỷu rủ thấp sát hông.
-  Không bao giờ để cánh tay chìa ngang rồi gập vuông xuống. Số liệu: tay buông khuỷu co khoảng 15 độ; tay thấp hơn ngực thì cánh tay dạng dưới 35 độ; bề dày vai : khuỷu : cổ tay khoảng 1 : 0,8 : 0,65.
-  Chỉnh khi cần: `z` độ sâu cổ tay, `khuyu: [x, y, z]` hướng khuỷu rơi.
-- **Hết đơ:** thân tự ngả nhẹ quanh hông (hai nhịp lệch nhau), ngực thở khoảng 4,5 giây một nhịp, vai quay theo đầu khoảng một phần tư, vai nhô khi giơ tay. Bàn tay đang chạm đồ vật thì đứng yên. `nga` là độ nghiêng thân (độ): cho nhân vật ngả khi quay, cười, nghĩ.
-  Mắt liếc trước đầu khoảng 0,1 đến 0,2 giây. Tránh hai tay đối xứng.
-- `nguoi/nhan-song.js` (`NV_NHAN_S`): Nhân trên khung mới, chủ kênh duyệt 22/12/2026.
-
-### Chân bước, tay cầm đồ (22/12/2026)
-
-- Người đứng hay đi phải có đủ chân (`chan: true`), bàn chân đặt trên mặt đất. Chỉ cắt nửa người khi có bàn che thật.
-- Đi bộ: `const d = KS.di(t, { huong })` (0 = đi về phía người xem, ±1 = đi ngang), rồi `KS.ve(NV, { chan: true, ...d.o })` đặt ở `y + d.y * cỡ`. Tay đánh ngược chân, đầu gối gập, chân trụ đứng yên.
-- Cầm tờ giấy, tấm bảng: vẽ cả cánh tay SAU tờ giấy, chỉ vẽ bốn ngón ôm qua mép. Không để cẳng tay đè lên mặt giấy.
-- Tay nghỉ sau bàn: đan hai tay trước bụng (`kieu: 'cam', nguc: true`), không để tay thẳng đuột khuất dưới bàn.
-- Bảng soi: `vi-du/di-bo-bang.html`. Soi mỗi cảnh 6 tới 12 khung trước khi dựng. Ảnh: `anh/di-bo.jpg`.
-- **Đặt vào cảnh:** `dung-nguoi.js` (biến `DN`): `DN.nguyenNguoi` đặt cả người trên mặt đất, có bóng chân và ba lô; `DN.camGiay` cầm giấy đúng lớp. Cảnh đông người: `nguoi/sinh-vien.js` (4 gương mặt, 4 màu áo), xếp so le, hàng xa vẽ trước. Mẫu: `vi-du/dung-nguoi.html`, ảnh `anh/dung-nguoi.jpg`.
-- Muốn chân bước, bộ áo của nhân vật phải khai `quan` (màu quần) và `giay` (hàm vẽ giày), như `nguoi/thac.js`. Như Anh và Nhân chưa khai, nên chỉ đứng yên được.
-
-### Đi ngang và chuyển tay (chủ kênh duyệt 22/12/2026)
-
-`KS.di` đã làm sẵn mọi quy tắc đi bộ dưới đây. Chỉ cần nhớ khi vẽ dáng mới hoặc sửa khung.
-
-- **Lớp vẽ khi đi ngang:** chân và tay gần người xem luôn nằm trên. Tay xa vẽ sau thân. Đi sang phải thì bên gần là bên trái hình. Không đổi lớp theo bước chân, vì nhìn sẽ như đi lùi.
-- **Chân:** hai mũi giày cùng hướng đi, sải trước và sau bằng nhau. Thân xoay theo hướng đi: truyền `than` khoảng 0,7 cùng dấu với `huong`.
-- **Tay:** duỗi gần thẳng, đánh từ vai như con lắc, ra trước 27 độ và ra sau 21 độ, ngược nhịp với chân. Không gập khuỷu, không bẻ cổ tay.
-- **Bàn tay:** lòng bàn tay luôn úp vào đùi, ngón cái hướng về trước. Đi ngang thì tay gần thấy mu, tay xa thấy lòng và nắm hờ. Đi về phía người xem thì thấy cạnh ngón cái.
-- **Mặt đất** trôi khớp với bước chân: khoảng 273 px mỗi giây ở cỡ 1,2 và nhịp mặc định. Đổi cỡ thì nhân theo tỉ lệ.
-- **Chuyển tay giữa hai thế:** `tayT: KS.dua('buong', { x, y, kieu, cham }, u)`. `u` chạy đều từ 0 tới 1 trong 0,6 tới 0,8 giây, không bọc hàm gia tốc. Hàm này xoay hai xương nên vai đi trước, bàn tay tới sau. Không trộn thẳng x, y vì tay sẽ co rúm qua ngực.
-- **Tay viết:** `KS.viet(t, a, b)` trả về `{ x, y }` để cộng vào điểm đặt bút; hết dòng thì nhấc bút rồi lướt về đầu dòng.
-- **Tay chạm đầu hoặc mũ:** thêm `neo: [X, Y, Z]` vào đích để tay đi theo đầu khi đầu quay. Chào: `[-97, -42, 62]`; chạm vành mũ cối: `[97, -42, 52]`.
-- Bảng soi: `vi-du/chuyen-tay-bang.html` (chào, chạm mũ, vẫy, viết; mỗi động tác 8 khung). Ảnh: `anh/chuyen-tay.jpg`.
-- Động tác mới thì quay một đoạn ngắn cho chủ kênh xem trước khi đưa vào skill.
+| Tệp | Dùng để |
+|---|---|
+| `khuon/canh-mau.html` | Khuôn cảnh, chép để bắt đầu |
+| `khuon/nhan-vat-mau.js`, `khuon/nhan-vat-nu-mau.js` | Khuôn nhân vật nam, nữ, có chú thích từng mục |
+| `nen.js` (`NEN`) | Nền trọn cảnh và đồ vật dựng sẵn |
+| `tham-so.md` | Mọi tham số, bản đồ toạ độ, công thức tay đã kiểm |
+| `cong-cu/xem.py`, `soat.js` | Chụp bảng khung, máy soát lỗi. Cần Python 3, Edge hoặc Chrome, và thư mục `../ve-nhan-vat/cong-cu` bên cạnh. Chạy lệnh từ thư mục skill này |
+| `khung-song.js` (`KS`), `ban-tay.js` (`BT`), `dung-nguoi.js` (`DN`) | Khung xương, bàn tay, đặt người vào cảnh |
+| `nguoi/thac.js`, `nhu-anh.js`, `nhan-song.js`, `sinh-vien.js` | Nhân vật có sẵn: thanh niên và bộ đội, nữ sinh, người dẫn Nhân, bốn mặt cho cảnh đông |
+| `vi-du/` | Bảng soi: `the-tay`, `nen-bang`, `di-bo-bang`, `chuyen-tay-bang`, `dung-nguoi`, `khung-song-bang.html?b=cam\|quay\|dang\|tay&ai=thac\|nhu_anh`, cảnh hoàn chỉnh `canh-thac.html` |
+| `net-cu.md` | Cách vẽ tay cũ |

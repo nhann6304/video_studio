@@ -2,7 +2,9 @@
 
 Bộ công cụ dựng hình cho kênh YouTube **Bàn Lịch Sử** (@banlichsu): video lịch sử Việt Nam dạng hoạt hình vector 2D, vẽ hoàn toàn bằng code. Mỗi tập là một trang `video.html` vẽ SVG theo thời gian, xuất video bằng Edge headless + ffmpeg.
 
-Hiện repo có **skill vẽ nhân vật** (`ve-nhan-vat`): thư viện `characters.js` (biến toàn cục `BLS`) vẽ người dẫn chuyện Nhân, Chủ tịch Hồ Chí Minh, Trần Thủ Độ, Gia Long, Nguyễn Ánh, Lý Thường Kiệt, lính, dân..., kèm hướng dẫn để AI tự làm phác thảo nhân vật mới đúng nét kênh (kiểu Short Gia Long).
+> **AI mới vào repo:** đọc `AGENTS.md` trước. Nhân vật cho tập mới dùng skill `nhan-vat-cung-dinh` (có khuôn cảnh để chép, công thức tay và máy soát lỗi). Phần dưới đây mô tả nét cũ `ve-nhan-vat`.
+
+Repo có **skill vẽ nhân vật nét cũ** (`ve-nhan-vat`): thư viện `characters.js` (biến toàn cục `BLS`) vẽ người dẫn chuyện Nhân, Chủ tịch Hồ Chí Minh, Trần Thủ Độ, Gia Long, Nguyễn Ánh, Lý Thường Kiệt, lính, dân..., kèm hướng dẫn để AI tự làm phác thảo nhân vật mới đúng nét kênh (kiểu Short Gia Long).
 
 ![Bảng nhân vật](.claude/skills/ve-nhan-vat/anh/xem-truoc.png)
 
@@ -85,4 +87,5 @@ Video, tệp giọng, nhạc, ảnh chụp từ video YouTube, khoá API, mật 
 - `.claude/skills/nang-cap-hinh/`: thư viện `nang-cap.js` (biến `NCH`) thêm ánh sáng theo bầu không khí, tia sáng, viền sáng nhân vật, bụi bay, tiền cảnh, camera đẩy chậm, giấy bản đồ; `kiem-hinh.py` soát mp4 trước khi đăng (khung đứng yên, khung đen, cảnh dài, đoạn tối).
 - `.claude/skills/nhan-vat-cung-dinh/`: thêm người dẫn Nhân nét mới (`nguoi/nhan.js`), tay với `nguoi/tay-truoc.js`, quay đầu, cúi, ngẩng.
 - `.claude/skills/nhan-vat-cung-dinh/`: thêm khung nhân vật sống (`khung-song.js`, `ban-tay.js`): 2D phẳng, đầu quay thật, 14 biểu cảm, bàn tay có khớp tự xoay đúng chiều. Nhân vật mẫu: Nguyễn Văn Thạc, Như Anh. Có chân biết bước (`KS.di`), đặt người vào cảnh và cầm giấy (`dung-nguoi.js`), đoàn sinh viên, người dẫn Nhân trên khung mới.
+- `.claude/skills/nhan-vat-cung-dinh/` viết lại để AI mới đọc là làm được: khuôn cảnh `khuon/canh-mau.html`, khuôn nhân vật nam và nữ, thế tay gọi bằng tên (`DN.tay`), nền dựng sẵn (`nen.js`), máy soát lỗi (`cong-cu/xem.py --soat`), bảng tham số `tham-so.md`.
 - `tap/tran-phu/`: tập Trần Phú, kèm bộ dựng video trên Mac (`render-mac.mjs`, `nhan_dang.py`, `tao_loi.py`, `lam_deu_giong.py`, `tron_tieng.py`).

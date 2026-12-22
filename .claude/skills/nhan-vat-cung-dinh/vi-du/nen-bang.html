@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Bảng nền dựng sẵn: nen.js</title>
+<body style="margin:0;background:#cfd6c0"><div id="x"></div>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../nen.js"></script>
+<script>
+const chu = (s, x, y) => `<text x="${x}" y="${y}" font-family="Be Vietnam Pro,Segoe UI,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="middle">${s}</text>`;
+let s = ''; [['langQue(t)', NEN.langQue(2)], ['langQue(t, { cong: 300 })', NEN.langQue(2, { cong: 300 })], ['rung(t, { linh: true })', NEN.rung(2, { linh: true })], ['phongDem(t) + ban + denDau', (n => ({ sau: n.sau + NEN.ban(1130) + NEN.denDau(880, 1236, 2), truoc: '' }))(NEN.phongDem(2))], ['thuVien(t) + ban', (n => ({ sau: n.sau + NEN.ban(1130), truoc: '' }))(NEN.thuVien(2))]].forEach(([ten, n], i) => { s += `<svg x="${8 + i * 379}" y="8" width="368" height="654" viewBox="0 0 1080 1920">${n.sau}${n.truoc}</svg>` + chu(ten, 192 + i * 379, 692); });
+[['tre', NEN.tre(0, 0, .5, 1)], ['nhaTranh', NEN.nhaTranh(0, 0, .55)], ['chuoi', NEN.chuoi(0, 0, .6, 1)], ['cay', NEN.cay(0, 0, .62)], ['hangRao', G0(NEN.hangRao(-90, 60, 0))], ['cong', NEN.cong(0, 0).replace(/^/, '<g transform="scale(.28)">') + '</g>'], ['nhaPho', NEN.nhaPho(-75, 0, 150, 150)], ['bui', NEN.bui(0, 0, .9)], ['linhXa', '<g transform="translate(0 -100)">' + NEN.linhXa(0, 0, .6, .3, 1) + '</g>'], ['denDau', NEN.denDau(0, 0, 1).replace(/^/, '<g transform="scale(.7)">') + '</g>']].forEach(([ten, v], i) => { const x = 100 + i * 189; s += `<g transform="translate(${x} 960)">${v}</g>` + chu(ten, x, 996); });
+function G0(v) { return v; }
+document.getElementById('x').innerHTML = `<svg width="1900" height="1010">${s}</svg>`;
+</script>
