@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Bảng chuyển tay: chào, chạm mũ, vẫy, viết (mỗi hàng 8 khung liên tiếp)</title>
+<body style="margin:0;background:#cfd6c0"><div id="x"></div>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/nhan-song.js"></script>
+<script>
+const L = { ao: 'bo_doi', mu: 'coi' }, NGHI = { x: -22, y: 244, kieu: 'cam', cham: 'long', nguc: true };
+const HANG = [
+  u => [NV_THAC, { ...L, tayT: KS.dua('buong', { x: -92, y: -46, neo: [-97, -42, 62], kieu: 'chao', cham: 'giua', xoay: 18, tren: true, z: 0 }, u) }],
+  u => [NV_THAC, { ...L, tayP: KS.dua('buong', { x: 90, y: -52, neo: [97, -42, 52], kieu: 'cam', cham: 'giua', tren: true, xoay: -14 }, u) }],
+  u => [NV_NHAN_S, { tayT: KS.dua(NGHI, { x: -160, y: 34, kieu: 'xoe', cham: 'long' }, u), tayP: { x: 32, y: 250, kieu: 'cam', cham: 'long', nguc: true } }],
+  u => { const n = KS.viet(u * 2.38, -14, 36); return [NV_THAC, { cui: .6, tayT: { x: n.x, y: 262 + n.y, kieu: 'but', cham: 'but' }, tayP: { x: 84, y: 266, kieu: 'dat', cham: 'long' } }]; },
+];
+let s = ''; HANG.forEach((h, r) => { for (let i = 0; i < 8; i++) { const [nv, o] = h(i / 7); s += `<g transform="translate(${130 + i * 235} ${115 + r * 300}) scale(.62)">${KS.ve(nv, { t: 0, tt: 'binh', ...o })}</g>`; } });
+document.getElementById('x').innerHTML = `<svg width="1900" height="1220">${s}</svg>`;
+</script>

@@ -112,3 +112,18 @@ Cách mới để dựng nhân vật chính, thay cho việc vẽ tay từng gó
 - Bảng soi: `vi-du/di-bo-bang.html`. Soi mỗi cảnh 6 tới 12 khung trước khi dựng. Ảnh: `anh/di-bo.jpg`.
 - **Đặt vào cảnh:** `dung-nguoi.js` (biến `DN`): `DN.nguyenNguoi` đặt cả người trên mặt đất, có bóng chân và ba lô; `DN.camGiay` cầm giấy đúng lớp. Cảnh đông người: `nguoi/sinh-vien.js` (4 gương mặt, 4 màu áo), xếp so le, hàng xa vẽ trước. Mẫu: `vi-du/dung-nguoi.html`, ảnh `anh/dung-nguoi.jpg`.
 - Muốn chân bước, bộ áo của nhân vật phải khai `quan` (màu quần) và `giay` (hàm vẽ giày), như `nguoi/thac.js`. Như Anh và Nhân chưa khai, nên chỉ đứng yên được.
+
+### Đi ngang và chuyển tay (chủ kênh duyệt 22/12/2026)
+
+`KS.di` đã làm sẵn mọi quy tắc đi bộ dưới đây. Chỉ cần nhớ khi vẽ dáng mới hoặc sửa khung.
+
+- **Lớp vẽ khi đi ngang:** chân và tay gần người xem luôn nằm trên. Tay xa vẽ sau thân. Đi sang phải thì bên gần là bên trái hình. Không đổi lớp theo bước chân, vì nhìn sẽ như đi lùi.
+- **Chân:** hai mũi giày cùng hướng đi, sải trước và sau bằng nhau. Thân xoay theo hướng đi: truyền `than` khoảng 0,7 cùng dấu với `huong`.
+- **Tay:** duỗi gần thẳng, đánh từ vai như con lắc, ra trước 27 độ và ra sau 21 độ, ngược nhịp với chân. Không gập khuỷu, không bẻ cổ tay.
+- **Bàn tay:** lòng bàn tay luôn úp vào đùi, ngón cái hướng về trước. Đi ngang thì tay gần thấy mu, tay xa thấy lòng và nắm hờ. Đi về phía người xem thì thấy cạnh ngón cái.
+- **Mặt đất** trôi khớp với bước chân: khoảng 273 px mỗi giây ở cỡ 1,2 và nhịp mặc định. Đổi cỡ thì nhân theo tỉ lệ.
+- **Chuyển tay giữa hai thế:** `tayT: KS.dua('buong', { x, y, kieu, cham }, u)`. `u` chạy đều từ 0 tới 1 trong 0,6 tới 0,8 giây, không bọc hàm gia tốc. Hàm này xoay hai xương nên vai đi trước, bàn tay tới sau. Không trộn thẳng x, y vì tay sẽ co rúm qua ngực.
+- **Tay viết:** `KS.viet(t, a, b)` trả về `{ x, y }` để cộng vào điểm đặt bút; hết dòng thì nhấc bút rồi lướt về đầu dòng.
+- **Tay chạm đầu hoặc mũ:** thêm `neo: [X, Y, Z]` vào đích để tay đi theo đầu khi đầu quay. Chào: `[-97, -42, 62]`; chạm vành mũ cối: `[97, -42, 52]`.
+- Bảng soi: `vi-du/chuyen-tay-bang.html` (chào, chạm mũ, vẫy, viết; mỗi động tác 8 khung). Ảnh: `anh/chuyen-tay.jpg`.
+- Động tác mới thì quay một đoạn ngắn cho chủ kênh xem trước khi đưa vào skill.

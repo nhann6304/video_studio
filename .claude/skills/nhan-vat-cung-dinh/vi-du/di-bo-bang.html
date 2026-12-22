@@ -4,6 +4,6 @@
 <script>
 // hàng 1: đi về phía người xem · hàng 2: đi sang phải · hàng 3: đi sang trái · hàng 4: đứng
 let s = '';
-[[0, { ao: 'bo_doi', mu: 'coi' }], [1, {}], [-1, { ao: 'bo_doi', mu: 'coi' }]].forEach(([h, a], r) => { for (let i = 0; i < 8; i++) { const d = KS.di(i / 8 / .92, { huong: h }); s += `<g transform="translate(${120 + i * 235} ${120 + r * 460}) scale(.62)"><path d="M-170 511H170" stroke="#6b5030" stroke-width="5"/><g transform="translate(0 ${d.y})">${KS.ve(NV_THAC, { t: 0, tt: 'binh', chan: true, quay: h * .75, than: h * .3, ...a, ...d.o })}</g></g>`; } });
+[[0, { ao: 'bo_doi', mu: 'coi' }], [1, {}], [-1, { ao: 'bo_doi', mu: 'coi' }]].forEach(([h, a], r) => { for (let i = 0; i < 8; i++) { const d = KS.di(i / 8 / .92, { huong: h }); s += `<g transform="translate(${120 + i * 235} ${120 + r * 460}) scale(.62)"><path d="M-170 511H170" stroke="#6b5030" stroke-width="5"/><g transform="translate(0 ${d.y})">${KS.ve(NV_THAC, { t: 0, tt: 'binh', chan: true, quay: h * .75, than: h * .75, ...a, ...d.o })}</g></g>`; } });
 document.getElementById('x').innerHTML = `<svg width="1900" height="1400">${s}</svg>`;
 </script>

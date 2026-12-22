@@ -81,7 +81,7 @@
       if (!o.phang && d.i !== 4 && d.gap < 60) { const j = d.q[1], k = d.q[2], vx = k[0] - a[0], vy = k[1] - a[1], l = Math.hypot(vx, vy) || 1; if (l > 12 && mu) r += P(`M${f1(j[0] - vy / l * 2.4)} ${f1(j[1] + vx / l * 2.4)}L${f1(j[0] + vy / l * 1.6)} ${f1(j[1] - vx / l * 1.6)}`, 'none', net, 1.8, 'opacity="0.55"'); }
     }
     // nối cổ tay liền với cẳng tay
-    r += P(bao([[-7, 0, 8.4], [2, 0, 9.4]]), da, null);
+    const gc = (o.gapCo || 0) * R; r += P(bao([[-7 * Math.cos(gc), 7 * Math.sin(gc), 8.2], [2, 0, 9]]), da, null);   // miếng nối nằm theo hướng CẲNG TAY, nên gập cổ tay không lòi cục da
     if (!o.phang && mu && T.n[1][0] < 48) r += [0, 1, 2].map(i => { const q = Q([GOC[i][0] - 2, (GOC[i][1] + GOC[i + 1][1]) / 2, 2]), w = Q([GOC[i][0] - 9, (GOC[i][1] + GOC[i + 1][1]) / 2 * 0.9, 2]); return P(`M${f1(q[0])} ${f1(q[1])}L${f1(w[0])} ${f1(w[1])}`, 'none', net, 1.7, 'opacity="0.35"'); }).join('');
     return { s: r, diem };
   }
