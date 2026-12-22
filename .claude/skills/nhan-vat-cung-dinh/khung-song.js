@@ -1,0 +1,280 @@
+/*
+ * khung-song.js — khung nhân vật "sống" cho nét cung đình (biến KS). Bản nâng cấp 22/12/2026.
+ *
+ * Khác các tệp vẽ tay trước (tran-phu.js, nhan.js):
+ *   1. Đầu là một khối tròn thật: mắt, mày, mũi, miệng, chân tóc vẽ ở mặt thẳng rồi CHIẾU lên khối, nên quay trái phải,
+ *      cúi ngẩng tới góc nào cũng đúng phối cảnh, tóc và tai quay theo đầu.
+ *   2. Biểu cảm là con số (theo skill banlichsu-nhan-vat-v5): mí, mày, khoé miệng, kèm cả tư thế đầu và vai. Trộn mượt bằng KS.tron.
+ *   3. Tay hai đoạn có khuỷu (tự tính khuỷu từ điểm đặt tay), bàn tay có ngón, nhiều thế.
+ *   4. Một nguồn sáng: bóng lưỡi liềm ở mép khuất, bóng tóc đổ lên trán, bóng cằm đổ lên cổ, viền sáng ấm.
+ * KS.phang = true (mặc định, chủ kênh chọn 22/12/2026): 2D phẳng cho khớp cảnh nền của clip — màu trơn, không chuyển màu, không nếp vải, không bóng loáng.
+ *   KS.phang = false: bản có đổ khối, chỉ dùng cho ảnh bìa hay cận cảnh đặc biệt.
+ * Không ký hiệu kiểu emoji. Chỉ phụ thuộc t (không Math.random, không Date).
+ *
+ * KS.ve(NV, o) trả chuỗi SVG. NV: cấu hình nhân vật (nguoi/thac.js, nguoi/nhu-anh.js). Gốc (0,0) = tâm đầu; vai y≈150, hông y≈300, bàn chân y≈500.
+ *   o.tt     tên tâm trạng hoặc đối tượng từ KS.tron(a, b, u)
+ *   o.quay   -1 (3/4 trái) .. 0 (thẳng) .. 1 (3/4 phải), quá 1 được (tối đa 1.6)      o.cui  -1 ngẩng .. 1 cúi
+ *   o.nghieng độ nghiêng đầu     o.nhin [x, y] liếc -1..1     o.than -1..1 xoay thân
+ *   o.tayT / o.tayP  tay phía TRÁI / PHẢI người xem: { x, y, kieu, xoay, gap } ; bỏ trống = buông tự nhiên ; false = không vẽ
+ *   o.chan true = vẽ chân     o.sang 1 | -1 phía có đèn     o.t giây (thở, chớp mắt, tóc đưa)     o.ao tên bộ đồ     o.mu tên mũ
+ * KS.lop(NV, o) trả { nguoi, tayT, tayP } để vẽ tay SAU mặt bàn, tờ giấy.
+ */
+(function (root) {
+  const INK = '#20151e', TOI = '#120e17';
+  const f1 = v => (Math.round(v * 10) / 10).toString();
+  const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lp = (a, b, u) => a + (b - a) * u;
+  let U = 0; const id = p => `ks${p}${++U}`;
+  const P = (d, fill = 'none', st = INK, w = 4, ex = '') => `<path d="${d}" fill="${fill || 'none'}"${st ? ` stroke="${st}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''} ${ex}/>`;
+  const E = (x, y, rx, ry, fill, st = null, w = 3, ex = '') => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(Math.max(0.1, ry))}" fill="${fill}"${st ? ` stroke="${st}" stroke-width="${w}"` : ''} ${ex}/>`;
+  const G = (s, tr, ex = '') => `<g${tr ? ` transform="${tr}"` : ''} ${ex}>${s}</g>`;
+  let KSx = null; const ph = () => KSx.phang;
+  const LG = (x1, y1, x2, y2, ...c) => { if (ph()) return ['', c[c.length >> 1]]; const i = id('g'); return [`<defs><linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${c.map((v, k) => `<stop offset="${(k / (c.length - 1)).toFixed(2)}" stop-color="${v}"/>`).join('')}</linearGradient></defs>`, `url(#${i})`]; };
+  const clip = (d, inner, rule = '') => { const i = id('c'); return `<defs><clipPath id="${i}"><path d="${d}"${rule ? ` clip-rule="${rule}"` : ''}/></clipPath></defs><g clip-path="url(#${i})">${inner}</g>`; };
+  // đường cong mượt qua các điểm (Catmull-Rom)
+  function muot(p, kin = true, k = 1) {
+    const n = p.length, g = i => kin ? p[(i + n) % n] : p[cl(i, 0, n - 1)];
+    let d = `M${f1(p[0][0])} ${f1(p[0][1])}`;
+    for (let i = 0; i < (kin ? n : n - 1); i++) { const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2), q = k / 6;
+      d += `C${f1(b[0] + (c[0] - a[0]) * q)} ${f1(b[1] + (c[1] - a[1]) * q)} ${f1(c[0] - (e[0] - b[0]) * q)} ${f1(c[1] - (e[1] - b[1]) * q)} ${f1(c[0])} ${f1(c[1])}`; }
+    return d + (kin ? 'Z' : '');
+  }
+
+  // ======================= TÂM TRẠNG =======================
+  // mT/mN: đầu trong / đầu ngoài chân mày (- lên, + xuống); mC: độ vồng; mi: mở mắt; miN: mí nghiêng (+ quyết, - buồn); duoi: mí dưới đẩy lên (cười thật)
+  // lx, ly: liếc; cuoi -1..1; mo 0..2 há; lech nhếch; ma má hồng; nep nếp mày; uot mắt long lanh; dau: [nghiêng độ, cúi]; vai: + rụt lên, - xuôi xuống
+  const TT = {
+    binh:   { mT: 0, mN: 0, mC: -4, mi: 0.96, miN: 0, duoi: 0, lx: 0, ly: 0, cuoi: 0.3, mo: 0, lech: 0, ma: 0.5, nep: 0, uot: 0, dn: 0, dc: 0, vai: 0 },
+    tram:   { mT: 3, mN: 3, mC: -2, mi: 0.62, miN: -1.5, duoi: 0, lx: 0, ly: 0.5, cuoi: -0.25, mo: 0, lech: 0, ma: 0.25, nep: 0.35, uot: 0, dn: -3, dc: 0.3, vai: -3 },
+    kien:   { mT: 8, mN: -5, mC: 0, mi: 0.8, miN: 3.2, duoi: 0.08, lx: 0, ly: 0, cuoi: -0.05, mo: 0, lech: 0, ma: 0.4, nep: 0.5, uot: 0, dn: 0, dc: -0.12, vai: 2 },
+    ngau:   { mT: 8, mN: -7, mC: 1, mi: 0.62, miN: 3.6, duoi: 0.1, lx: 0.3, ly: 0, cuoi: 0.35, mo: 0, lech: 1, ma: 0.3, nep: 0.4, uot: 0, dn: 4, dc: 0.12, vai: 0 },
+    het:    { mT: 13, mN: -10, mC: 2, mi: 0.92, miN: 5.5, duoi: 0.2, lx: 0, ly: 0, cuoi: 0, mo: 2, lech: 0, ma: 0.9, nep: 0.8, uot: 0, dn: 0, dc: -0.1, vai: 6 },
+    vui:    { mT: -5, mN: -3, mC: -7, mi: 0.94, miN: 0, duoi: 0.24, lx: 0, ly: 0, cuoi: 1, mo: 0.8, lech: 0, ma: 0.95, nep: 0, uot: 0, dn: 4, dc: -0.1, vai: 2 },
+    cuoi:   { mT: -7, mN: -3, mC: -9, mi: 0, miN: 0, duoi: 0, lx: 0, ly: 0, cuoi: 1, mo: 1.25, lech: 0, ma: 1.1, nep: 0, uot: 0, dn: 6, dc: -0.2, vai: 5 },
+    am:     { mT: -5, mN: 1, mC: -5, mi: 0.78, miN: -0.8, duoi: 0.2, lx: 0, ly: 0, cuoi: 0.75, mo: 0, lech: 0.2, ma: 0.85, nep: 0, uot: 0.25, dn: 5, dc: 0.08, vai: -2 },
+    thuong: { mT: -8, mN: 3, mC: -3, mi: 0.7, miN: -2.4, duoi: 0.1, lx: 0, ly: 0.2, cuoi: 0.35, mo: 0, lech: 0, ma: 0.7, nep: 0.2, uot: 0.8, dn: -6, dc: 0.15, vai: -3 },
+    dauxot: { mT: -11, mN: 6, mC: -1, mi: 0.52, miN: -4, duoi: 0.15, lx: 0, ly: 0.7, cuoi: -0.7, mo: 0, lech: 0, ma: 0.4, nep: 0.7, uot: 1, dn: -8, dc: 0.45, vai: -6 },
+    lo:     { mT: -9, mN: 4, mC: -2, mi: 0.92, miN: -1.6, duoi: 0, lx: 0.4, ly: 0, cuoi: -0.35, mo: 0, lech: 0.35, ma: 0.35, nep: 0.45, uot: 0.2, dn: -3, dc: 0, vai: 5 },
+    ngac:   { mT: -15, mN: -12, mC: -6, mi: 1.12, miN: 0, duoi: 0, lx: 0, ly: 0, cuoi: 0, mo: 0.6, lech: 0, ma: 0.5, nep: 0, uot: 0, dn: 0, dc: -0.25, vai: 6 },
+    ngam:   { mT: 0, mN: -3, mC: -4, mi: 0.8, miN: 0.6, duoi: 0, lx: 0.75, ly: -0.8, cuoi: 0.05, mo: 0, lech: 0.5, ma: 0.4, nep: 0.2, uot: 0, dn: 7, dc: -0.22, vai: 0 },
+    nham:   { mT: -3, mN: 3, mC: -4, mi: 0, miN: 0, duoi: 0, lx: 0, ly: 0, cuoi: 0.25, mo: 0, lech: 0, ma: 0.4, nep: 0, uot: 0, dn: -4, dc: 0.3, vai: -4 },
+  };
+  const TEN = { binh: 'bình thản', tram: 'trầm', kien: 'kiên định', ngau: 'ngầu lạnh', het: 'hét', vui: 'vui', cuoi: 'cười lớn', am: 'ấm áp', thuong: 'thương nhớ', dauxot: 'đau xót', lo: 'lo', ngac: 'ngạc nhiên', ngam: 'ngẫm nghĩ', nham: 'nhắm mắt' };
+  const lay = x => typeof x === 'object' && x ? x : (TT[x] || TT.binh);
+  const tron = (a, b, u) => { const A = lay(a), B = lay(b), k = cl(u), r = {}; for (const n in A) r[n] = lp(A[n], B[n], k); return r; };
+  // dòng diễn: [[giây, tâm trạng, thời gian chuyển], ...] → tâm trạng tại t (chuyển mượt, hơi vọt nhẹ rồi về)
+  function dien(ds, t) { let r = lay(ds[0][1]); for (let i = 1; i < ds.length; i++) { const [t0, tt, d = 0.45] = ds[i]; if (t < t0) break; const x = cl((t - t0) / d); r = tron(r, tt, 1 - Math.pow(1 - x, 3)); } return r; }
+
+  // ======================= KHỐI ĐẦU =======================
+  const RX = 88, RY = 94, RZ = 86;
+  function mayChieu(quay, cui) {
+    const y = quay * 0.56, p = cui * 0.36, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
+    const C = (u, v, k = 1) => { const a = u / RX, b = v / RY, r = a * a + b * b, z = r < 1 ? Math.sqrt(1 - r) : 0;
+      const X = u * k, Y = v * k, Z = z * RZ * k, x = X * cy + Z * sy, z1 = Z * cy - X * sy; return [x, Y * cp + z1 * sp, z1 * cp - Y * sp]; };
+    // chiếu cả một chuỗi path viết ở mặt thẳng (lệnh hoa M L Q C Z)
+    C.d = (d, k = 1) => d.replace(/(-?[\d.]+(?:e-?\d+)?)[ ,]+(-?[\d.]+(?:e-?\d+)?)/g, (_, u, v) => { const q = C(+u, +v, k); return f1(q[0]) + ' ' + f1(q[1]); });
+    C.p = (X, Y, Z) => { const x = X * cy + Z * sy, z1 = Z * cy - X * sy; return [x, Y * cp + z1 * sp, z1 * cp - Y * sp]; };   // điểm 3D bất kỳ (mũ)
+    C.sy = sy; C.sp = sp; return C;
+  }
+  function vienMat(NV, C) {   // đường viền mặt: má, hàm, cằm đổi theo góc quay
+    const h = NV.ham ?? 0.16, pts = [];
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, sx = Math.sin(a), sv = -Math.cos(a);
+      let x = sx * RX, y = sv * RY; const w = Math.max(0, sv);
+      x *= 1 - h * w * w; x += C.sy * 17 * w * w;
+      const cung = Math.sign(sx) === Math.sign(C.sy) ? Math.abs(C.sy) : 0;     // phía mặt quay tới: gò má nhô, hốc mắt lõm nhẹ
+      x += Math.sign(sx) * cung * (7 * Math.exp(-Math.pow((y - 34) / 20, 2)) - 5 * Math.exp(-Math.pow((y + 4) / 15, 2)));
+      y += (NV.cam || 0) * Math.pow(w, 6) + C.sp * 5 * w;
+      pts.push([x, y]); }
+    return muot(pts);
+  }
+
+  // ======================= MẮT, MÀY, MŨI, MIỆNG (viết ở mặt thẳng rồi chiếu) =======================
+  const elip = (x, y, rx, ry) => { const k = 0.5523; return `M${x - rx} ${y}C${x - rx} ${y - ry * k} ${x - rx * k} ${y - ry} ${x} ${y - ry}C${x + rx * k} ${y - ry} ${x + rx} ${y - ry * k} ${x + rx} ${y}C${x + rx} ${y + ry * k} ${x + rx * k} ${y + ry} ${x} ${y + ry}C${x - rx * k} ${y + ry} ${x - rx} ${y + ry * k} ${x - rx} ${y}Z`; };
+  function mat(NV, C, p, o, s, chop) {   // s = -1 mắt trái, 1 mắt phải (phía người xem)
+    const M = NV.mat, cx = s * M.x, cy = M.y, rx = M.rx, ry = M.ry * (p.mi > 1 ? p.mi : 1);
+    const mo = cl(p.mi) * (1 - 0.28 * Math.max(0, C.sp / 0.35)) * (1 - chop);
+    const nu = NV.mi_dai || 0;
+    if (mo < 0.13) {   // nhắm: cười thì cong lên, còn lại là hàng mi khép
+      const cong = p.cuoi > 0.6 ? -ry * 0.85 : ry * 0.42, y = cy + (p.cuoi > 0.6 ? ry * 0.3 : ry * 0.25);
+      let r = P(C.d(`M${cx - rx * 1.3} ${y}Q${cx} ${y + cong} ${cx + rx * 1.3} ${y}`), 'none', TOI, 5.5);
+      if (nu) r += P(C.d(`M${cx + s * rx * 1.25} ${y}L${cx + s * rx * 1.75} ${y + (cong < 0 ? 3 : 5)}M${cx + s * rx * 0.75} ${y + cong * 0.4}L${cx + s * rx * 1.15} ${y + cong * 0.4 + 7}`), 'none', TOI, 3.2);
+      return r;
+    }
+    const lx = cl(p.lx + (o.nhin ? o.nhin[0] : 0), -1.2, 1.2) * rx * 0.62, ly = cl(p.ly + (o.nhin ? o.nhin[1] : 0), -1.2, 1.2) * ry * 0.3;
+    const ex = cx + lx, ey = cy + ly;
+    const top = ey - ry * 1.02 + (1 - Math.min(1, mo)) * 1.75 * ry;
+    const tr = cx - s * rx * 1.75 + lx * 0.5, ng = cx + s * rx * 1.75 + lx * 0.5, yT = top + p.miN * 1.5, yN = top - p.miN * 1.5, vong = ry * 0.24 * mo;
+    const day = cy + ry * 1.05 - p.duoi * ry * 1.1, duoiCong = p.duoi > 0.03 ? ry * 0.55 * Math.min(1, p.duoi * 4) : -ry * 0.6;
+    const vung = C.d(`M${ng} ${yN + vong}Q${(tr + ng) / 2} ${(yT + yN) / 2 - vong} ${tr} ${yT + vong}L${tr} ${day + 4}Q${cx} ${day - duoiCong} ${ng} ${day + 4}Z`);
+    let trong = P(C.d(elip(ex, ey, rx, ry)), TOI, null) + (ph() ? '' : P(C.d(elip(ex, ey + ry * 0.5, rx * 0.6, ry * 0.32)), NV.mauMat || '#6b4431', null, 0, `opacity="${f1(0.9 * cl((mo - 0.6) / 0.3) * cl(1 - p.duoi * 2.6))}"`));
+    const L = o.sang || 1;
+    trong += P(C.d(elip(ex + L * rx * 0.34, Math.max(ey - ry * 0.4, Math.min(top + ry * 0.5, ey + ry * 0.3)), rx * 0.34, ry * 0.26)), '#fff', null) + (ph() ? '' : P(C.d(elip(ex - L * rx * 0.36, ey + ry * 0.42, rx * 0.17, ry * 0.12)), '#fff', null, 0, 'opacity="0.85"'));
+    if (p.uot > 0.05) trong += P(C.d(elip(ex - L * rx * 0.1, ey + ry * (0.6 + 0.03 * Math.sin((o.t || 0) * 5)), rx * 0.42, ry * 0.1)), '#fff', null, 0, `opacity="${f1(0.9 * p.uot)}"`);   // ngấn nước: một vệt sáng nhỏ ở đáy mắt
+    let r = clip(vung, trong);
+    // mí trên: nét dày ôm sát vòm mắt; mắt khép bớt thì đi theo đường mí
+    const yy = x => { const q = (x - tr) / (ng - tr); return lp(yT, yN, q) + vong - 4 * q * (1 - q) * vong; };
+    const vomMat = x => { const q = cl((x - ex) / rx, -1, 1); return ey - ry * Math.sqrt(Math.max(0, 1 - q * q)); };
+    const hang = []; for (let i = 0; i <= 10; i++) { const x = ex - s * rx * 1.02 + s * rx * 2.12 * i / 10; hang.push([x, Math.max(yy(x), Math.min(vomMat(x), ey - ry * (i > 8 ? 0.3 : 0.12)))]); }
+    r += P(C.d(muot(hang, false)), 'none', TOI, nu ? 5.4 : 4.6);
+    const [hx, hy] = hang[10];
+    if (nu) r += P(C.d(`M${hx} ${hy}L${hx + s * 6} ${hy - 5}M${hx - s * 4} ${hy - 5}L${hx + s * 1.5} ${hy - 11}`), 'none', TOI, 3.4);
+    if (!ph() && p.duoi > 0.12) r += P(C.d(`M${cx - rx * 0.95} ${day - duoiCong * 0.2 + 1}Q${cx} ${day - duoiCong * 0.72} ${cx + rx * 0.95} ${day - duoiCong * 0.2 + 1}`), 'none', '#a8685a', 2.8, 'opacity="0.45"');
+    return r;
+  }
+  function may(NV, C, p, s) {   // chân mày: lưỡi nêm thon, đầu trong dày
+    const B = NV.may, cy = B.y, xi = s * B.x0, xo = s * B.x1, yi = cy + p.mT * 1.15, yo = cy + (B.xuoi || 0) + p.mN * 1.15, mx = lp(xi, xo, 0.55), my = lp(yi, yo, 0.55) + p.mC + (B.vong || 0), d = B.day;
+    return P(C.d(`M${xo} ${yo}Q${mx} ${my - d * 0.45} ${xi} ${yi - d * 0.5}Q${xi - s * 3} ${yi} ${xi} ${yi + d * 0.5}Q${mx} ${my + d * 0.62} ${xo} ${yo}Z`, 1.02), NV.mauMay || '#1b1315', INK, 1.6);
+  }
+  function mui(NV, C) {   // mũi: chỉ một nét gợi khối, phía khuất sáng
+    const q = C.sy, a = C(0, 25, 1.07), b = C(0, 34, 1.12), s = Math.abs(q) < 0.12 ? 1 : Math.sign(q);
+    const c = C(-s * 8, 37, 1.02);
+    if (Math.abs(q) < 0.12) { const l = C(-6, 35, 1.08), r = C(6, 35, 1.08), m = C(0, 39, 1.1); return P(`M${f1(l[0])} ${f1(l[1])}Q${f1(m[0])} ${f1(m[1])} ${f1(r[0])} ${f1(r[1])}`, 'none', NV.netDa, 3.6); }
+    return P(`M${f1(a[0])} ${f1(a[1])}Q${f1(b[0] + s * 4)} ${f1(b[1] - 2)} ${f1(b[0])} ${f1(b[1] + 2)}Q${f1((b[0] + c[0]) / 2)} ${f1(c[1] + 1)} ${f1(c[0])} ${f1(c[1])}`, 'none', NV.netDa, 3.6);
+  }
+  function mieng(NV, C, p) {
+    const [x, y, w0] = NV.mieng, s = p.cuoi, a = p.lech, o = p.mo, D = '#6E2322', H = '#E8736E', R = '#FFF8EE';
+    const mm = cl(o / 0.35), w = w0 * (0.78 + 0.22 * Math.abs(s));
+    const yl = y - 6 * s + 1.5 * a, yr = y - 6 * s - 6.5 * a;
+    if (o < 0.18) {
+      let r = P(C.d(`M${x - w} ${yl}Q${x} ${y + 7.5 * s} ${x + w} ${yr}`), 'none', INK, 5);
+      r += P(C.d(`M${x - w - 2} ${yl - 3}Q${x - w - 4} ${yl} ${x - w - 1} ${yl + 3}M${x + w + 2} ${yr - 3}Q${x + w + 4} ${yr} ${x + w + 1} ${yr + 3}`), 'none', NV.netDa, 2.8, `opacity="${f1(cl(Math.abs(s) * 1.1))}"`);
+      return r + P(C.d(`M${x - w * 0.42} ${y + 12 + 4 * Math.max(0, s)}Q${x} ${y + 15 + 5 * Math.max(0, s)} ${x + w * 0.42} ${y + 12 + 4 * Math.max(0, s)}`), 'none', NV.netDa, 3.2, 'opacity="0.8"');
+    }
+    const oo = Math.min(o, 2), ww = s > 0.5 ? w0 * (0.95 + 0.12 * oo) : w0 * (0.42 + 0.3 * oo), d = 9 + 15 * oo * mm, t = y - 5 - 3 * Math.max(0, s), cg = 5 * s;
+    const hinh = C.d(`M${x - ww} ${t - cg}Q${x} ${t + (s > 0.5 ? 4 : -4)} ${x + ww} ${t - cg - 3 * a}C${x + ww * 0.95} ${t + d * 0.85} ${x + ww * 0.45} ${t + d} ${x} ${t + d}C${x - ww * 0.45} ${t + d} ${x - ww * 0.95} ${t + d * 0.85} ${x - ww} ${t - cg}Z`);
+    let tr = P(C.d(elip(x, t + d * 0.98, ww * 0.62, d * 0.36)), H, null);
+    if (s > 0.4 || oo > 1.2) tr += P(C.d(`M${x - ww} ${t - cg - 4}Q${x} ${t + 2} ${x + ww} ${t - cg - 4}L${x + ww} ${t + d * 0.14}Q${x} ${t + d * 0.3 + 3} ${x - ww} ${t + d * 0.14}Z`), R, null);
+    return P(hinh, D, null) + clip(hinh, tr) + P(hinh, 'none', INK, 4.6);
+  }
+
+  // ======================= TÓC =======================
+  // NV.toc: { chom: [[x,y],...] bóng ngoài của tóc; chan: 'M..' đường chân tóc ở mặt thẳng (trái → phải); soi: ['M..'] sợi sáng; bong: 'M..' vệt bóng }
+  function khoiToc(NV, C) { const q = C.sy, sp = C.sp; return muot(NV.toc.chom.map(([x, y]) => [x * (1 + 0.03 * Math.abs(q)) - q * 15, y + sp * 7 * (y < 0 ? 1 : 0.3)])); }
+  function toc(NV, C, o, chom) {
+    const T = NV.toc, i = id('m'), k = 1.07, B = [];
+    // lỗ mặt: chân tóc, rồi vòng xuống dưới cằm
+    const ch = C.d(T.chan, k), so = ch.match(/-?[\d.]+ -?[\d.]+/g), a = so[0].split(' ').map(Number), b = so[so.length - 1].split(' ').map(Number);
+    const lo = ch + `L${f1(b[0] + (T.xoe || 0))} 230L${f1(a[0] - (T.xoe || 0))} 230Z`;
+    const [dg, g] = LG(-90, 40, 80, -130, T.toi, T.mau, T.sang);
+    let s = `${dg}<defs><mask id="${i}" maskUnits="userSpaceOnUse" x="-220" y="-260" width="440" height="560"><rect x="-220" y="-260" width="440" height="560" fill="#fff"/><path d="${lo}" fill="#000"/></mask></defs>`;
+    let r = P(chom, g, INK, 7);
+    const L = o.sang || 1;
+    r += clip(chom, `<path d="M-260 -300H260V300H-260Z${chom}" transform="translate(${L * 16} -8)" fill="#000" fill-rule="evenodd" opacity="${ph() ? 0 : 0.32}"/>` +
+      (T.bong && !ph() ? P(C.d(T.bong, 1.06), T.anh, null, 0, 'opacity="0.55"') : '') + (T.soi || []).filter((d, n) => !ph() || n % 3 === 0).map((d, n) => ph() ? P(C.d(d, 1.06), 'none', T.sang, 4) : P(C.d(d, 1.06), 'none', n % 3 === 2 ? T.toi : T.anh, n % 3 === 2 ? 4 : 3.4, 'opacity="0.7"')).join(''));
+    s += `<g mask="url(#${i})">${r}</g>`;
+    s += clip(chom, P(ch, 'none', INK, 6));
+    return { s, ch, lo };
+  }
+  function tai(NV, C, s) {
+    const c = C(s * 86, 12, 1.02); if (c[2] < -10) return '';
+    const w = 14 * cl(0.75 + c[2] / 90, 0.5, 1.15), x = c[0] + s * 5, y = c[1];
+    return E(x, y, w, 21, NV.da[1], INK, 5) + P(`M${f1(x + s * w * 0.35)} ${f1(y - 9)}Q${f1(x - s * w * 0.5)} ${f1(y - 8)} ${f1(x - s * w * 0.2)} ${f1(y + 7)}`, 'none', NV.netDa, 3);
+  }
+
+  function dau(NV, o, p) {
+    if (o.mu && NV.tocMu) NV = Object.assign({}, NV, { toc: NV.tocMu });   // đội mũ: tóc xẹp gọn trong mũ
+    const t = o.t || 0, C = mayChieu(cl(o.quay || 0, -1.15, 1.15), cl((o.cui || 0) + p.dc, -1.3, 1.3)), L = o.sang || 1;
+    const nhip = (t + (NV.lech || 0)) % 4.3, chop = o.chop ?? (o.t == null ? 0 : Math.max(0, 1 - Math.abs(nhip - 3.1) / 0.09, nhip > 3.3 && Math.floor(t / 4.3) % 3 === 1 ? 1 - Math.abs(nhip - 3.42) / 0.08 : 0));
+    const vm = vienMat(NV, C), chom = khoiToc(NV, C), [dg, g] = LG(-L * 70, 70, L * 70, -60, ...NV.da), T = toc(NV, C, o, chom);
+    const taiGan = s => s * C.sy <= 0.12;   // tai phía gần vẽ sau tóc, phía xa vẽ trước mặt
+    let s = dg + P(chom, NV.toc.toi, INK, 7);
+    for (const e of [-1, 1]) if (!taiGan(e)) s += tai(NV, C, e);
+    s += P(vm, g, INK, 6.5);
+    // mảng bóng cứng: lưỡi liềm phía khuất sáng + bóng tóc trên trán + viền sáng ấm
+    const bongToc = `M-220 -260H220V260H-220Z`;
+    let trong = `<path d="M-200 -200H200V200H-200Z${elip(L * 25, -13, 88, 95)}" fill="${NV.bong}" fill-rule="evenodd" opacity="${ph() ? 0.2 : 0.42}"/>`;
+    const mt = id('n');
+    trong += `<defs><mask id="${mt}" maskUnits="userSpaceOnUse" x="-220" y="-260" width="440" height="560"><rect x="-220" y="-260" width="440" height="560" fill="#fff"/><path d="${T.lo}" transform="translate(${-L * 4} 13)" fill="#000"/></mask></defs><g mask="url(#${mt})">${P(bongToc, NV.bong, null, 0, `opacity="${ph() ? 0.2 : 0.55}"`)}</g>`;
+    if (o.mu && NV.mu[o.mu]) trong += P(C.d(NV.mu[o.mu].bong), NV.bong, null, 0, `opacity="${ph() ? 0.25 : 0.6}"`);
+    if (!ph()) trong += `<path d="M-200 -200H200V200H-200Z${elip(L * 9 + C.sy * 6, -9, 90, 99)}" fill="#ffdca6" fill-rule="evenodd" opacity="0.85"/>`;
+    s += clip(vm, trong);
+    // má hồng, nếp mày
+    if (p.ma > 0.05) s += clip(vm, [-1, 1].map(e => P(C.d(elip(e * 50, 38, 17, 10)), '#ee7f73', null, 0, `opacity="${f1(0.42 * p.ma * (NV.maHong || 1))}"`)).join(''));
+    if (p.nep > 0.1) s += P(C.d(`M-5 ${NV.may.y - 7}Q-2 ${NV.may.y} -5 ${NV.may.y + 7}M5 ${NV.may.y - 7}Q2 ${NV.may.y} 5 ${NV.may.y + 7}`), 'none', NV.netDa, 3, `opacity="${f1(p.nep)}"`);
+    s += clip(vm, mat(NV, C, p, o, -1, chop) + mat(NV, C, p, o, 1, chop)) + mui(NV, C) + mieng(NV, C, p);
+    s += T.s;
+    for (const e of [-1, 1]) if (taiGan(e) && !NV.toc.cheTai) s += tai(NV, C, e);
+    s += may(NV, C, p, -1) + may(NV, C, p, 1);   // chân mày vẽ trên tóc mái để tâm trạng luôn đọc được
+    if (NV.kep) s += NV.kep(C, { P, E, INK });
+    if (o.mu && NV.mu[o.mu]) s += NV.mu[o.mu].ve(C, KIT, L);
+    return { s, C };
+  }
+
+  // ======================= TAY =======================
+  function khuyu(S, W, a, b, gap, ben = 1) {   // tính khuỷu; gap 1 | -1 ép hướng gập, bỏ trống thì khuỷu tự rơi xuống và ra ngoài thân
+    { const d = Math.hypot(W[0] - S[0], W[1] - S[1]) * (W[1] < S[1] + 20 ? 1.13 : 1.02), m = cl(d / (a + b), 1, 1.4); a *= m; b *= m; }   // đầu to nên tay với lên mặt được phép dài thêm
+    let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const mx = (a + b) * 0.995;
+    if (d > mx) { dx *= mx / d; dy *= mx / d; d = mx; } const mn = Math.abs(a - b) + 14; if (d < mn) { dx *= mn / d; dy *= mn / d; d = mn; }
+    const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x)), K = g => [S[0] + dx * x / d - dy * h * g / d, S[1] + dy * x / d + dx * h * g / d];
+    let k = K(gap || 1); if (!gap) { const k2 = K(-1), diem = q => q[1] + ben * q[0] * 0.8; if (diem(k2) > diem(k)) k = k2; }
+    return [k, [S[0] + dx, S[1] + dy]];
+  }
+  // đốt tay thon: đầu a bo tròn, đầu b bo tròn hoặc phẳng
+  function dot(a, b, ra, rb, phang) { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, x = -dy / l, y = dx / l, q = (p, r, e) => f1(p[0] + x * r * e) + ' ' + f1(p[1] + y * r * e);
+    return `M${q(a, ra, 1)}A${f1(ra)} ${f1(ra)} 0 0 1 ${q(a, ra, -1)}L${q(b, rb, -1)}${phang ? 'L' : `A${f1(rb)} ${f1(rb)} 0 0 1 `}${q(b, rb, 1)}Z`; }
+  function ong(S, Kh, W, w, tu = 0, den = 1) {   // tay hai đốt gộp liền; trả hình, nửa phía bóng, và đầu cắt ở cổ tay áo
+    const r = w.map(v => v / 2), m = (a, b, u) => [lp(a[0], b[0], u), lp(a[1], b[1], u)], u1 = cl(den * 2 - 1, 0.02, 1), e = m(Kh, W, u1), re = lp(r[1], r[2], u1);
+    const nua = k => { const f = (a, b, ra, rb) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, x = -dy / l * k, y = dx / l * k; return `M${f1(a[0] + x * ra * 0.12)} ${f1(a[1] + y * ra * 0.12)}L${f1(b[0] + x * rb * 0.12)} ${f1(b[1] + y * rb * 0.12)}L${f1(b[0] + x * rb * 1.5)} ${f1(b[1] + y * rb * 1.5)}L${f1(a[0] + x * ra * 1.5)} ${f1(a[1] + y * ra * 1.5)}Z`; };
+      return f(S, Kh, r[0], r[1]) + f(Kh, e, r[1], re); };
+    const gan = tu > 0.5 ? m(Kh, W, tu * 2 - 1) : null;
+    return { d: gan ? dot(gan, e, lp(r[1], r[2], tu * 2 - 1), re, true) : dot(S, Kh, r[0], r[1]) + dot(Kh, e, r[1], re, true), nua, e, re };
+  }
+  const vien = (d, mau, w) => P(d, INK, INK, w * 2) + P(d, mau, null);   // viền ngoài liền, không lộ nét giữa hai đốt
+  // tay: trả { vien, tay }. `vien` là viền mực vẽ TRƯỚC thân áo, `tay` vẽ sau thân áo và bỏ nét ở vai, nên tay áo liền với thân thành một khối.
+  // cấu hình: { x, y, kieu: tên thế trong ban-tay.js hoặc đối tượng BT.tron, cham: 'tro'|'giua'|'but'|'long' (điểm đó nằm đúng (x, y)), xoay: gập cổ tay (độ), lan: lăn cổ tay (bỏ trống thì tự chọn theo hướng tay, xem BT.lanTuNhien), gap: ±1 ép khuỷu, tren: vẽ trên đầu }
+  function tayVe(NV, A, o, s, p, gThan) {
+    const cfg = s < 0 ? o.tayT : o.tayP; if (cfg === false) return { vien: '', tay: '', ban: '' };
+    const D = NV.dang, S = [s * D.vai - (o.than || 0) * 5, 153 - p.vai], L = o.sang || 1, kb = 1.0 * (D.ban || 1), t = o.t;
+    const c = cfg || {}, the = c.kieu || 'nghi', ban = goc => root.BT.ve({ the, ben: s, goc, da: NV.daTay || NV.da[1], toi: NV.da[0], net: NV.netDa, lan: c.lan, w: 3.7, phang: ph() });
+    let W = cfg ? [c.x, c.y] : [s * (D.vai + 13) + (t != null ? 1.4 * Math.sin(t * 1.6 + s) : 0), 152 + (D.tay[0] + D.tay[1]) * 0.95 - p.vai * 0.6];
+    // gập cổ tay tự nhiên khi không ghi xoay: tay buông thì bàn tay rủ thẳng xuống, tay cầm bút thì chúc xuống mặt giấy
+    const dich = !cfg ? 90 - s * 4 : root.BT.lay(the).but ? 90 - s * 40 : null, gap2 = g => c.xoay != null || dich == null ? (c.xoay || 0) : cl(((dich - g + 540) % 360) - 180, -48, 48);
+    const gap = cfg ? (c.gap || 0) : -s;
+    const huong = () => { const [Kh, w2] = khuyu(S, W, D.tay[0], D.tay[1], gap, s), g = Math.atan2(w2[1] - Kh[1], w2[0] - Kh[0]) * 57.3, x = gap2(g); return { Kh, w2, goc: g, xoay: x, B: ban(g + x) }; };
+    let H = huong();
+    if (cfg && c.cham) for (let k = 0; k < 8; k++) { const q = H.B.diem[c.cham === true ? 'tro' : c.cham], g = (H.goc + H.xoay) / 57.3; W = [c.x - (Math.cos(g) * q[0] - Math.sin(g) * q[1]) * kb, c.y - (Math.sin(g) * q[0] + Math.cos(g) * q[1]) * kb]; H = huong(); }
+    const { Kh, w2, goc, xoay, B } = H;
+    const w = D.ong, dai = A.dai ?? 0.93, da = ong(S, Kh, w2, [w[0] * 0.6, w[1] * 0.68, 17.4 * kb], dai > 0.8 ? 0.8 : 0.55, 1), ao = ong(S, Kh, w2, w, 0, dai);
+    const phia = (ax, ay, bx, by) => (-(by - ay) * -L + (bx - ax) * 0.55 >= 0 ? 1 : -1);   // nửa khuất: phía ngược đèn hoặc phía dưới
+    let r = vien(da.d, NV.daTay || NV.da[1], 2.9) + G(B.s, `translate(${f1(w2[0])} ${f1(w2[1])}) rotate(${f1(goc + xoay)}) scale(${f1(kb * 100) / 100})`) + (ph() ? '' : clip(da.d, P(da.nua(phia(...Kh, ...w2)), NV.bong, null, 0, 'opacity="0.3"')));
+    const tayHinh = G(B.s, `translate(${f1(w2[0])} ${f1(w2[1])}) rotate(${f1(goc + xoay)}) scale(${f1(kb * 100) / 100})`), ban2 = vien(ong(S, Kh, w2, [w[0] * 0.6, w[1] * 0.68, 17.4 * kb], Math.min(0.97, dai + 0.09), 1).d, NV.daTay || NV.da[1], 2.9) + tayHinh;   // riêng cẳng tay + bàn tay, để vẽ lại trên cổ áo khi đặt tay lên ngực
+    // ống tay: nét viền tan dần quanh khớp vai, màu lấy đúng màu thân áo
+    const mk = id('v'), rg = w[0] * 0.98, vx = S[0] - s * 5, vy = S[1] + 1;
+    r += `<defs><radialGradient id="${mk}g" gradientUnits="userSpaceOnUse" cx="${f1(vx)}" cy="${f1(vy)}" r="${f1(rg)}"><stop offset="0.86" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="${mk}" maskUnits="userSpaceOnUse" x="-420" y="-420" width="840" height="1000"><rect x="-420" y="-420" width="840" height="1000" fill="url(#${mk}g)"/></mask></defs>`;
+    r += `<g mask="url(#${mk})">${P(ao.d, INK, INK, 6)}</g>` + P(ao.d, gThan, null);
+    const nep = [lp(Kh[0], (S[0] + w2[0]) / 2, 0.12), lp(Kh[1], (S[1] + w2[1]) / 2, 0.12)], gc = Math.atan2(Kh[1] - S[1], Kh[0] - S[0]) * 57.3 - 90;
+    if (!ph()) r += clip(ao.d, `<g mask="url(#${mk})">${P(ao.nua(phia(...S, ...Kh)), A.bong || '#1a1020', null, 0, 'opacity="0.24"')}</g>` +
+      (dai > 0.55 ? G(P('M-14 -9Q-2 -1 10 -7M-9 5Q3 9 13 3', 'none', A.toi, 3.2, 'opacity="0.8"'), `translate(${f1(nep[0])} ${f1(nep[1])}) rotate(${f1(gc)})`) : ''));
+    // cổ tay áo / gấu xắn: mép cong ôm cẳng tay
+    const rc = ao.re + 2.2;
+    const gau = G(P(`M-10 ${f1(-rc)}Q-6 0 -10 ${f1(rc)}L3 ${f1(rc)}Q7 0 3 ${f1(-rc)}Z`, A.co || A.sang, INK, 4.8), `translate(${f1(ao.e[0])} ${f1(ao.e[1])}) rotate(${f1(goc)})`);
+    r += gau;
+    return { vien: P(ao.d, INK, INK, 6.5), tay: r, ban: ban2 + gau };
+  }
+
+  // ======================= GHÉP NGƯỜI =======================
+  const KIT = { P, E, G, LG, clip, muot, INK, f1, lp, cl };
+  function lop(NV, o = {}) {
+    const t = o.t || 0, p = lay(o.tt), A = NV.ao[o.ao || NV.aoMacDinh], tho = o.t == null ? 0 : Math.sin(t * 1.9 + (NV.lech || 0)), L = o.sang || 1;
+    const lac = o.t == null ? 0 : Math.sin(t * 0.9 + (NV.lech || 0)) * 0.9;
+    const H = dau(NV, o, p), ng = (o.nghieng || 0) + p.dn * (o.quay < -0.2 ? -1 : 1) + lac;
+    const dy = tho * 1.4 - p.vai * 0.35, dx = (o.quay || 0) * 4 + (o.than || 0) * 3;
+    const than = A.than(KIT, { than: o.than || 0, vai: p.vai, L, t }), y0 = f1(tho * 1.1);
+    let duoi = '';
+    if (o.chan) duoi += A.chan(KIT, { L });
+    if (NV.tocSau) duoi += G(NV.tocSau(KIT, H.C, t, o), `translate(${f1(dx)} ${f1(dy)}) rotate(${f1(ng * 0.6)} 0 90)`);
+    const cb = D => { const cd = `M${-D.co + dx * 0.6} 60L${-D.co - 2} 134L-14 176H14L${D.co + 2} 134L${D.co + dx * 0.6} 60Z`, [d, g] = LG(-L * 26, 0, L * 26, 0, NV.da[0], NV.da[1]);
+      return d + P(cd, g, INK, 5.5) + clip(cd, P(`M-60 40H60V${104}Q${L * 6} ${128} -60 ${116}Z`, NV.bong, null, 0, `opacity="${ph() ? 0.28 : 0.62}"`)); };
+    const aT = tayVe(NV, A, o, -1, p, than.g), aP = tayVe(NV, A, o, 1, p, than.g), gd = x => G(x, `translate(0 ${y0})`);
+    const nguoi = duoi + gd((than.sau || '') + aT.vien + aP.vien) + gd(cb(NV.dang)) + gd(than.nen);
+    const tT = gd(aT.tay), tP = gd(aP.tay), co = gd(than.co);
+    const vat = NV.tocTruoc ? G(NV.tocTruoc(KIT, H.C, t, o), `translate(${f1(dx * 0.5)} ${f1(dy)})`) : '';
+    return { nguoi, tayT: tT, tayP: tP, banT: gd(aT.ban), banP: gd(aP.ban), co, vat, dau: G(H.s, `translate(${f1(dx)} ${f1(dy)}) rotate(${f1(ng)} 0 88)`) };
+  }
+  function ve(NV, o = {}) {   // thứ tự mặc định: thân → tay → bím tóc → đầu; tay cờ `tren: true` vẽ sau đầu (tay lên mặt, chỉnh mũ)
+    const K = lop(NV, o), tr = c => c && c.tren;
+    const n = c => c && c.nguc;   // tay đặt lên ngực: vẽ trên cổ áo
+    return K.nguoi + (tr(o.tayT) ? '' : K.tayT) + (tr(o.tayP) ? '' : K.tayP) + K.co + (n(o.tayT) ? K.banT : '') + (n(o.tayP) ? K.banP : '') + K.vat + K.dau + (tr(o.tayT) ? K.tayT : '') + (tr(o.tayP) ? K.tayP : '');
+  }
+  KIT.ph = ph;
+  root.KS = KSx = { ve, lop, tron, dien, TT, TEN, KIT, INK, phang: true };
+})(typeof window !== 'undefined' ? window : globalThis);

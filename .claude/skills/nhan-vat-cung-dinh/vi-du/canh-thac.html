@@ -1,0 +1,102 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Cảnh thử khung-song: Thạc và Như Anh</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&family=Lora:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}#s{width:1080px;height:1920px;overflow:hidden}</style></head><body><div id="s"></div>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/nhu-anh.js"></script>
+<script src="../../nang-cap-hinh/nang-cap.js"></script><script src="../../ban-do/ban-do.js"></script>
+<script>
+// Hai cảnh diễn thử của khung-song.js. ?t=giây xem một khung; ?play=1 chạy thử. Cảnh minh hoạ, không phải tư liệu.
+const { P, E, G, LG, clip, INK, f1, lp, cl } = KS.KIT, W = 1080, H = 1920;
+const pr = (t, a, b) => cl((t - a) / (b - a)), eo = x => 1 - Math.pow(1 - x, 3), io = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
+const key = (t, k) => { let v = k[0][1]; for (let i = 1; i < k.length; i++) { const [t0, x, d = .5] = k[i]; if (t <= t0) break; const u = io(pr(t, t0, t0 + d)); v = Array.isArray(x) ? x.map((q, j) => lp(v[j], q, u)) : lp(v, x, u); } return v; };
+const rn = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+const dat = (K, x, y, k) => { const tr = `translate(${f1(x)} ${f1(y)}) scale(${k})`; return { nguoi: G(K.nguoi + K.tayT + K.tayP + K.co + K.vat + K.dau, tr), tay: G(K.tayP + K.tayT, tr) }; };
+// tay đặt lên bàn: người vẽ đủ trước, rồi vẽ lại phần tay nằm dưới mép bàn (y) lên trên mặt bàn
+const trenBan = (s, y) => `<defs><linearGradient id="mbg" gradientUnits="userSpaceOnUse" x1="0" y1="${y - 7}" x2="0" y2="${y}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="mb" maskUnits="userSpaceOnUse" x="-300" y="0" width="1700" height="2300"><rect x="-300" y="0" width="1700" height="2300" fill="url(#mbg)"/></mask></defs><g mask="url(#mb)">${s}</g>`;   // mép mờ 7px thay cho cắt thẳng, để không lộ vệt chỉ ở mép bàn
+const chip = (s, a) => `<g opacity="${f1(a)}"><path d="M310 196L322 160L352 166L540 158L742 164L768 160L776 200L768 236L720 232L540 240L340 234L316 238Z" fill="#f2e4c4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><text x="542" y="214" font-family="Lora" font-weight="700" font-size="42" fill="#3a2418" text-anchor="middle" letter-spacing="3">${s}</text></g>`;
+
+// ---------- CẢNH 1: thư viện, cửa sổ sơn xanh ----------
+function thuVien(t) {
+  const [d1, g1] = LG(0, 0, 0, 1300, '#c98f45', '#e9bf70', '#f3d694'), [d2, g2] = LG(0, 360, 0, 1000, '#9fd6ee', '#d8f1f4', '#fdf3d2');
+  let s = d1 + d2 + `<rect width="${W}" height="${H}" fill="${g1}"/>`;
+  s += [[90, 380, 120], [960, 420, 90], [60, 760, 80], [1010, 800, 110]].map(([x, y, r], i) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .6}" fill="#a86f30" opacity="0.14"/>`).join('');
+  // ô cửa: trời, tán cây đưa nhẹ
+  const o = 'M270 1010V520Q270 330 540 330Q810 330 810 520V1010Z';
+  let ng = `<rect x="250" y="310" width="580" height="720" fill="${g2}"/>`;
+  for (let i = 0; i < 16; i++) { const x = 270 + rn(i, 2) * 540, y = 390 + rn(i, 5) * 210 + 6 * Math.sin(t * .8 + i), r = 60 + rn(i, 9) * 50; ng += E(x, y, r, r * .72, i % 3 ? '#7fb765' : '#9acb74'); }
+  for (let i = 0; i < 9; i++) ng += E(300 + i * 62, 880 + rn(i, 3) * 60, 74, 60, i % 2 ? '#5f9a55' : '#74ad5f');
+  s += P(o, '#fff', INK, 9) + clip(o, ng + `<path d="M540 320V1010M260 640H820M260 830H820" stroke="${INK}" stroke-width="24"/><path d="M540 320V1010M260 640H820M260 830H820" stroke="#3f8ec4" stroke-width="13"/>`);
+  s += P(o, 'none', INK, 40) + P(o, 'none', '#3f8ec4', 28) + P(o, 'none', '#7cc0e6', 6);
+  // cánh chớp xanh mở hai bên
+  for (const e of [-1, 1]) { const x = v => 540 + e * v, c = `M${x(292)} 486L${x(440)} 440V1040L${x(292)} 1016Z`; s += P(c, '#3a86bb', INK, 9);
+    for (let i = 0; i < 13; i++) { const y = 520 + i * 37; s += P(`M${x(310)} ${y}L${x(422)} ${y - 9 + i * 1.6}`, 'none', '#1f5a86', 12) + P(`M${x(310)} ${y - 5}L${x(422)} ${y - 14 + i * 1.6}`, 'none', '#6fb6de', 4); } }
+  s += P('M226 1008H854V1046H226Z', '#c9853f', INK, 8);
+  // kệ sách hai mép
+  for (const e of [0, 1]) { let k = P('M-20 620H128V1420H-20Z', '#7b4a2a', INK, 9); for (let j = 0; j < 3; j++) { const y = 850 + j * 220; k += P(`M-20 ${y}H128V${y + 18}H-20Z`, '#a56a3c', INK, 6); let x = -14; for (let i = 0; i < 6; i++) { const w = 18 + rn(i + j * 7, e) * 12, h = 120 + rn(i * 3 + j, e + 4) * 54; k += P(`M${x} ${y}V${f1(y - h)}H${f1(x + w)}V${y}Z`, ['#a8443a', '#3d6d86', '#d2a24c', '#4f7a58', '#8a5a86', '#e6d3a8'][(i + j * 2 + e) % 6], INK, 4.5) + P(`M${f1(x + 4)} ${f1(y - h + 20)}H${f1(x + w - 4)}`, 'none', '#f4e3b8', 3); x += w + 1; } } s += e ? G(k, `translate(${W} 0) scale(-1 1)`) : k; }
+
+  // diễn: anh viết, liếc sang trước rồi mới quay; chị ngẩng lên, cười; anh bẽn lẽn cúi xuống rồi cười theo
+  const vi = Math.max(0, 1 - pr(t, 1.3, 1.6)) + pr(t, 5.6, 5.9), nx = -8 + 46 * ((t * .42) % 1), ny = 268 + 3 * Math.sin(t * 15);
+  const T = KS.lop(NV_THAC, { t, sang: 1, tt: KS.dien([[0, 'ngam'], [0.05, 'binh', .1], [1.5, 'am', .6], [3.0, 'ngac', .28], [3.5, 'cuoi', .5], [5.2, 'am', .6]], t), quay: key(t, [[0, .25], [1.75, .95, .55], [3.75, .35, .4], [4.5, .85, .5], [5.7, .3, .5]]), cui: key(t, [[0, .75], [1.7, 0, .5], [3.7, .45, .4], [4.4, 0, .4], [5.7, .6, .5]]),
+    nhin: key(t, [[0, [0, .5]], [1.3, [1.1, 0], .16], [2.6, [.5, 0], .4], [3.7, [-.2, .7], .3], [4.3, [.5, 0], .3]]), than: .25,
+    tayT: { x: vi > .5 ? nx : lp(38, nx, vi), y: vi > .5 ? ny : lp(262, ny, vi), kieu: 'but', cham: 'but' }, tayP: { x: 106, y: 258, kieu: 'dat', cham: 'long', xoay: 20 } });
+  const N = KS.lop(NV_NHU_ANH, { t, sang: 1, tt: KS.dien([[0, 'binh'], [2.1, 'to', .1], [2.45, 'am', .5], [3.6, 'vui', .5], [5.2, 'am', .7]], t), quay: key(t, [[0, -.2], [2.35, -.95, .6], [5.9, -.5, .5]]), cui: key(t, [[0, .85], [2.3, 0, .55]]),
+    nhin: key(t, [[0, [.1, .5]], [2.05, [-1.1, -.1], .16], [3.1, [-.4, 0], .4]]), than: -.2, gio: key(t, [[0, 0], [2.4, 1, .4], [3.6, .15, 1.4]]),
+    tayT: { x: -66, y: 246, kieu: BT.tron('cam', 'dat', .4), cham: 'long', xoay: 10 }, tayP: { x: 76, y: 262, kieu: 'dat', cham: 'long', xoay: 34 } });
+  const a = dat(T, 300, 872 + 3 * Math.sin(t * 1.3), 1.72), b = dat(N, 786, 890, 1.72);
+  s += a.nguoi + b.nguoi;
+  // bàn gỗ, giấy, sách
+  const [d3, g3] = LG(0, 1250, 0, 1920, '#c98447', '#a35f2f', '#5e321b');
+  s += d3 + P('M-20 1262H1100V1930H-20Z', g3, INK, 10) + P('M-20 1268H1100', 'none', '#f0b878', 7, 'opacity="0.8"') + [1370, 1480, 1600, 1740].map((y, i) => P(`M-20 ${y}Q${300 + i * 90} ${y + 16} 1100 ${y - 8}`, 'none', '#7d4522', 5, 'opacity="0.5"')).join('');
+  s += E(330, 1392, 210, 30, '#3a1c10', null, 0, 'opacity="0.3"') + P('M170 1290L458 1282L500 1392L176 1404Z', '#fdf6e4', INK, 7);
+  for (let i = 0; i < 5; i++) { const y = 1306 + i * 18, day = i < 4 ? 1 : cl((nx + 8) / 46) * .3; s += P(`M${198 + i} ${y}Q${280} ${y - 5} ${f1(lp(200, 400 + i * 5, day))} ${y - 5}`, 'none', '#35537f', 4, 'opacity="0.75" stroke-dasharray="26 9 40 7 15 10"'); }
+  s += P('M600 1312Q700 1276 772 1318Q846 1276 950 1306L972 1416Q858 1388 778 1428Q694 1390 590 1420Z', '#fff8e6', INK, 7) + P('M772 1318L778 1428', 'none', INK, 5) + [0, 1, 2, 3].map(i => P(`M628 ${1334 + i * 20}Q700 ${1310 + i * 20} 752 ${1336 + i * 20}M796 ${1336 + i * 20}Q852 ${1308 + i * 20} 930 ${1328 + i * 20}`, 'none', '#a89878', 3.6)).join('');
+  s += P('M60 1420L214 1408L222 1450L66 1464Z', '#3d6d86', INK, 6) + P('M72 1384L206 1376L212 1410L76 1420Z', '#c9534a', INK, 6) + P('M88 1398L196 1391', 'none', '#f4d9a0', 4);
+  s += trenBan(a.tay + b.tay, 1256);
+  s += NCH.bui(t, 'trong_nha', { y0: 300, y1: 1200, n: 14 });
+  return s;
+}
+
+// ---------- CẢNH 2: đêm rừng, đèn dầu ----------
+function demRung(t) {
+  const [d1, g1] = LG(0, 0, 0, 1500, '#0d1836', '#1d3a5c', '#2f5d68'); let s = d1 + `<rect width="${W}" height="${H}" fill="${g1}"/>`;
+  for (let i = 0; i < 60; i++) { const a = .35 + .55 * Math.abs(Math.sin(t * (.6 + rn(i, 7)) + i)); s += `<circle cx="${f1(rn(i) * W)}" cy="${f1(rn(i, 2) * 820)}" r="${f1(1.6 + rn(i, 3) * 2.6)}" fill="#fff6d8" opacity="${f1(a)}"/>`; }
+  s += `<circle cx="716" cy="440" r="150" fill="#bcd4f0" opacity="0.12"/><circle cx="716" cy="440" r="64" fill="#f7efcf" stroke="${INK}" stroke-width="7"/><circle cx="700" cy="428" r="11" fill="#dccf9f"/><circle cx="734" cy="458" r="16" fill="#dccf9f"/>`;
+  // ba lớp cây, lớp gần trôi nhiều hơn
+  const lop = (n, y, k, m, dx) => { let r = ''; for (let i = 0; i < n; i++) { const x = (i + .3 + rn(i, k) * .5) * W / n + dx * (t - 9), w = (20 + rn(i, k + 1) * 18) * k; r += `<path d="M${f1(x - w)} 1500Q${f1(x - w * .6)} 700 ${f1(x - w * .5)} -20H${f1(x + w * .5)}Q${f1(x + w * .6)} 700 ${f1(x + w * 1.1)} 1500Z" fill="${m}"/>`; for (let j = 0; j < 4; j++) r += `<ellipse cx="${f1(x + (rn(i * 5 + j, k) - .5) * 260)}" cy="${f1(y - 60 + rn(i * 3 + j, k) * 240)}" rx="${f1(120 * k)}" ry="${f1(56 * k)}" fill="${m}"/>`; } return r; };
+  s += `<g opacity="0.8">${lop(6, 60, .7, '#1b3a50', 3)}</g>` + lop(4, 0, 1.05, '#12293c', 7) + `<rect y="1120" width="${W}" height="900" fill="#0f2230"/>` + E(540, 1180, 900, 110, '#17323c');
+  const lua = 1 + .05 * Math.sin(t * 11) + .04 * Math.sin(t * 17.3), qx = 862, qy = 1216;
+  s += `<circle cx="${qx}" cy="${qy}" r="${f1(620 * lua)}" fill="url(#den)"/>`;
+  // diễn: viết nhật ký → ngừng bút, liếc lên trời → ngẩng, nhớ → mỉm cười → quả quyết cúi viết tiếp
+  const u = t - 6.4, v1 = u < 1.7, v2 = u > 5.0, nx = 26 + 44 * ((u * .4) % 1), viet = v1 || v2, bx = viet ? nx : 46, by = viet ? 276 + 3 * Math.sin(u * 15) : 262;
+  const K = KS.lop(NV_THAC, { t, ao: 'bo_doi', mu: 'coi', sang: 1, tt: KS.dien([[0, 'tram'], [1.8, 'ngam', .5], [2.7, 'thuong', .8], [3.7, 'am', .8], [4.8, 'kien', .5]], u),
+    quay: key(u, [[0, .3], [1.95, .75, .8], [4.9, .25, .6]]), cui: key(u, [[0, .75], [1.9, -.55, .8], [4.9, .55, .6]]), nhin: key(u, [[0, [0, .5]], [1.6, [.7, -.9], .16], [2.6, [.4, -.5], .5], [4.8, [0, .4], .3]]), than: .15,
+    tayT: { x: bx, y: by, kieu: 'but', cham: 'but' }, tayP: { x: 122, y: 262, kieu: 'dat', cham: 'long', xoay: 16 } });
+  const a = dat(K, 470, 836 + 3 * Math.sin(t * 1.2), 2.05);
+  s += E(470, 1500, 330, 60, '#081620', null, 0, 'opacity="0.6"') + a.nguoi;
+  // hòm gỗ, sổ, đèn dầu
+  const [d3, g3] = LG(0, 1330, 0, 1920, '#8a5a34', '#5c3820', '#2a180f');
+  s += d3 + P('M60 1346L1040 1340L1100 1930H-20Z', g3, INK, 10) + P('M62 1352L1038 1346', 'none', '#e8a860', 7, 'opacity="0.7"') + P('M40 1540L1062 1532M16 1740L1086 1730', 'none', '#2a180f', 6);
+  s += E(545, 1474, 250, 34, '#1a0c06', null, 0, 'opacity="0.4"') + P('M322 1366L540 1376L752 1360L784 1464Q660 1462 550 1486Q440 1464 300 1472Z', '#3f73a0', INK, 8) + P('M338 1360Q450 1346 540 1372Q640 1342 738 1354L764 1450Q650 1440 546 1468Q440 1440 318 1456Z', '#fbf0d4', INK, 6) + P('M540 1372L546 1468', 'none', INK, 4.5);
+  for (let i = 0; i < 4; i++) s += P(`M360 ${1378 + i * 19}Q450 ${1364 + i * 19} 520 ${1384 + i * 19}`, 'none', '#35537f', 3.8, 'opacity="0.7" stroke-dasharray="22 8 36 7 14 9"');
+  for (let i = 0; i < 4; i++) { const n = cl(u / 1.7 * 2 - i) * (i < 2 ? 1 : 0) + (i >= 2 ? cl((u - 5) * 1.2 - (i - 2)) : 0); if (n > .02) s += P(`M562 ${1382 + i * 18}Q${lp(562, 640, n)} ${1366 + i * 18} ${f1(lp(564, 724, n))} ${1372 + i * 18}`, 'none', '#35537f', 3.8, 'opacity="0.75" stroke-dasharray="22 8 36 7 14 9"'); }
+  s += trenBan(a.tay, 1338);
+  s += E(qx, 1398, 92, 18, '#1a0c06', null, 0, 'opacity="0.45"') + P(`M${qx - 58} 1392Q${qx - 66} 1330 ${qx - 26} 1318H${qx + 26}Q${qx + 66} 1330 ${qx + 58} 1392Z`, '#b9873e', INK, 7) + P(`M${qx - 40} 1378Q${qx - 44} 1344 ${qx - 18} 1334`, 'none', '#f3cf82', 6) + P(`M${qx - 24} 1298H${qx + 24}V1320H${qx - 24}Z`, '#8d6229', INK, 6);
+  const bong = `M${qx - 22} 1300Q${qx - 62} 1240 ${qx - 26} 1186Q${qx - 18} 1164 ${qx - 18} 1130H${qx + 18}Q${qx + 18} 1164 ${qx + 26} 1186Q${qx + 62} 1240 ${qx + 22} 1300Z`;
+  s += P(bong, '#ffe9b0', INK, 6, 'fill-opacity="0.32"') + P(`M${qx} ${f1(1290)}Q${qx - 24 * lua} 1262 ${f1(qx + 3 * Math.sin(t * 13))} ${f1(1206 - 10 * lua)}Q${qx + 24 * lua} 1262 ${qx} 1290Z`, '#ffb43c', '#ff7f2a', 4) + P(`M${qx} 1288Q${qx - 11} 1268 ${qx} 1242Q${qx + 11} 1268 ${qx} 1288Z`, '#fff6cf', null) + P(`M${qx - 28} 1250Q${qx - 34} 1226 ${qx - 18} 1198`, 'none', '#fff', 5, 'opacity="0.7"');
+  s += `<circle cx="${qx}" cy="${qy}" r="${f1(420 * lua)}" fill="url(#den)" opacity="0.5"/>` + NCH.bui(t, 'nen_toi', { y0: 700, y1: 1500, n: 22 });
+  for (let i = 0; i < 9; i++) { const x = rn(i, 21) * W + 60 * Math.sin(t * .5 + i * 2), y = 720 + rn(i, 22) * 460 + 34 * Math.sin(t * .7 + i * 1.3), a2 = Math.max(0, Math.sin(t * 1.7 + i * 2.1)); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="16" fill="#d8ff8a" opacity="${f1(a2 * .2)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="4.4" fill="#f1ffc0" opacity="${f1(a2)}"/>`; }
+  return s;
+}
+KS.TT.to = KS.tron('binh', 'ngac', .45);
+if (new URLSearchParams(location.search).get('khoi')) KS.phang = false;
+const DUR = 13, CAT = 6.4;
+window.getDur = () => DUR;
+function khung(t) {
+  const c1 = t < CAT, k = c1 ? lp(1, 1.09, io(t / CAT)) : lp(1.1, 1, io((t - CAT) / (DUR - CAT))), y = c1 ? 940 : 980, a = c1 ? pr(t, .3, .8) * (1 - pr(t, 4.2, 4.7)) : pr(t, CAT + .4, CAT + .9) * (1 - pr(t, CAT + 4.4, CAT + 4.9));
+  const toi = Math.max(1 - pr(t, 0, .35), 1 - Math.abs(t - CAT) / .28, pr(t, DUR - .4, DUR));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${NCH.defs()}<defs><radialGradient id="den"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.6"/><stop offset="0.45" stop-color="#ff9a3c" stop-opacity="0.2"/><stop offset="1" stop-color="#ff8a2c" stop-opacity="0"/></radialGradient></defs>` +
+    G(c1 ? thuVien(t) : demRung(t), `translate(540 ${y}) scale(${k.toFixed(4)}) translate(-540 ${-y})`) + chip(c1 ? 'HÀ NỘI · 1971' : 'HÀNH QUÂN · 1972', a) + (toi > 0 ? `<rect width="${W}" height="${H}" fill="#0b0705" opacity="${toi.toFixed(3)}"/>` : '') + '</svg>';
+}
+window.seek = t => { document.getElementById('s').innerHTML = khung(t); return true; };
+const q = new URLSearchParams(location.search);
+document.fonts.ready.then(() => { seek(+(q.get('t') || 3)); if (q.get('play')) { const t0 = performance.now(), f = () => { seek((performance.now() - t0) / 1000 % DUR); requestAnimationFrame(f); }; f(); } });
+</script></body></html>

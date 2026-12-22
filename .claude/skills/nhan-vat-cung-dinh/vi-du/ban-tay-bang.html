@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#4a3a30"><script src="../ban-tay.js"></script><script>
+// mỗi hàng một thế; 6 cột trái: tay phía TRÁI người xem, 6 cột phải: tay phía PHẢI. Hướng: lên, ra-lên, ra, ra-xuống, xuống, vào.
+let s='';const N=Object.keys(BT.THE),H=[-90,-45,0,45,90,180],T=['lên','ra-lên','ra','ra-xuống','xuống','vào'],chu=(x,y,t)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-weight="700" font-size="20" fill="#fc6">${t}</text>`;
+N.forEach((n,i)=>{s+=chu(8,150+i*165,n);[-1,1].forEach((b,bi)=>H.forEach((g0,j)=>{const g=b>0?g0:180-g0,x=165+(j+bi*6)*160,y=140+i*165,r=g*Math.PI/180,h=BT.ve({the:n,ben:b,goc:g,da:'#fbe6d4',toi:'#dfa58c',net:'#b8715e',phang:true,w:3.7});if(!i)s+=chu(x-30,26,T[j]);
+s+=`<g transform="translate(${x-Math.cos(r)*30} ${y-Math.sin(r)*30}) rotate(${g}) scale(1.5)"><path d="M-22 0H0" stroke="#20151e" stroke-width="26"/><path d="M-22 0H0" stroke="#fbe6d4" stroke-width="19"/>${h.s}</g>`;}));});
+s+=`<path d="M1048 0V1600" stroke="#fc6" stroke-width="2"/>`;document.body.innerHTML=`<svg width="2030" height="${N.length*165+50}">${s}</svg>`;
+</script></body></html>

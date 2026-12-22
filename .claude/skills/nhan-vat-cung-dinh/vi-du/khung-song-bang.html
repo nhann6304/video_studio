@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&display=swap" rel="stylesheet"></head><body style="margin:0;background:#4a3a30">
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/nhu-anh.js"></script><script>
+// ?b=cam (biểu cảm) | quay (xoay đầu) | dang (dáng, bộ đồ)   &ai=thac|nhu_anh
+const q=new URLSearchParams(location.search),b=q.get('b')||'cam',NV=q.get('ai')==='nhu_anh'?NV_NHU_ANH:NV_THAC;
+if(q.get('khoi'))KS.phang=false;const chu=(x,y,s)=>`<text x="${x}" y="${y}" font-family="Be Vietnam Pro" font-weight="800" font-size="25" fill="#F6E7C6" text-anchor="middle">${s}</text>`;
+const mu=q.get('mu')?{ao:'bo_doi',mu:'coi'}:{};let L=[],C=5,w=300,h=370,k=0.86,y0=205;
+if(b==='cam')L=Object.keys(KS.TT).map((tt,i)=>[KS.TEN[tt],{tt,t:.5,quay:[.45,0,-.45][i%3],chop:0}]);
+if(b==='quay')L=[['trái',{quay:-1.3}],['3/4 trái',{quay:-.7}],['thẳng',{quay:0}],['3/4 phải',{quay:.7}],['phải',{quay:1.3}],['cúi',{cui:1}],['ngẩng',{cui:-1}],['cúi trái',{quay:-.8,cui:.9}],['ngẩng phải',{quay:.8,cui:-.9}],['nghiêng',{nghieng:14,quay:.4}]].map(([n,o])=>[n,Object.assign({tt:'binh',t:.5,chop:0},mu,o)]);
+if(b==='dang'){C=4;w=430;h=760;k=0.98;y0=175;const nu=NV===NV_NHU_ANH;L=nu?[['đứng',{}],['vẫy',{tt:'vui',quay:-.5,tayT:{x:-128,y:60,kieu:'xoe',xoay:-8}}],['cầm thư',{tt:'thuong',cui:.6,tayT:{x:-34,y:226,kieu:'cam'},tayP:{x:34,y:226,kieu:'cam'}}],['tay lên ngực',{tt:'dauxot',tayT:{x:10,y:196,kieu:'dat',cham:'long',nguc:true}}]]:
+ [['sinh viên',{}],['bộ đội',{ao:'bo_doi',mu:'coi',tt:'kien'}],['chào',{ao:'bo_doi',mu:'coi',tt:'kien',quay:.3,tayT:{x:-92,y:-46,cham:'giua',kieu:'chao',xoay:18,tren:true}}],['chỉ',{tt:'vui',quay:.7,tayP:{x:176,y:120,cham:'tro',kieu:'chi'}}]];L=L.map(([n,o])=>[n,Object.assign({tt:'binh',t:.5,chop:0,chan:true},o)]);}
+if(b==='tay'){C=6;w=400;h=620;k=0.9;y0=165;const T=(n,o)=>[n,Object.assign({tt:'binh',t:.5,chop:0},o)];L=[];
+for(const e of [-1,1]){const f=e<0?'tayT':'tayP',p=(n,x,y,o)=>T(n,{[f]:Object.assign({x:x*e,y},o)});L.push(p('chỉ ra ngoài',176,120,{kieu:'chi',cham:'tro'}),p('chỉ lên',120,-40,{kieu:'chi',cham:'tro'}),p('chỉ xuống bàn',60,330,{kieu:'chi',cham:'tro'}),p('chỉ vào trong',-60,230,{kieu:'chi',cham:'tro'}),p('nắm tay giơ',120,30,{kieu:'nam'}),p('mời, ngửa tay',165,190,{kieu:'do',cham:'giua'}),
+p('vẫy',140,30,{kieu:'xoe'}),p('viết',20,310,{kieu:'but',cham:'but'}),p('cầm trước bụng',10,240,{kieu:'cam',cham:'long'}),p('đặt lên bàn',70,310,{kieu:'dat',cham:'long'}),p('tay lên ngực',-10,200,{kieu:'dat',cham:'long',nguc:true}),p('nắm tay trước ngực',30,215,{kieu:'nam',cham:'long'}));}}
+const R=Math.ceil(L.length/C);let s='';L.forEach(([n,o],i)=>{const x=w/2+(i%C)*w,y=y0+Math.floor(i/C)*h;s+=`<svg x="${x-w/2}" y="${y-y0}" width="${w}" height="${h-44}" viewBox="${-w/2} ${-y0} ${w} ${h-44}"><g transform="scale(${k})">${KS.ve(NV,o)}</g></svg>`+chu(x,y-y0+h-14,n);});
+document.body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${C*w}" height="${R*h}">${s}</svg>`;document.title=C*w+'x'+R*h;
+</script></body></html>

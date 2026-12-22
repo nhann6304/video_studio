@@ -1,11 +1,13 @@
 ---
 name: nhan-vat-cung-dinh
-description: Nét nhân vật mới của Bàn Lịch Sử (chủ kênh duyệt 21/12/2026), lấy từ style nation-animated-chronicle của repo doorlessai/explainer-video. Mỗi nhân vật chính là một tệp vẽ tay riêng trong nguoi/ (mặt nghiêng 3/4, da chuyển màu, hai mảng bóng cứng, mắt bầu dục có chấm sáng, mày nêm, áo có khối và chi tiết riêng, tay với chạm đồ vật). Dùng khi vẽ nhân vật mới hoặc cảnh cận, bàn bản đồ, đối thoại. Đọc kèm luat-kenh, giu-dung-lich-su, ban-do.
+description: Nét nhân vật mới của Bàn Lịch Sử (chủ kênh duyệt 21/12/2026), lấy từ style nation-animated-chronicle của repo doorlessai/explainer-video. Mỗi nhân vật chính là một tệp vẽ tay riêng trong nguoi/ (mặt nghiêng 3/4, da chuyển màu, hai mảng bóng cứng, mắt bầu dục có chấm sáng, mày nêm, áo có khối và chi tiết riêng, tay với chạm đồ vật). Từ 22/12/2026 nhân vật mới dựng bằng khung-song.js + ban-tay.js: 2D phẳng, đầu quay thật, 14 biểu cảm, bàn tay có khớp. Dùng khi vẽ nhân vật mới hoặc cảnh cận, bàn bản đồ, đối thoại. Đọc kèm luat-kenh, giu-dung-lich-su, ban-do.
 ---
 
 # Nhân vật nét mới
 
 Mẫu đã duyệt: `nguoi/hitler.js`. Ảnh: `anh/hitler-bang.jpg` (6 trạng thái) và `anh/hitler-ban-do.jpg` (cảnh bàn bản đồ 1939).
+
+> **Nhân vật mới (từ 22/12/2026):** dùng khung nhân vật sống, xem mục cuối tệp. Các mục dưới đây là cách vẽ của Hitler, Trần Phú và Nhân.
 
 ## Cách làm: vẽ tay riêng từng người, không ráp bộ phận
 
@@ -76,3 +78,21 @@ Chụp từng trạng thái và một cảnh. Phóng to vùng mặt và vùng ta
   bị chê "biến tướng, xấu". Không làm lại kiểu đó. Lần sau làm biểu cảm theo cách skill `banlichsu-nhan-vat-v5` đã duyệt: tham số số
   (chân mày trong/ngoài, độ vồng, độ mở mí, mí nghiêng cắt bằng clipPath, liếc, khoé miệng, mở miệng, nhếch, má hồng, nếp nhăn),
   6 tâm trạng trầm / ngầu lạnh / ngầu hét / bình thản / tự hào / đau xót, trộn mượt bằng hàm trộn. Gửi bảng biểu cảm cho chủ kênh duyệt trước khi đưa vào tập.
+
+## Khung nhân vật sống (22/12/2026): khung-song.js + ban-tay.js
+
+Cách mới để dựng nhân vật chính, thay cho việc vẽ tay từng góc mặt. Chủ kênh đã chê hai lần chỗ bàn tay và một lần chỗ áo quần quá bóng bẩy, nên:
+
+- **Mặc định `KS.phang = true`: 2D phẳng.** Áo màu trơn, không nếp vải, không chuyển màu, không bóng loáng, mắt đen một chấm sáng. Nhân vật phải cùng mức chi tiết với cảnh nền;
+  người đẹp hơn cảnh là hỏng. `KS.phang = false` (có đổ khối) chỉ dùng khi chủ kênh yêu cầu.
+- **Đầu là khối 3D chiếu xuống nét phẳng**: `quay` -1..1, `cui` -1..1, `nghieng`, `nhin [x, y]`. Mắt, mũi, tóc, tai, mũ quay theo đúng phối cảnh.
+- **Tâm trạng là con số** (`KS.TT`): binh, tram, kien, ngau, het, vui, cuoi, am, thuong, dauxot, lo, ngac, ngam, nham. `KS.dien([[giây, tên, thời gian chuyển], ...], t)` chuyển mượt.
+- **Bàn tay có xương** (`BT.THE`): nghi, xoe, chi, nam, but, cam, dat, chao, do. Mỗi ngón ba khớp; `BT.tron(a, b, u)` trộn hai thế.
+- **Không ghi `lan` nếu không thật cần.** Góc lăn cổ tay (0 mu, 180 lòng) được chọn theo hướng tay: chỉ lên hoặc ra ngoài thì thấy lòng, chỉ xuống hoặc vào trong thì thấy mu. Trước 22/12 mỗi thế dùng một góc cố định nên có hướng bị vặn ngược; chủ kênh đã chê.
+- Bút luôn chúc ngòi xuống giấy; tay buông luôn rủ thẳng (chỉ ghi `xoay` khi muốn khác). Cỡ bàn tay đã thu nhỏ 18% theo ý chủ kênh (`kb = 1.0`), đừng phóng lại.
+- **Tay**: `tayT` / `tayP` = `{ x, y, kieu, cham, xoay, lan, nguc, tren }`. `cham: 'tro' | 'but' | 'giua' | 'long'` đặt đúng điểm đó vào (x, y); khuỷu tự tính.
+- **Tay trên bàn**: vẽ người đủ trước, vẽ bàn, rồi vẽ lại phần tay dưới mép bàn bằng mặt nạ mép mờ, không cắt thẳng vì lộ vệt chỉ (`trenBan` trong `vi-du/canh-thac.html`).
+- Nhân vật là tệp cấu hình: `nguoi/thac.js` (sinh_vien, bo_doi, mũ cối), `nguoi/nhu-anh.js`. Người mới: chép một tệp rồi đổi `toc.chom`, `toc.chan`, `ham`, `mat`, `may`, `ao`.
+- Nạp theo thứ tự: `ban-tay.js`, `khung-song.js`, `nguoi/<tên>.js`. Bảng soát: `vi-du/khung-song-bang.html?b=cam|quay|dang|tay&ai=thac|nhu_anh`, `vi-du/ban-tay-bang.html`.
+- Ảnh: `anh/khung-song-dang.jpg`, `anh/khung-song-cam.jpg` (14 biểu cảm), `anh/tay-24-dang.jpg` (12 dáng, cả hai bên tay), `anh/ban-tay.jpg`, `anh/canh-thac.jpg`.
+- Hitler, Trần Phú và Nhân vẫn là nét cũ, chưa chuyển sang khung này. Chưa có dáng đi, chạy.
