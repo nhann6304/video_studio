@@ -89,7 +89,8 @@ Nhìn ảnh và trả lời từng câu. Một câu "không" là chưa xong.
 
 ## Chưa làm được, đừng cố
 
-- Đi rồi dừng lại trong một cảnh, chạy, ngồi xổm, quỳ, cưỡi ngựa, quay lưng, nhìn nghiêng hẳn 90 độ, chống cằm. Cách xử lý: cắt sang cảnh khác, che bằng tiền cảnh, hoặc hỏi chủ kênh trước khi thêm vào khung.
+- Chạy: dùng `NB.chay` (bản mới 23/12/2026, chủ kênh chưa duyệt riêng, gửi đoạn ngắn trước). Bế trẻ: chỉ dùng `NB.be`.
+- Đi rồi dừng lại trong một cảnh, ngồi xổm, quỳ, cưỡi ngựa, quay lưng, nhìn nghiêng hẳn 90 độ, chống cằm. Cách xử lý: cắt sang cảnh khác, che bằng tiền cảnh, hoặc hỏi chủ kênh trước khi thêm vào khung.
 - `NV_NHAN_S` (người dẫn Nhân) chưa khai `quan`, `giay`, nên chỉ đứng hoặc ngồi.
 - Hitler, Trần Phú và `nguoi/nhan.js` là nét vẽ tay cũ, đọc `net-cu.md`.
 
@@ -108,4 +109,7 @@ Nhìn ảnh và trả lời từng câu. Một câu "không" là chưa xong.
 | `nguoi/thac.js`, `nhu-anh.js`, `nhan-song.js`, `sinh-vien.js` | Nhân vật có sẵn: thanh niên và bộ đội, nữ sinh, người dẫn Nhân, bốn mặt cho cảnh đông |
 | `vi-du/` | Bảng soi: `the-tay`, `nen-bang`, `di-bo-bang`, `chuyen-tay-bang`, `dung-nguoi`, `khung-song-bang.html?b=cam\|quay\|dang\|tay&ai=thac\|nhu_anh`, cảnh hoàn chỉnh `canh-thac.html` |
 | `nguoi/linh-tran.js` (`LT`, `LINH_TRAN`) | Biến một nhân vật thành lính qua chiến trận, chủ kênh duyệt 22/12/2026. Ảnh `anh/linh-tran.jpg`, cảnh mẫu `vi-du/linh-tran-canh.html` |
+| `nguoi/nam-bo.js` (`NB`) | Áo bà ba, khăn rằn, thân trẻ em, bế con, trao vật, chạy, chèo xuồng, nửa người. Ảnh `anh/nam-bo.jpg`. Cách dùng: mục "Nam Bộ" trong `tham-so.md` |
+| `nen-nam-bo.js` (`NNB`) | Bến sông, nhà vách ván, bếp củi, đồng sen, rừng đêm mưa, võng, xuồng, khung ảnh. Ảnh `anh/nen-nam-bo.jpg` |
+| `nguoi/luoc-nga.js` | Mẫu nhân vật Nam Bộ: đàn ông có thẹo, bé gái tám tuổi, cô gái, bà cụ, bà con đứng xem |
 | `net-cu.md` | Cách vẽ tay cũ |

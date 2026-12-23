@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><svg id="s" xmlns="http://www.w3.org/2000/svg" width="1900" height="1500" viewBox="0 0 1900 1500"></svg>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../dung-nguoi.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/sinh-vien.js"></script><script src="../nguoi/nhu-anh.js"></script><script src="../nguoi/nam-bo.js"></script><script src="../nguoi/luoc-nga.js"></script>
+<script>
+const chu=(x,y,s,c=34)=>`<text x="${x}" y="${y}" font-family="Be Vietnam Pro,Arial" font-weight="800" font-size="${c}" text-anchor="middle" fill="#20151e">${s}</text>`;
+let h='<rect width="1900" height="1500" fill="#bccdb6"/><rect y="560" width="1900" height="70" fill="#b8955c"/><rect y="1330" width="1900" height="170" fill="#b8955c"/><path d="M0 560H1900M0 630H1900M0 1330H1900" stroke="#20151e" stroke-width="5"/><rect y="633" width="1900" height="66" fill="#efe6cf"/>';
+[[NV_SAU,'Ông Sáu','am'],[NV_BA,'Ông Ba','binh'],[NV_THU,'Bé Thu, 8 tuổi','to'],[NV_THU_LON,'Thu lúc lớn','am'],[NV_NGOAI,'Bà ngoại','am'],[NV_SAU_ANH,'Ông Sáu trong ảnh cũ','vui']].forEach(([n,ten,tt],i)=>{const x=165+i*314;h+=(n.tile?NB.treEm(n,x,602,.78,{t:1,quay:.15,tt}):DN.nguyenNguoi(n,x,602,.84,{t:1,quay:.3,tt,ao:n===NV_SAU_ANH?'khong_khan':undefined}))+chu(x,678,ten,28)});
+h+=NB.be(NV_SAU,NV_THU,300,1400,1.02,{t:2.2,cha:{tt:'nham'},con:{tt:'nham',quay:.9}})+NB.trao(NV_SAU,NV_BA,800,1400,1.02,{t:1,b:{tt:'dauxot'}});
+h+=NB.luoc(1500,870,5.2,0,{chu:1,net:1.1})+chu(1500,1040,'Lược ngà, chữ khắc đúng truyện',28)+chu(270,1470,'Bế con')+chu(800,1470,'Trao lược');
+[NV_THU,NV_SAU_DO].forEach((n,i)=>h+=`<g transform="translate(${1330+i*300} 1235) scale(.62)">`+(n.gay?n.gay(KS.KIT,{quay:-.3}):'')+KS.KIT.clip('M-160 -200H160V175H-160Z',KS.ve(n,{t:1,quay:i?.4:-.3,tt:i?'dauxot':'ngac'}))+'</g>');
+h+=chu(1480,1470,'Bé Thu hoảng · thẹo ửng đỏ');
+document.getElementById('s').innerHTML=h;</script>

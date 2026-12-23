@@ -135,6 +135,25 @@ DN.nguyenNguoi(LINH_TRAN[2], x, 1150, k, { t, ao: 'bo_doi', mu: 'coi', tt: 'vung
 
 Soát người mới: thêm người đó vào một cảnh, chụp `quay` −0,9, 0, 0,9 và ba tâm trạng `binh`, `vui`, `thuong`. Tóc phải liền với trán, không lộ da đầu, tai không trôi.
 
+## Nam Bộ: áo bà ba, trẻ em, bế, trao, chạy, chèo
+
+Nạp `nguoi/nam-bo.js` sau `nhu-anh.js`, `nen-nam-bo.js` sau `nen.js`. Bảng chạy được: `vi-du/nam-bo-bang.html`, `vi-du/nen-nam-bo-bang.html`.
+
+| Hàm | Dùng |
+|---|---|
+| `AO_MAU.baBa(màu, quần, { khan })`, `AO_MAU.baBaNu(màu, quần, { khan, hoa })` | Áo bà ba nam, nữ. `khan: '#33363f'` là quàng khăn rằn; `hoa` là màu bông in |
+| `NB.treEm(NV, x, Y, k, o, mid)` | Như `DN.nguyenNguoi` cho trẻ em: thân nhỏ còn `NV.tile` (0,78), đầu giữ nguyên. Đất trôi: `DN.vanToc(k * NV.tile, nhip)` |
+| `NB.nua(NV, x, y, k, o, mid)` | Nửa người sau bàn, trong xuồng. Trả `{ nguoi, tay }`, (x, y) là tâm đầu |
+| `NB.be(CHA, CON, x, Y, k, { t, cha, con })` | Bế con. Chủ kênh dặn 23/12/2026: một tay đỡ DƯỚI MÔNG, con ngồi trên cẳng tay; tay kia vòng qua lưng. Không để hai tay đặt bên hông trẻ |
+| `NB.trao(A, B, x, Y, k, { t, a, b, d })` | A trao cây lược cho B. Tay duỗi ra, A cầm đầu lược, B ngửa tay đỡ. Người tay ngắn (nữ): `d: 192` |
+| `NB.chay(t, { huong })` | Chạy, dùng như `KS.di`; đất trôi `DN.vanToc(k, d.nhip)`. Chưa duyệt riêng |
+| `NB.cheo(NV, x, y, k, t, o)` | Chèo xuồng, vẽ giữa `x.sau` và `x.truoc` của `NNB.xuong`. Chưa duyệt riêng |
+| `NB.theo(C, K, 0..1)`, `NB.nep(C, K, màu)` | Vết thẹo ở má phải nhân vật (phía trái hình), nếp nhăn; gọi trong `kep` của nhân vật |
+
+Chìa tay mời khi thân đã xoay (`quay`, `than` lớn): `DN.tay('moi')` sẽ hụt. Dùng `{ x: 170, y: 212, kieu: 'do', cham: 'long', xoay: 0, z: 0 }`.
+
+Bắt đầu chạy từ thế đứng: hạ tay về buông trong 0,45 giây trước khi chạy, nếu không cổ tay nhảy.
+
 ## Số đo để đối chiếu
 
 - Cổ tay di chuyển tối đa khoảng 38 đơn vị mỗi khung (30 khung/giây) trong các động tác đã duyệt. Trên 52 là máy báo lỗi.

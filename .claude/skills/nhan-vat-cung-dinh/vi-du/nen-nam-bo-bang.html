@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Nền Nam Bộ và chuyển động mới</title><body style="margin:0;background:#1a1410"><div id="g" style="display:grid;grid-template-columns:repeat(4,475px)"></div>
+<script src="../ban-tay.js"></script><script src="../khung-song.js"></script><script src="../dung-nguoi.js"></script><script src="../nen.js"></script><script src="../nguoi/thac.js"></script><script src="../nguoi/sinh-vien.js"></script><script src="../nguoi/nhu-anh.js"></script><script src="../nguoi/nam-bo.js"></script><script src="../nen-nam-bo.js"></script><script src="../nguoi/luoc-nga.js"></script>
+<script>
+const { G } = KS.KIT, t = 1.3, o = [];
+{ const n = NNB.ben(t), d = NB.chay(t, { huong: 1 }); o.push(['NNB.ben · NB.chay', n.sau + NB.treEm(NV_THU, 700, 1140, 1, { t, quay: .8, than: .7, tt: 'to', nhunY: d.y, ...d.o }) + n.truoc]); }
+{ const n = NNB.ben(t, { bo: 1400, chieu: true }), x = NNB.xuong(540, 1080, 1.3, t); o.push(['NNB.ben chiều · xuong · NB.cheo', n.sau + x.sau + G(NB.cheo(NV_THU, 0, 0, 1, t, { tt: 'binh' }), x.tr + ' translate(-10 -262) scale(.98)') + x.truoc + n.truoc]); }
+{ const n = NNB.nha(t, { cua: 700 }); o.push(['NNB.nha · bepLua', n.sau + NNB.bepLua(560, 1140, 1.1, t) + n.truoc]); }
+{ const n = NNB.nha(t, { dem: true, cua: 60 }); o.push(['NNB.nha đêm · NB.nua', n.sau + NB.nua(NV_NGOAI, 560, 780, 1.4, { t, tt: 'am' }).nguoi + NEN.ban(1130) + NEN.denDau(880, 1230, t)]); }
+{ const n = NNB.dongSen(t), x = NNB.xuong(540, 1080, 1.3, t); o.push(['NNB.dongSen', n.sau + x.sau + G(NB.cheo(NV_THU_LON, 0, 0, 1, t, { tt: 'vung' }), x.tr + ' translate(20 -276) scale(.86)') + x.truoc + n.truoc]); }
+{ const n = NNB.rungDem(t, { mua: true }); o.push(['NNB.rungDem · vongVai · niLong', n.sau + NNB.vongVai(t, G(KS.ve(NV_SAU, { t, quay: .4, tt: 'thuong' }), 'translate(330 760) rotate(-56) scale(1.12)')) + NNB.niLong(330, t) + n.truoc]); }
+{ const n = NEN.langQue(t); o.push(['NB.be (bế con)', n.sau + NB.be(NV_SAU, NV_THU, 560, 1150, 1.3, { t }) + n.truoc]); }
+{ const n = NEN.rung(t); o.push(['NB.trao (trao vật)', n.sau + NB.trao(NV_SAU, NV_BA, 540, 1150, 1.15, { t }) + n.truoc]); }
+document.getElementById('g').innerHTML = o.map(([a, s]) => `<div style="position:relative"><svg xmlns="http://www.w3.org/2000/svg" width="475" height="570" viewBox="0 0 1080 1296" style="display:block">${s}</svg><b style="position:absolute;left:0;bottom:0;background:#000;color:#ffd54a;font:20px Arial;padding:3px 8px">${a}</b></div>`).join('');
+</script>
